@@ -384,3 +384,9 @@ html[data-mode="dark"] .theme-toggle .icon-moon{display:none}
 
 .kpi-num,.stat-num,.metric-num,.big-num{color:var(--text-primary)!important}
 .kpi-label,.stat-label,.kpi-cap{color:var(--text-secondary)!important}
+
+/* آخر بقايا الأخضر: شرايب الخط الزمني وشريط المعلومات */
+.oh-chip{background:var(--accent-soft)!important;color:var(--accent)!important;border-color:var(--accent)!important}
+.oh-dot{background:var(--accent)!important;border-color:var(--accent)!important;color:var(--accent-ink)!important}
+.oh-step.state-open .oh-dot{background:var(--accent)!important;border-color:var(--accent)!important}
+.alert-info,.alert.alert-info{background:var(--accent-soft)!important;border-color:var(--accent)!important;color:var(--text-primary)!important}
