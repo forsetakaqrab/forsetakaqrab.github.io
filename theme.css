@@ -1,0 +1,282 @@
+/* ===== فرصتك أقرب — الاتجاه الأول: «ورشة» =====
+   Technical / spec-sheet. Square geometry, ruled lines, rust accent,
+   IBM Plex Sans Arabic + mono numerals, mechanical motion. */
+:root{
+  --bg-page:#efece4; --bg-surface:#f7f5f0; --bg-sunken:#e7e3d9;
+  --text-primary:#16191a; --text-secondary:#4d5350; --text-muted:#7b8079;
+  --line:#d3cec0; --line-strong:#16191a;
+  --accent:#9c2b1f; --accent-ink:#ffffff; --accent-soft:#f0ddd6;
+  --ok:#2f6b4f; --warn:#8a5a12;
+  --r:2px; --ease:cubic-bezier(.2,.8,.2,1); --dur:110ms;
+  --font:"IBM Plex Sans Arabic","Cairo",system-ui,sans-serif;
+  --mono:"IBM Plex Mono","Plus Jakarta Sans",monospace;
+  --shadow:none;
+}
+html,body{background:var(--bg-page)!important;color:var(--text-primary)!important;font-family:var(--font)!important}
+body{-webkit-font-smoothing:antialiased}
+*{border-radius:2px!important;box-shadow:none!important;text-shadow:none!important}
+::selection{background:var(--accent);color:#fff}
+
+/* ---------- type ---------- */
+h1,h2,h3,h4,.hero-title,.section-title,.wf-title{font-family:var(--font)!important;letter-spacing:-.015em!important;font-weight:600!important;color:var(--text-primary)!important}
+h1,.hero-title{font-size:clamp(2rem,4.4vw,3.35rem)!important;line-height:1.16!important;font-weight:700!important}
+h2,.section-title{font-size:clamp(1.35rem,2.2vw,1.85rem)!important}
+p,.lead,.hero-sub,.hero-lead{color:var(--text-secondary)!important}
+.muted,.form-hint,.hint,.helper,.small{color:var(--text-muted)!important}
+.num,.stat-value,.wf-progress-num,.admin-count,.badge{font-family:var(--mono)!important;font-variant-numeric:tabular-nums}
+
+/* ---------- header ---------- */
+.site-header,.site-header *{background-color:transparent}
+.site-header{background:var(--bg-page)!important;border-bottom:1px solid var(--line)!important;box-shadow:none!important;backdrop-filter:none!important}
+.site-header .nav-inner,.site-header .container{background:transparent!important}
+.site-header a,.site-header button{color:var(--text-primary)!important;font-weight:500!important}
+.site-header .brand,.site-header .logo-wrap,.site-header img{box-shadow:none!important}
+.site-header .logo-mark,.site-header .brand-mark{background:var(--accent)!important;color:#fff!important}
+.site-header nav a{border-radius:0!important;padding:.45rem .1rem!important;border-bottom:2px solid transparent}
+.site-header nav a:hover{border-bottom-color:var(--line-strong)}
+.site-header nav a.active,.site-header nav a[aria-current]{color:var(--accent)!important;border-bottom-color:var(--accent)}
+
+/* ---------- hero: two-column spec sheet ---------- */
+.hero-section,.hero,.hero-wrap{padding:clamp(2rem,5vw,3.6rem) 0 clamp(1.6rem,3vw,2.4rem)!important}
+.hero-section .hero-inner,.hero-section .container{display:block}
+.hero-section .hero-copy,.hero-copy{max-width:52rem}
+.hero-eyebrow,.eyebrow,.kicker{display:inline-block;font-family:var(--mono)!important;font-size:.72rem!important;letter-spacing:.18em!important;text-transform:uppercase;color:var(--accent)!important;border:1px solid var(--accent);padding:.3rem .55rem;margin-bottom:1.1rem;background:transparent!important}
+.hero-actions,.hero-cta,.hero-buttons{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1.6rem}
+.hero-sub,.hero-lead,.hero-desc{font-size:1.02rem!important;line-height:1.85!important;max-width:44rem}
+
+/* the three entry cards become ledger rows with index numbers */
+.hero-cards,.hero-grid,.hero-tiles,.quick-cards{display:block!important;border-top:1px solid var(--line-strong);margin-top:2.2rem}
+.hero-cards>a,.hero-grid>a,.hero-tiles>a,.quick-cards>a,.hero-cards>article,.hero-grid>article{
+  display:grid!important;grid-template-columns:3.2rem 1fr auto;align-items:center;gap:1rem;
+  background:transparent!important;border:0!important;border-bottom:1px solid var(--line)!important;
+  padding:1.15rem .4rem!important;text-decoration:none;transition:background var(--dur) var(--ease),padding var(--dur) var(--ease)}
+.hero-cards>a:hover,.hero-grid>a:hover,.hero-tiles>a:hover,.hero-cards>article:hover{background:var(--bg-surface)!important;padding-inline-start:1rem!important}
+.hero-cards .card-icon,.hero-grid .card-icon,.hero-tiles .card-icon{width:2.1rem;height:2.1rem;display:grid;place-items:center;border:1px solid var(--line);color:var(--accent)}
+.hero-cards h3,.hero-grid h3,.hero-tiles h3{font-size:1.02rem!important;margin:0!important}
+.hero-cards p,.hero-grid p,.hero-tiles p{font-size:.86rem!important;margin:.15rem 0 0!important;color:var(--text-muted)!important}
+.hero-cards>a::after,.hero-grid>a::after{content:"←";font-family:var(--mono);color:var(--accent);font-size:1.05rem}
+
+/* ---------- sections ---------- */
+section{border:0}
+.section-head,.sec-head{display:flex;align-items:baseline;gap:.8rem;border-bottom:1px solid var(--line-strong);padding-bottom:.6rem;margin-bottom:1.4rem}
+.section-head::before,.sec-head::before{content:"";display:none}
+
+/* ---------- cards / lists ---------- */
+.card,.job-card,.stat-card,.panel,.box,.tile,.wf-card,.admin-card{
+  background:var(--bg-surface)!important;border:1px solid var(--line)!important;box-shadow:none!important;border-radius:2px!important;
+  transition:border-color var(--dur) var(--ease),transform var(--dur) var(--ease)}
+.card:hover,.job-card:hover,.tile:hover{border-color:var(--line-strong)!important;transform:translateY(-1px)}
+.badge,.pill,.chip,.tag{border:1px solid var(--line)!important;background:transparent!important;color:var(--text-secondary)!important;font-size:.72rem!important;padding:.16rem .45rem!important;letter-spacing:.04em}
+.badge-accent,.pill-accent,.tag-accent{background:var(--accent-soft)!important;border-color:var(--accent)!important;color:var(--accent)!important}
+
+/* ---------- buttons ---------- */
+.btn,button.btn,.btn-primary,.btn-ghost,.btn-outline,.wf-next,.wf-prev{
+  font-family:var(--font)!important;font-weight:600!important;font-size:.92rem!important;
+  border-radius:2px!important;border:1px solid var(--line-strong)!important;
+  padding:.72rem 1.15rem!important;letter-spacing:0;transition:transform var(--dur) var(--ease),background var(--dur) var(--ease),color var(--dur) var(--ease),border-color var(--dur) var(--ease)!important}
+.btn-primary,.wf-next,.btn.btn-primary{background:var(--accent)!important;border-color:var(--accent)!important;color:var(--accent-ink)!important}
+.btn-primary:hover,.wf-next:hover{background:#7f2117!important;border-color:#7f2117!important}
+.btn-ghost,.btn-outline,.wf-prev{background:transparent!important;color:var(--text-primary)!important}
+.btn-ghost:hover,.btn-outline:hover,.wf-prev:hover{background:var(--bg-sunken)!important}
+.btn:active,.wf-next:active,.wf-prev:active{transform:translateY(1px)}
+.btn:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---------- forms ---------- */
+input,select,textarea,.input,.field input,.field select,.field textarea{
+  font-family:var(--font)!important;font-size:.95rem!important;background:var(--bg-surface)!important;color:var(--text-primary)!important;
+  border:1px solid var(--line)!important;border-radius:2px!important;padding:.62rem .7rem!important;box-shadow:none!important}
+input:focus,select:focus,textarea:focus,.input:focus{border-color:var(--line-strong)!important;box-shadow:inset 0 -2px 0 var(--accent)!important}
+label,.field label,.wf-label{font-weight:600!important;font-size:.86rem!important;color:var(--text-primary)!important}
+.menu-select{border-radius:2px!important;border:1px solid var(--line)!important;background:var(--bg-surface)!important;color:var(--text-primary)!important;padding:.62rem .7rem!important;font-family:var(--font)!important}
+.form-hint,.field .hint,.hint{font-size:.78rem!important;line-height:1.6!important}
+
+/* ---------- worker flow ---------- */
+.wf-wrap,.worker-wrap,.wf-shell{max-width:1180px}
+.wf-side,.wf-preview{background:var(--bg-surface)!important;border:1px solid var(--line)!important;position:sticky;top:84px}
+.wf-step,.wf-progress{font-family:var(--mono)!important;font-size:.74rem!important;letter-spacing:.1em;color:var(--accent)!important;text-transform:uppercase}
+.wf-sec,.wf-section{border-top:1px solid var(--line-strong)!important;padding-top:1.2rem!important;margin-top:1.6rem!important}
+.wf-sec-title,.wf-section-title{font-size:1.02rem!important;font-weight:700!important;display:flex;gap:.55rem;align-items:center}
+.wf-sec-title::before,.wf-section-title::before{content:"";width:.5rem;height:.5rem;background:var(--accent);display:inline-block}
+.wf-pick,.pick-card,.type-card{border:1px solid var(--line)!important;background:var(--bg-surface)!important;border-radius:2px!important;text-align:start!important}
+.wf-pick:hover,.pick-card:hover{border-color:var(--line-strong)!important}
+.wf-pick.is-active,.pick-card.is-active,.type-card.is-active{border-color:var(--accent)!important;background:var(--accent-soft)!important;box-shadow:inset 3px 0 0 var(--accent)!important}
+.wf-pick.is-active *,.pick-card.is-active *{color:var(--accent)!important}
+
+/* ---------- admin ---------- */
+.admin-shell,.admin-wrap{background:var(--bg-page)!important}
+.admin-topbar{background:var(--bg-surface)!important;border-bottom:1px solid var(--line-strong)!important}
+.admin-table th{font-family:var(--mono)!important;font-size:.72rem!important;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted)!important;border-bottom:1px solid var(--line-strong)!important;background:transparent!important}
+.admin-table td{border-bottom:1px solid var(--line)!important;font-size:.88rem!important}
+.admin-table tr:hover td{background:var(--bg-surface)!important}
+
+/* ---------- footer ---------- */
+.site-footer{background:var(--bg-sunken)!important;border-top:1px solid var(--line-strong)!important;color:var(--text-secondary)!important}
+.site-footer a{color:var(--text-primary)!important;border-bottom:1px solid var(--line)}
+.site-footer a:hover{border-bottom-color:var(--accent);color:var(--accent)!important}
+
+/* ---------- mechanical motion ---------- */
+[data-t3-reveal].is-in{animation:t3rise 240ms var(--ease) both}
+@keyframes t3rise{from{opacity:.001;clip-path:inset(0 0 100% 0);transform:translateY(6px)}to{opacity:1;clip-path:inset(0 0 0 0);transform:none}}
+[data-t3-step]{animation:t3step 160ms var(--ease) both}
+@keyframes t3step{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+.wf-pick:active,.pick-card:active{transform:translateY(1px)}
+@media (prefers-reduced-motion:reduce){[data-t3-reveal].is-in{animation:none}[data-t3-step]{animation:none}}
+
+/* ===== overrides for the real markup (hero-plain + role cards) ===== */
+.hero-section.hero-plain{background:transparent!important;padding:2.6rem 0 1.4rem!important}
+.hero-grid-pattern{display:none!important}
+.hero-glow{display:none!important}
+.hero-stack{max-width:1180px}
+.hero-title.hero-title-plain{font-size:clamp(1.9rem,4vw,3.1rem)!important;line-height:1.18!important;max-width:44rem;margin:0 0 1.1rem!important;padding:0 0 1.1rem;border-bottom:2px solid var(--line-strong)}
+.hero-title .hl{color:var(--accent)!important;background:none!important;-webkit-text-fill-color:var(--accent)!important;position:relative}
+[data-spot]{background-image:none!important}
+.role-grid,.role-grid-3{display:block!important;gap:0!important;margin-top:1.8rem!important;border-top:1px solid var(--line-strong)}
+.role-card{display:grid!important;grid-template-columns:1fr auto;grid-template-areas:"head cta";align-items:center;gap:1.2rem;
+  background:transparent!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;
+  padding:1.15rem .3rem!important;box-shadow:none!important;transition:background var(--dur) var(--ease),padding var(--dur) var(--ease)!important}
+.role-card:hover{background:var(--bg-surface)!important;padding-inline-start:.9rem!important}
+.role-card::before,.role-card::after{display:none!important}
+.role-head{grid-area:head;display:grid!important;grid-template-columns:2.5rem 1fr;align-items:center;gap:1rem}
+.role-icon{width:2.5rem!important;height:2.5rem!important;display:grid;place-items:center;border:1px solid var(--line)!important;background:transparent!important;color:var(--accent)!important;border-radius:0!important}
+.role-icon svg{width:1.25rem!important;height:1.25rem!important}
+.role-card h2{font-size:1.05rem!important;margin:0!important;font-weight:600!important}
+.role-card p{font-size:.85rem!important;margin:.2rem 0 0!important;color:var(--text-muted)!important}
+.role-card .btn{grid-area:cta;justify-self:end;padding:.45rem .8rem!important;font-size:.8rem!important;font-weight:600!important;white-space:nowrap}
+.role-card-factory,.role-card-worker,.role-card-problem{border-top:0!important}
+.btn-amber{background:var(--accent)!important;border-color:var(--accent)!important;color:var(--accent-ink)!important}
+
+/* kill leftover decorative washes and gradient ornaments */
+html,body{background-image:none!important}
+body::before,body::after,.main-content::before,.main-content::after{display:none!important;background:none!important}
+.hero-section::before,.hero-section::after,.hero-plain::before,.hero-plain::after{display:none!important;background:none!important}
+[class*="glow"],[class*="mesh"],[class*="aurora"],[class*="blob"],[class*="gradient"]{display:none!important}
+.hl::after,.hl::before{display:none!important}
+.hero-title .hl{background:none!important;border-bottom:3px solid var(--accent);padding-bottom:2px}
+.hero-title.hero-title-plain{border-bottom:1px solid var(--line-strong)!important;padding-bottom:1.2rem!important;max-width:1180px!important}
+.page-head{border-bottom:1px solid var(--line-strong);padding-bottom:.8rem}
+.page-title{font-size:clamp(1.4rem,2.4vw,2rem)!important}
+
+/* remove the last decorative gradient bars, rule everything */
+.hero-section [class*="rule"],.hero-section [class*="underline"],.hero-section [class*="accent-line"],
+.section-head [class*="rule"],.sec-head [class*="rule"],.page-head [class*="rule"],
+h1 [class*="line"],h2 [class*="line"],h3 [class*="line"],[class*="title-line"],[class*="head-line"]{display:none!important}
+.hero-stack::before{content:"منصة توظيف — سوهاج";display:block;font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;color:var(--accent);margin-bottom:.9rem;text-transform:uppercase}
+.hero-title.hero-title-plain{max-width:34rem!important;font-size:clamp(1.75rem,3.3vw,2.6rem)!important}
+.section-head,.sec-head{border-bottom:1px solid var(--line-strong)!important;padding-bottom:.55rem!important}
+.section-head .muted-sm,.sec-head .muted-sm{font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted)}
+
+/* no gradient ornaments behind or after any heading */
+h1::after,h1::before,h2::after,h2::before,h3::after,h3::before,
+.hero-title::after,.hero-title::before,.hero-title-plain::after,.hero-title-plain::before,
+.section-title::after,.section-title::before{display:none!important;background:none!important;content:none!important}
+
+/* the site draws a gradient bar and a hover glow with pseudo-elements: off */
+.hero-section .hero-title::after,.hero-section .hero-title::before,
+.hero-section .hero-title-plain::after,.hero-section .hero-title-plain::before,
+.hero-title.hero-title-plain.fa-pre::after,.hero-title.hero-title-plain.fa-pre::before,
+.role-card::after,.role-card::before,.role-card-factory::after,.role-card-worker::after,.role-card-problem::after,
+main .card::after,main .card::before{
+  display:none!important;content:none!important;background:none!important;background-image:none!important;width:0!important;height:0!important;
+}
+
+/* ---------- the worker form, squared ---------- */
+main .card,main .wf-card,main .wf-sec,main .upload,main .upload-card,main .preview-card,
+main .step-card,main .verify-summary,main .success-head,main .type-chosen,main .match-row,
+main .app-row,main .kpi-card,main .candidate-card,main .portal-start-step,main .form-group,
+main .wf-pick,main .pick-card{
+  border-radius:2px!important;border:1px solid var(--line)!important;background:var(--bg-surface)!important;box-shadow:none!important;
+}
+main .card,main .wf-sec,main .preview-card{padding:16px 18px}
+main .wf-sec{border-width:1px 0 0 0!important;border-color:var(--line-strong)!important;background:transparent!important;padding:18px 0 4px!important}
+main .wf-sec-num,main .step-num,main .num-badge{background:var(--accent)!important;color:var(--accent-ink)!important;border-radius:2px!important;font-family:var(--mono)!important;font-size:.8rem!important;padding:2px 7px!important}
+main .upload,main .upload-card{border-style:dashed!important;border-color:var(--line)!important}
+main .upload:hover,main .upload-card:hover{border-color:var(--accent)!important;background:var(--accent-soft)!important}
+main .type-chosen{border-inline-start:3px solid var(--accent)!important;background:var(--accent-soft)!important}
+main .success-head{background:transparent!important;border:0!important;border-bottom:2px solid var(--line-strong)!important;padding:0 0 10px!important}
+main .icon-circle{border-radius:2px!important;background:var(--accent-soft)!important;color:var(--accent)!important}
+main h2.step-title,main .step-title{font-size:1.15rem!important;font-weight:600!important}
+main .badge{border-radius:2px!important}
+main .preview-card *{color:var(--text-secondary)!important}
+main .preview-card strong,main .preview-card h3{color:var(--text-primary)!important}
+
+/* ---------- no teal, no white slabs, no pills ---------- */
+main .preview-card,main .preview-card *,main .wf-head,main .wf-head *,main .page-head,main .page-head *{
+  color:var(--text-primary)!important;
+}
+main .preview-card .muted-sm,main .preview-card .muted,main .preview-card span,main .wf-head .muted-sm,main .page-head .page-sub{
+  color:var(--text-muted)!important;
+}
+main .preview-card h3,main .preview-card strong,main .preview-card b{color:var(--accent)!important}
+main .wf-head,main .page-head{background:transparent!important;border:0!important;border-bottom:2px solid var(--line-strong)!important;padding:0 0 12px!important}
+main .form-card,main .wf-body,main .wf-form{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+main .card .badge,main .badge-teal,main .badge-emerald,main .badge-amber{
+  background:transparent!important;color:var(--text-secondary)!important;border:1px solid var(--line)!important;
+}
+main .req-mark,main .opt-mark{font-family:var(--mono);font-size:.7rem;color:var(--text-muted)}
+main a,main .link-btn{color:var(--accent)!important}
+main .form-hint{color:var(--text-muted)!important}
+
+/* ---------- exact classes of the worker form ---------- */
+main .form-control,main .menu-select{
+  border-radius:2px!important;border:1px solid var(--line)!important;background:var(--bg-surface)!important;
+  color:var(--text-primary)!important;font-family:var(--font)!important;font-size:.95rem!important;
+}
+main .form-control:focus,main .menu-select:focus{border-color:var(--line-strong)!important;box-shadow:inset 0 -2px 0 var(--accent)!important}
+main .upload-box{border:1px dashed var(--line)!important;background:var(--bg-surface)!important;border-radius:2px!important;transition:border-color var(--dur) var(--ease)}
+main .upload-box:hover{border-color:var(--accent)!important;background:var(--accent-soft)!important}
+main .upload-icon{color:var(--accent)!important;background:var(--accent-soft)!important;border-radius:2px!important}
+main .upload-label{font-weight:600!important;font-size:.9rem!important}
+main .upload-hint,main .upload-text{color:var(--text-muted)!important;font-size:.78rem!important}
+main .wf-sec-head{display:flex;align-items:center;gap:.6rem;border-bottom:1px solid var(--line)!important;padding-bottom:.5rem!important}
+main .wf-sec-lead{color:var(--text-secondary)!important;font-size:.88rem!important}
+main [class*="preview"]{color:var(--text-secondary)!important}
+main [class*="preview"] h3,main [class*="preview"] strong{color:var(--text-primary)!important}
+
+/* the intro slab and any other white block follow the theme */
+main .worker-intro,main .preview-card,main .wf-head,main .step-card,main .verify-summary,main .success-head,
+main .card,main .panel,main .box{background:var(--bg-surface)!important;border:1px solid var(--line)!important;color:var(--text-primary)!important}
+main .worker-intro *{color:var(--text-primary)!important}
+main .worker-intro .muted-sm,main .worker-intro .muted,main .worker-intro p{color:var(--text-secondary)!important}
+main .worker-intro > *,main .worker-intro > * > *{background-color:transparent!important;border-color:var(--line)!important}
+
+/* ===== rows: the action sits under its label; the index takes the far edge ===== */
+.role-grid,.role-grid-3{display:block!important;gap:0!important}
+.role-card{position:relative!important;display:block!important;grid-template-columns:none!important;
+  padding:1.25rem 0!important;padding-inline-end:4.2rem!important;
+  border:0!important;border-bottom:1px solid var(--line)!important;background:transparent!important;
+  transition:background var(--dur) var(--ease)!important}
+.role-card:hover{background:var(--bg-surface)!important;padding-inline-start:0!important}
+.role-head{display:grid!important;grid-template-columns:2.5rem 1fr!important;align-items:center!important;gap:1rem!important}
+.role-card .btn,.role-card .btn-block{display:inline-flex!important;width:auto!important;grid-area:auto!important;
+  justify-self:auto!important;margin-top:.85rem!important;padding:.5rem 1.05rem!important;font-size:.85rem!important}
+.role-card::before{display:none!important}
+.role-card::after{display:block!important;position:absolute;inset-inline-end:0;top:1.5rem;font-family:var(--mono);
+  font-size:.9rem;letter-spacing:.12em;color:var(--text-muted);font-weight:500}
+.role-card:nth-child(1)::after{content:"01"}
+.role-card:nth-child(2)::after{content:"02"}
+.role-card:nth-child(3)::after{content:"03"}
+.role-card:hover::after{color:var(--accent)}
+@media (max-width:640px){.role-card{padding-inline-end:2.6rem!important}.role-card::after{top:1.1rem;font-size:.78rem}}
+
+/* ---------- theme switch in the header ---------- */
+.theme-toggle{display:inline-grid;place-items:center;width:34px;height:34px;padding:0;border:1px solid var(--line)!important;background:transparent!important;color:var(--text-primary)!important;cursor:pointer}
+.theme-toggle:hover{border-color:var(--line-strong)!important}
+.theme-toggle svg{width:17px;height:17px}
+.theme-toggle .icon-sun{display:none}
+html[data-mode="dark"] .theme-toggle .icon-sun{display:block}
+html[data-mode="dark"] .theme-toggle .icon-moon{display:none}
+
+/* ---------- «ملفي» ---------- */
+.myf{max-width:900px}
+.myf-card{max-width:900px;margin:0 0 14px}
+.myf-card-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-bottom:.7rem;border-bottom:1px solid var(--line-strong);margin-bottom:.2rem}
+.myf-card-head strong{font-size:1.05rem}
+.myf-card-head .muted-sm{display:block;font-family:var(--mono);font-size:.78rem;color:var(--text-muted)}
+.myf-row{display:flex;justify-content:space-between;gap:14px;padding:.55rem 0;border-bottom:1px solid var(--line);font-size:.9rem}
+.myf-k{color:var(--text-muted)}
+.myf-v{font-weight:600}
+.myf-note{margin:1rem 0 .2rem;line-height:1.8}
+.myf-actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
+.myf-empty{max-width:900px;text-align:start}
+.myf-empty h3{margin:0 0 .5rem}
+.myf-empty p{line-height:1.9;margin:0}

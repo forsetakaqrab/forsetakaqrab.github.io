@@ -30,12 +30,19 @@ window.FA.icons = {
 window.FA.navGroups = function (isEn) {
   return {
     /* The four things a visitor actually needs, in the order they need them */
-    primary: [
-      { view: "landing", ar: "الرئيسية", en: "Home" },
-      { view: "jobs", ar: "الوظائف", en: "Jobs" },
-      { view: "worker", ar: "بدور على شغل", en: "Looking for work", icon: "userCheck" },
-      { view: "factory", ar: "أنا منشأة", en: "I am an establishment", icon: "briefcase" }
-    ],
+    primary: (function () {
+      var list = [
+        { view: "landing", ar: "الرئيسية", en: "Home" },
+        { view: "jobs", ar: "الوظائف", en: "Jobs" },
+        { view: "worker", ar: "بدور على شغل", en: "Looking for work", icon: "userCheck" },
+        { view: "factory", ar: "أنا منشأة", en: "I am an establishment", icon: "briefcase" }
+      ];
+      /* a device that holds this worker's record gets its own page */
+      var mine = null;
+      try { mine = localStorage.getItem("forsatak_my_worker"); } catch (e) {}
+      if (mine) list.push({ view: "myfile", ar: "ملفي", en: "My file", icon: "idcard" });
+      return list;
+    })(),
     /* Demo-only pages are reachable by /#demo alone: no menu, no footer link */
     sections: []
   };
@@ -65,8 +72,10 @@ window.FA.renderNavbar = function () {
       '<nav class="nav-links" aria-label="Main navigation">' + primary + '</nav>' +
       '<div class="nav-actions">' +
         '<button type="button" class="lang-toggle" data-action="toggle-lang" aria-label="Switch language">' + t("langBtn") + '</button>' +
-        '<button type="button" class="btn btn-primary btn-sm nav-start-btn" data-action="scroll-start">' +
-          (isEn ? "Start — register" : "ابدأ التسجيل") + '</button>' +
+        '<button type="button" class="theme-toggle" data-action="toggle-theme" aria-label="' + (isEn ? "Dark mode" : "الوضع الليلي") + '" title="' + (isEn ? "Light / dark" : "فاتح / غامق") + '">' +
+          '<svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>' +
+          '<svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg>' +
+        '</button>' +
         '<button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Menu" aria-expanded="false">' + window.FA.icons.menu + '</button>' +
       '</div>' +
     '</div>' +

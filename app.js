@@ -109,6 +109,7 @@ window.FA = window.FA || {};
       case "factory": main.innerHTML = window.FA.renderFactoryPortal(); break;
       case "worker": main.innerHTML = window.FA.renderWorkerFlow(); break;
       case "jobs": main.innerHTML = window.FA.renderJobsView(); break;
+      case "myfile": main.innerHTML = window.FA.renderMyFileView(); break;
       case "governorates": main.innerHTML = window.FA.renderGovernoratesView(); break;
       case "idverify": main.innerHTML = window.FA.renderIdVerifyView(); break;
       case "training": main.innerHTML = window.FA.renderTrainingView(); break;
@@ -175,6 +176,11 @@ window.FA = window.FA || {};
     if (t.closest('[data-action="go-factory-followup"]')) {
       store.setFactoryTab("followup");
       store.setView("factory");
+      return;
+    }
+
+    if (t.closest('[data-action="toggle-theme"]')) {
+      if (window.FA.theme && window.FA.theme.toggle) window.FA.theme.toggle();
       return;
     }
 
@@ -928,7 +934,7 @@ window.FA = window.FA || {};
 
   /* Deep links: #trust, #worker, #jobs … open that view straight away, so a
      link can be sent to someone instead of telling them where to click. */
-  var HASH_VIEWS = ["landing", "about", "trust", "bmc", "factory", "worker", "jobs", "numbers", "admin", "demo", "pricing", "problem", "facility",
+  var HASH_VIEWS = ["landing", "about", "trust", "bmc", "factory", "worker", "jobs", "myfile", "numbers", "admin", "demo", "pricing", "problem", "facility",
     "governorates", "idverify", "training", "support", "accessibility", "exchange", "startups"];
   var hashView = (location.hash || "").replace(/^#/, "");
   /* A cold visit starts on the home page: the last view is not carried over,

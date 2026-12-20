@@ -235,9 +235,18 @@ window.FA = window.FA || {};
     if (!/^[23][0-9]{13}$/.test(nid)) errs.push({ field: "nationalId", msg: isEn ? "The national ID number must be the 14 digits from the card." : "الرقم القومي لازم يكون الـ14 رقم اللي على البطاقة." });
     else if (nidTaken(nid, state.workerOnboarding && state.workerOnboarding.editRef)) errs.push({ field: "nationalId", msg: isEn ? "This national ID is already registered — one number, one profile." : "الرقم القومي ده مسجل بالفعل — الرقم الواحد بيفتح ملف واحد بس." });
 
-    if (!d.idFront) errs.push({ field: "idFront", msg: isEn ? "Add the photo of the card's front." : "ارفع صورة وش البطاقة." });
-    if (!d.idBack) errs.push({ field: "idBack", msg: isEn ? "Add the photo of the card's back." : "ارفع صورة ظهر البطاقة." });
-    if (!d.selfie) errs.push({ field: "selfie", msg: isEn ? "Add a recent photo of yourself." : "ارفع صورة حديثة ليك." });
+    /* correcting a record he already sent: the photos are already on file,
+       so they are only asked for again if he chooses to replace them */
+    var editingId = state.workerOnboarding && state.workerOnboarding.editRef;
+    var alreadyHasPhotos = false;
+    if (editingId) {
+      for (var wi = 0; wi < state.workers.length; wi++) {
+        if (state.workers[wi].id === editingId && state.workers[wi].idPhoto) { alreadyHasPhotos = true; break; }
+      }
+    }
+    if (!d.idFront && !alreadyHasPhotos) errs.push({ field: "idFront", msg: isEn ? "Add the photo of the card's front." : "ارفع صورة وش البطاقة." });
+    if (!d.idBack && !alreadyHasPhotos) errs.push({ field: "idBack", msg: isEn ? "Add the photo of the card's back." : "ارفع صورة ظهر البطاقة." });
+    if (!d.selfie && !alreadyHasPhotos) errs.push({ field: "selfie", msg: isEn ? "Add a recent photo of yourself." : "ارفع صورة حديثة ليك." });
 
     var birth = fromCard ? fromCard.birthDate : d.birthDate;
     if (!birth) errs.push({ field: "birthDate", msg: isEn ? "The date of birth comes out of the ID number — check the number." : "تاريخ الميلاد بيتحسب من الرقم القومي — راجع الرقم." });

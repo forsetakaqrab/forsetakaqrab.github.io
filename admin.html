@@ -58,6 +58,7 @@
     .foot{margin-top:26px;font-size:.85rem;color:var(--muted);text-align:center}
     @media(max-width:560px){.kv{grid-template-columns:1fr}.kv b{margin-top:8px}}
   </style>
+  <script src="theme-boot.js?v=1"></script>
 </head>
 <body>
 <div class="wrap">
@@ -71,6 +72,10 @@
       </div>
     </div>
     <div class="row" style="gap:8px">
+      <button type="button" class="theme-toggle" id="theme-btn" aria-label="فاتح / غامق" title="فاتح / غامق" style="display:inline-grid;place-items:center;width:36px;height:36px;padding:0;cursor:pointer;border:1px solid var(--line)!important;background:transparent;color:var(--text-primary)">
+        <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/></svg>
+      </button>
       <a class="btn btn-outline btn-sm" href="index.html">الموقع</a>
       <button class="btn btn-outline btn-sm hidden" id="signout">خروج</button>
     </div>
@@ -579,6 +584,12 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();
+</script>
+<script>
+  (function () {
+    var b = document.getElementById("theme-btn");
+    if (b) b.addEventListener("click", function () { if (window.FA && FA.theme) FA.theme.toggle(); });
+  })();
 </script>
 </body>
 </html>
