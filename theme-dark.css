@@ -395,3 +395,9 @@ main strong,main b{color:inherit}
 .oh-dot{background:var(--accent)!important;border-color:var(--accent)!important;color:var(--accent-ink)!important}
 .oh-step.state-open .oh-dot{background:var(--accent)!important;border-color:var(--accent)!important}
 .alert-info,.alert.alert-info{background:var(--accent-soft)!important;border-color:var(--accent)!important;color:var(--text-primary)!important}
+
+/* نصوص جوه الكروت مايلة للغامق في الوضع الليلي */
+main strong,main b{color:var(--text-primary)!important}
+main .type-card strong,main .oh-who strong,main .oh-head strong{color:var(--text-primary)!important}
+main .empty-state,main .empty-state h3,main .empty-state p{color:var(--text-primary)!important}
+main .btn-outline{color:var(--text-primary)!important;border-color:var(--line-strong)!important}

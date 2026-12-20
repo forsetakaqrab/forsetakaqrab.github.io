@@ -390,3 +390,6 @@ html[data-mode="dark"] .theme-toggle .icon-moon{display:none}
 .oh-dot{background:var(--accent)!important;border-color:var(--accent)!important;color:var(--accent-ink)!important}
 .oh-step.state-open .oh-dot{background:var(--accent)!important;border-color:var(--accent)!important}
 .alert-info,.alert.alert-info{background:var(--accent-soft)!important;border-color:var(--accent)!important;color:var(--text-primary)!important}
+
+main .empty-state,main .empty-state h3,main .empty-state p{color:var(--text-primary)!important}
+main .btn-outline{color:var(--text-primary)!important;border-color:var(--line-strong)!important}
