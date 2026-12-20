@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-palette="classic">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>فرصتك أقرب — وظائف قريبة من بيتك في سوهاج</title>
+  <meta name="description" content="المنشأة تنشر احتياجها، والموظف يسجّل ملفه مرة واحدة، والمنصة ترشّح الأنسب حسب الصنعة والخبرة والمسافة. التسجيل مجاني للموظفين." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet" /></noscript>
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="shortcut icon" href="favicon.ico" />
+  <link rel="apple-touch-icon" href="favicon.png" />
+  <meta property="og:image" content="logo.png" />
+  <link rel="stylesheet" href="site.min.css?v=2" />
+  <style>
+    html[data-palette="classic"] .theme-toggle{display:none!important}
+    /* شاشة أولى فورية: الهيدر والضغط بيشتغلوا قبل ما الحزمة توصل */
+    .boot-nav{display:flex;gap:18px;align-items:center;flex-wrap:wrap;justify-content:center}
+    .boot-nav a{color:inherit;text-decoration:none;font-weight:700;padding:6px 2px;border-bottom:2px solid transparent}
+    .boot-nav a:active{border-bottom-color:currentColor}
+    .boot-bar{height:2px;background:currentColor;opacity:.25;animation:bootBar 1.1s ease-in-out infinite;transform-origin:right center}
+    @keyframes bootBar{0%,100%{transform:scaleX(.15)}50%{transform:scaleX(1)}}
+    .tap-host{position:relative;overflow:hidden}
+    .tap-ripple{position:absolute;border-radius:50%;pointer-events:none;background:currentColor;opacity:.22;transform:scale(0);animation:tapRipple .5s ease-out forwards}
+    @keyframes tapRipple{to{transform:scale(1);opacity:0}}
+    button,a,.nav-tab,.card,.chip,[role="button"]{transition:transform .09s ease}
+    button:active,a:active,.nav-tab:active,.card:active,.chip:active,[role="button"]:active{transform:scale(.975)}
+    @media (prefers-reduced-motion: reduce){
+      .tap-ripple{display:none}
+      button:active,a:active,.nav-tab:active,.card:active,.chip:active,[role="button"]:active{transform:none}
+      .boot-bar{animation:none}
+    }
+  </style>
+  <script src="theme-boot.js?v=16"></script>
+</head>
+<body>
+  <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
+  <div id="app-shell">
+    <!-- Top Sticky Navigation -->
+        <header id="navbar-root" class="site-header">
+      <div class="container navbar-inner">
+        <div class="brand-lockup"><img class="brand-logo" src="logo.png" alt="فرصتك أقرب" /></div>
+        <nav class="nav-links boot-nav" aria-label="Main navigation">
+          <a href="#landing">الرئيسية</a>
+          <a href="#jobs">الوظائف</a>
+          <a href="#worker">سجّل ملفك</a>
+          <a href="#factory">أنا منشأة</a>
+        </nav>
+      </div>
+      <div class="boot-bar" aria-hidden="true"></div>
+    </header>
+
+    <!-- Main Dynamic View Container -->
+    <main id="main-content" class="main-content" tabindex="-1"></main>
+
+    <!-- Footer -->
+    <footer id="footer-root" class="site-footer"></footer>
+  </div>
+
+  <!-- Reusable Modal & Toast Containers -->
+  <div id="modal-root" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title"></div>
+  <div id="toast-root" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- حزمة واحدة بدل 29 ملف: أسرع بكتير على النت الضعيف -->
+  <script defer src="app.min.js?v=2"></script>
+  <script>
+  /* تأثير الضغط على أي عنصر قابل للضغط — شغّال من أول لحظة، قبل ما الحزمة توصل */
+  (function () {
+    var reduce = false;
+    try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+    document.addEventListener("pointerdown", function (e) {
+      if (reduce) return;
+      var el = e.target && e.target.closest ? e.target.closest('button, a, .nav-tab, .card, .chip, [role="button"]') : null;
+      if (!el) return;
+      el.classList.add("tap-host");
+      var r = el.getBoundingClientRect();
+      var d = Math.max(r.width, r.height) * 1.7;
+      var sp = document.createElement("span");
+      sp.className = "tap-ripple";
+      sp.style.width = sp.style.height = d + "px";
+      sp.style.left = (e.clientX - r.left - d / 2) + "px";
+      sp.style.top = (e.clientY - r.top - d / 2) + "px";
+      el.appendChild(sp);
+      setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 520);
+    }, { passive: true });
+
+    /* لو الحزمة لسه ما وصلتش: أي ضغطة على لينك لازم تبان */
+    function faReady() { return !!(window.FA && window.FA.store); }
+    function showPending() {
+      if (faReady()) return;
+      var m = document.getElementById("main-content");
+      if (!m) return;
+      m.innerHTML = '<div style="padding:34px 16px;text-align:center">' +
+        '<div class="boot-bar" style="max-width:220px;margin:0 auto 16px"></div>' +
+        '<p style="margin:0;font-weight:800">بنفتح الصفحة…</p></div>';
+    }
+    document.addEventListener("click", function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+      if (a) showPending();
+    }, true);
+    window.addEventListener("hashchange", showPending);
+    setTimeout(function () {
+      if (faReady()) return;
+      var m = document.getElementById("main-content");
+      if (!m) return;
+      m.innerHTML = '<div style="padding:34px 16px;text-align:center">' +
+        '<p style="margin:0 0 12px;font-weight:800">النت عندك بطيء والموقع لسه بيحمّل</p>' +
+        '<a href="" style="font-weight:800">اضغط هنا لإعادة المحاولة</a></div>';
+    }, 9000);
+  })();
+  </script>
+</body>
+</html>
