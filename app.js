@@ -109,8 +109,10 @@ window.FA = window.FA || {};
       case "factory": main.innerHTML = window.FA.renderFactoryPortal(); break;
       case "worker":
         main.innerHTML = window.FA.renderWorkerFlow();
-        if (window.FA.autoLocate && !store.getState().workerOnboarding.draft.gpsCaptured) {
-          try { if (!sessionStorage.getItem("fa_geo_try")) { sessionStorage.setItem("fa_geo_try", "1"); setTimeout(function () { autoLocate("worker", true); }, 900); } } catch (e) {}
+        /* الصفحة بتترسم الأول، وبعدها لو الموبايل سامح بالموقع بنحطه في الخلفية.
+           لو مش سامح، مفيش أي سؤال بيظهر ومفيش حاجة بتستنى. */
+        if (window.FA.autoLocateSilent && !store.getState().workerOnboarding.draft.gpsCaptured) {
+          setTimeout(function () { window.FA.autoLocateSilent("worker"); }, 1200);
         }
         break;
       case "jobs": main.innerHTML = window.FA.renderJobsView(); break;
@@ -965,7 +967,7 @@ window.FA = window.FA || {};
         if (z) fpatch.zoneId = z;
         store.updateFactory(fpatch);
       }
-      toast(real
+      if (!silent) toast(real
         ? (isEn() ? "Your place is on the map." : "مكانك اتحدد على الخريطة.")
         : (isEn() ? "We could not read your location, so we used your markaz." : "مقدرناش نقرا موقعك، فثبّتناه على مركزك."));
     }
@@ -978,10 +980,25 @@ window.FA = window.FA || {};
     navigator.geolocation.getCurrentPosition(
       function (pos) { apply(pos.coords.latitude, pos.coords.longitude, true); },
       function () { if (!silent) fallback(); },
-      { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 }
+      { enableHighAccuracy: false, timeout: 4000, maximumAge: 900000 }
     );
   }
   window.FA.autoLocate = autoLocate;
+
+  /* بيسأل الموبايل عن الموقع في الخلفية بس لو كان سامح قبل كده.
+     مفيش رسالة صلاحيات بتظهر لوحدها، ومفيش أي حاجة بتستنى النتيجة. */
+  window.FA.autoLocateSilent = function (scope) {
+    try {
+      if (!navigator.geolocation) return;
+      if (!navigator.permissions || !navigator.permissions.query) return;
+      navigator.permissions.query({ name: "geolocation" }).then(function (st) {
+        if (st.state !== "granted") return;
+        var d = scope === "worker" ? store.getState().workerOnboarding.draft : store.getState().factoryProfile;
+        if (d && d.gpsCaptured) return;
+        autoLocate(scope, true);
+      }).catch(function () {});
+    } catch (e) {}
+  };
 
   var HASH_VIEWS = ["landing", "about", "trust", "bmc", "factory", "worker", "jobs", "myfile", "numbers", "admin", "demo", "pricing", "problem", "facility",
     "governorates", "idverify", "training", "support", "accessibility", "exchange", "startups"];
