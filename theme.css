@@ -381,3 +381,6 @@ html[data-mode="dark"] .theme-toggle .icon-moon{display:none}
 /* شرايب الأقسام وأرقام الخطوات بلون المنصة */
 .section-eyebrow{background:var(--accent-soft)!important;color:var(--accent)!important;border-color:var(--accent)!important}
 .mini-num{background:var(--accent)!important;color:var(--accent-ink)!important;border-color:var(--accent)!important}
+
+.kpi-num,.stat-num,.metric-num,.big-num{color:var(--text-primary)!important}
+.kpi-label,.stat-label,.kpi-cap{color:var(--text-secondary)!important}
