@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-dir="1">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>لوحة التحكم — شاشة نموذجية (بيانات وهمية)</title>
+<meta name="robots" content="noindex,nofollow" />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<script>
+(function () {
+  var m = (/[?&]m=(light|dark)\b/.exec(location.search) || [])[1] || "light";
+  document.documentElement.setAttribute("data-mode", m);
+  document.documentElement.style.background = m === "dark" ? "#101314" : "#efece4";
+  document.write('<link rel="stylesheet" href="dir-1-' + m + '.css?v=6">');
+})();
+</script>
+<style>
+  body { margin: 0; }
+  .t3-app { display: grid; grid-template-columns: 232px 1fr; min-height: 100vh; }
+  .t3-rail { border-inline-end: 1px solid var(--line); padding: 18px 14px; background: var(--bg-sunken); }
+  .t3-brand { display: flex; align-items: center; gap: 8px; padding: 0 4px 16px; border-bottom: 1px solid var(--line-strong); margin-bottom: 14px; }
+  .t3-brand b { font-size: .95rem; letter-spacing: -.01em; }
+  .t3-brand span { font-family: var(--mono); font-size: .62rem; letter-spacing: .14em; color: var(--text-muted); display: block; }
+  .t3-nav { list-style: none; margin: 0; padding: 0; }
+  .t3-nav li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 10px; font-size: .86rem; border: 1px solid transparent; cursor: pointer; }
+  .t3-nav li + li { margin-top: 2px; }
+  .t3-nav li:hover { background: var(--bg-surface); border-color: var(--line); }
+  .t3-nav li.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+  .t3-nav em { font-family: var(--mono); font-style: normal; font-size: .72rem; color: var(--text-muted); }
+  .t3-main { padding: 0 0 40px; }
+  .t3-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 22px; border-bottom: 1px solid var(--line-strong); background: var(--bg-page); position: sticky; top: 0; z-index: 2; }
+  .t3-search { flex: 1; max-width: 420px; display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--bg-surface); padding: 7px 10px; }
+  .t3-search input { border: 0 !important; background: transparent !important; padding: 0 !important; width: 100%; font-size: .88rem; }
+  .t3-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border-bottom: 1px solid var(--line-strong); }
+  .t3-kpi { background: var(--bg-page); padding: 16px 18px; }
+  .t3-kpi b { display: block; font-family: var(--mono); font-size: 1.9rem; line-height: 1.1; font-weight: 600; }
+  .t3-kpi span { font-size: .74rem; letter-spacing: .06em; color: var(--text-muted); }
+  .t3-kpi.accent b { color: var(--accent); }
+  .t3-body { padding: 20px 22px; }
+  .t3-head { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 2px solid var(--line-strong); padding-bottom: 8px; margin-bottom: 0; }
+  .t3-head h1 { font-size: 1.15rem; margin: 0; }
+  .t3-head span { font-family: var(--mono); font-size: .7rem; letter-spacing: .1em; color: var(--text-muted); }
+  table.t3-table { width: 100%; border-collapse: collapse; }
+  .t3-table th { text-align: start; font-family: var(--mono); font-size: .66rem; letter-spacing: .12em; color: var(--text-muted); font-weight: 500; padding: 10px 8px; border-bottom: 1px solid var(--line-strong); }
+  .t3-table td { padding: 12px 8px; border-bottom: 1px solid var(--line); font-size: .87rem; vertical-align: middle; }
+  .t3-table tr:hover td { background: var(--bg-surface); }
+  .t3-name { font-weight: 600; }
+  .t3-sub { display: block; font-size: .74rem; color: var(--text-muted); margin-top: 2px; }
+  .t3-chip { display: inline-block; border: 1px solid var(--line); padding: 2px 7px; font-size: .7rem; letter-spacing: .04em; color: var(--text-secondary); }
+  .t3-chip.ok { border-color: var(--ok); color: var(--ok); }
+  .t3-chip.warn { border-color: var(--warn); color: var(--warn); }
+  .t3-chip.acc { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .t3-act { display: flex; gap: 6px; }
+  .t3-act button { border: 1px solid var(--line-strong); background: transparent; color: var(--text-primary); font: inherit; font-size: .76rem; padding: 4px 9px; cursor: pointer; }
+  .t3-act button:hover { background: var(--bg-sunken); }
+  .t3-act button.pri { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .t3-foot { display: flex; justify-content: space-between; align-items: center; padding: 14px 8px 0; font-size: .76rem; color: var(--text-muted); }
+  .t3-note { border: 1px solid var(--line); background: var(--bg-surface); padding: 12px 14px; margin-bottom: 18px; display: flex; gap: 10px; align-items: flex-start; font-size: .84rem; }
+  .t3-note i { width: 3px; align-self: stretch; background: var(--accent); display: block; }
+  @media (max-width: 900px) { .t3-app { grid-template-columns: 1fr; } .t3-kpis { grid-template-columns: repeat(2,1fr); } }
+</style>
+</head>
+<body>
+<div class="t3-app">
+  <aside class="t3-rail">
+    <div class="t3-brand">
+      <div>
+        <b>فرصتك أقرب</b>
+        <span>CONTROL PANEL</span>
+      </div>
+    </div>
+    <ul class="t3-nav">
+      <li class="on">نظرة عامة <em>1</em></li>
+      <li>الموظفون <em>1</em></li>
+      <li>طلبات المنشآت <em>0</em></li>
+      <li>طلبات التواصل <em>0</em></li>
+      <li>الوظائف المنشورة <em>0</em></li>
+      <li>المشروعات الناشئة <em>0</em></li>
+      <li>تذاكر الدعم <em>0</em></li>
+      <li>البرامج التدريبية <em>0</em></li>
+      <li>تبادل العمالة <em>0</em></li>
+    </ul>
+  </aside>
+
+  <main class="t3-main">
+    <div class="t3-top">
+      <div class="t3-search">
+        <input type="text" value="" placeholder="ابحث بالاسم أو المركز أو الرقم القومي" />
+        <span class="t3-chip">⌘K</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span class="t3-chip">forsetakaqrab@gmail.com</span>
+        <span class="t3-chip acc">مباشر</span>
+      </div>
+    </div>
+
+    <div class="t3-kpis">
+      <div class="t3-kpi"><b>1</b><span>تسجيلات الموظفين</span></div>
+      <div class="t3-kpi accent"><b>0</b><span>بانتظار المراجعة</span></div>
+      <div class="t3-kpi"><b>0</b><span>طلبات تواصل جديدة</span></div>
+      <div class="t3-kpi"><b>0</b><span>طلبات منشآت مفتوحة</span></div>
+    </div>
+
+    <div class="t3-body">
+      <div class="t3-note">
+        <i></i>
+        <div><strong>شاشة نموذجية:</strong> كل الصفوف هنا بيانات وهمية للعرض بس. اللوحة الحقيقية هي admin.html وبتطلب تسجيل دخول.</div>
+      </div>
+
+      <div class="t3-head">
+        <h1>الموظفون</h1>
+        <span>ALL ROWS · 1</span>
+      </div>
+      <table class="t3-table">
+        <thead>
+          <tr>
+            <th style="width:26%">الاسم</th>
+            <th>المركز</th>
+            <th>الصنعة</th>
+            <th>الخبرة</th>
+            <th>نوع الشغل</th>
+            <th>الحالة</th>
+            <th>التاريخ</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="t3-name">محمد سيد إبراهيم (نموذج)</span><span class="t3-sub">01000000000</span></td>
+            <td>مركز تجريبي</td>
+            <td>مشغل خط إنتاج</td>
+            <td>3 سنة</td>
+            <td>شغل وأنا طالب</td>
+            <td><span class="t3-chip ok">اتُراجع</span></td>
+            <td><span style="font-family:var(--mono);font-size:.78rem">20/12 · 01:28</span></td>
+            <td><div class="t3-act"><button class="pri">افتح</button><button>حذف</button></div></td>
+          </tr>
+          <tr>
+            <td><span class="t3-name" style="color:var(--text-muted)">—</span><span class="t3-sub">مفيش صفوف تانية</span></td>
+            <td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="t3-foot">
+        <span>1 من 1</span>
+        <span>آخر تحديث 03:12 م</span>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

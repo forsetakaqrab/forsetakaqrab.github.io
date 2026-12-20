@@ -1,0 +1,249 @@
+/* ==========================================================================
+   Job Board (worker-facing) + Governorate coverage pages
+   ========================================================================== */
+window.FA = window.FA || {};
+
+window.FA.renderJobsView = function () {
+  var state = window.FA.store.getState();
+  var spec = window.FA.spec;
+  var store = window.FA.store;
+  var isEn = state.lang === "en";
+  var f = state.jobFilters;
+  var d = state.workerOnboarding.draft;
+  var profileReady = !!(d.nameAr && /^01[0125][0-9]{8}$/.test(String(d.phone || "").replace(/\s/g, "")));
+
+  var list = state.jobPosts.filter(function (j) {
+    if (f.zoneId !== "all" && j.zoneId !== f.zoneId) return false;
+    if (f.roleId !== "all" && j.roleId !== f.roleId) return false;
+    if (f.shiftId !== "all" && j.shiftId !== f.shiftId) return false;
+    if (f.minSalary !== "all" && Number(j.salary) < Number(f.minSalary)) return false;
+    if (f.search.trim()) {
+      var hay = (j.factoryAr + " " + j.factoryEn + " " + store.getRoleLabel(j.roleId) + " " + (isEn ? j.skillsEn.join(" ") : j.skillsAr.join(" "))).toLowerCase();
+      if (hay.indexOf(f.search.trim().toLowerCase()) === -1) return false;
+    }
+    return true;
+  }).map(function (j) {
+    return { job: j, score: profileReady ? store.scoreJob(d, j) : null };
+  });
+
+  var applied = {};
+  state.applications.forEach(function (a) { applied[a.jobId] = a; });
+
+  var me = store.currentWorker();
+  var myPlacements = me ? store.placementsForWorker(me.id) : [];
+  var myOpenFollowUp = myPlacements.reduce(function (n, p) {
+    return n + (p.reports || []).filter(function (r) { return r.status === "review"; }).length;
+  }, 0);
+
+  var tabs =
+    '<div class="portal-tabs">' +
+      '<button type="button" class="portal-tab-btn ' + (state.jobsTab === "browse" ? "active" : "") + '" data-jobs-tab="browse">' + (isEn ? "Open jobs" : "الوظائف المتاحة") + ' · ' + state.jobPosts.length + '</button>' +
+      '<button type="button" class="portal-tab-btn ' + (state.jobsTab === "mine" ? "active" : "") + '" data-jobs-tab="mine">' + (isEn ? "My applications" : "طلباتي") + ' · ' + state.applications.length + '</button>' +
+      '<button type="button" class="portal-tab-btn ' + (state.jobsTab === "work" ? "active" : "") + '" data-jobs-tab="work">' + (isEn ? "My job & follow-up" : "شغلي ومتابعتي") + ' · ' + myPlacements.length +
+        (myOpenFollowUp ? ' <span class="tab-dot">' + myOpenFollowUp + '</span>' : '') + '</button>' +
+    '</div>';
+
+  if (state.jobsTab === "work") {
+    return renderWorkerWorkTab(state, isEn, me, myPlacements, tabs);
+  }
+
+  if (state.jobsTab === "mine") {
+    var appsHtml = state.applications.length
+      ? '<div class="apps-list">' + state.applications.map(function (a) {
+          return '<div class="app-row">' +
+            '<div><strong>' + (isEn ? a.jobTitleEn : a.jobTitleAr) + '</strong>' +
+            '<span class="muted-sm">' + a.id + ' • ' + a.createdAt + '</span></div>' +
+            '<span class="badge badge-teal">' + (isEn ? "Sent to factory" : "أُرسل للمنشأة") + '</span>' +
+          '</div>';
+        }).join("") + '</div>'
+      : '<div class="empty-state"><h3>' + (isEn ? "No applications yet" : "لا توجد طلبات مقدمة بعد") + '</h3><p>' +
+        (isEn ? "Browse open jobs and apply with one click." : "تصفح الوظائف المتاحة وقدّم بضغطة واحدة.") + '</p></div>';
+    return pageShell(isEn, tabs + appsHtml);
+  }
+
+  var filtersHtml =
+    '<div class="filters-bar job-filters">' +
+      '<div class="form-group"><label class="form-label" for="job-search">' + (isEn ? "Search" : "بحث") + '</label>' +
+        '<input id="job-search" type="text" class="form-control" value="' + (f.search || "") + '" placeholder="' + (isEn ? "Factory, skill, trade" : "منشأة، مهارة، تخصص") + '" /></div>' +
+      '<div class="form-group"><label class="form-label" for="job-zone">' + (isEn ? "Markaz" : "المركز") + '</label>' +
+        '<select id="job-zone" class="form-control"><option value="all">' + (isEn ? "All markaz in Sohag" : "كل مراكز سوهاج") + '</option>' +
+          window.FA.data.markaz.map(function (g) { return '<option value="' + g.id + '" ' + (f.zoneId === g.id ? "selected" : "") + '>' + (isEn ? g.en : g.ar) + '</option>'; }).join("") +
+        '</select></div>' +
+      '<div class="form-group"><label class="form-label" for="job-role">' + (isEn ? "Trade" : "التخصص") + '</label>' +
+        '<select id="job-role" class="form-control"><option value="all">' + (isEn ? "All trades" : "كل التخصصات") + '</option>' +
+          window.FA.data.roles.concat(spec.extraRoles).map(function (r) { return '<option value="' + r.id + '" ' + (f.roleId === r.id ? "selected" : "") + '>' + (isEn ? r.en : r.ar) + '</option>'; }).join("") +
+        '</select></div>' +
+      '<div class="form-group"><label class="form-label" for="job-shift">' + (isEn ? "Shift" : "الوردية") + '</label>' +
+        '<select id="job-shift" class="form-control"><option value="all">' + (isEn ? "Any shift" : "أي وردية") + '</option>' +
+          window.FA.data.shifts.map(function (s) { return '<option value="' + s.id + '" ' + (f.shiftId === s.id ? "selected" : "") + '>' + (isEn ? s.en : s.ar) + '</option>'; }).join("") +
+        '</select></div>' +
+      '<div class="form-group"><label class="form-label" for="job-salary">' + (isEn ? "Min pay" : "أقل راتب") + '</label>' +
+        '<select id="job-salary" class="form-control">' +
+          [["all", isEn ? "Any" : "أي"], ["5000", "5000+"], ["7000", "7000+"], ["9000", "9000+"]].map(function (o) {
+            return '<option value="' + o[0] + '" ' + (f.minSalary === o[0] ? "selected" : "") + '>' + o[1] + '</option>';
+          }).join("") +
+        '</select></div>' +
+    '</div>';
+
+  var notice = profileReady ? "" :
+    '<div class="alert alert-info"><span>' + (isEn
+      ? "Register your profile first (about 3 minutes), then apply."
+      : "سجّل ملفك الأول (3 دقايق) وبعدها قدّم.") + '</span>' +
+      '<button type="button" class="btn btn-sm btn-primary" data-nav="worker">' + (isEn ? "Register my profile" : "سجّل ملفي دلوقتي") + '</button></div>';
+
+  /* One tap from anywhere in the worker's area to the job he is in now. */
+  var workBanner = myPlacements.length
+    ? '<div class="alert alert-ok fu-work-banner">' +
+        '<div><strong>' + (isEn ? "You are placed at " + state.factoryProfile.nameEn : "إنت متعيّن في " + state.factoryProfile.nameAr) + '</strong><br />' +
+        (isEn
+          ? "Rate the place and report a problem here. " + (myOpenFollowUp ? myOpenFollowUp + " report(s) are with the platform." : "Nothing is open right now.")
+          : "قيّم المكان وبلّغ عن أي مشكلة. " + (myOpenFollowUp ? myOpenFollowUp + " بلاغ عند المنصة." : "مفيش حاجة مفتوحة دلوقتي.")) + '</div>' +
+        '<button type="button" class="btn btn-sm btn-primary" data-jobs-tab="work">' + (isEn ? "Open my follow-up" : "افتح متابعتي") + '</button>' +
+      '</div>'
+    : "";
+
+  var cards = list.length ? '<div class="jobs-grid">' + list.map(function (it) {
+    var j = it.job;
+    var a = applied[j.id];
+    return '<article class="job-card">' +
+      '<div class="job-head">' +
+        '<div><h3 class="job-title">' + store.getRoleLabel(j.roleId) + '</h3>' +
+          '<div class="job-factory">' + (isEn ? j.factoryEn : j.factoryAr) + '</div></div>' +
+        (it.score !== null ? '<span class="match-ring small"><strong>' + it.score + '%</strong><span>' + (isEn ? "match" : "تطابق") + '</span></span>' : '') +
+      '</div>' +
+      '<div class="meta-chips">' +
+        '<span class="meta-chip">\u{1F4CD} ' + store.getZoneLabel(j.zoneId) + ' — ' + store.getGovLabel(j.govId) + '</span>' +
+        '<span class="meta-chip">\u{1F552} ' + store.getShiftLabel(j.shiftId) + '</span>' +
+        '<span class="meta-chip">\u{1F465} ' + j.count + ' ' + (isEn ? "workers" : "موظفين") + '</span>' +
+      '</div>' +
+      '<div class="job-facts">' +
+        '<div><span>' + (isEn ? "Pay" : "الأجر") + '</span><strong>' + Number(j.salary).toLocaleString("en-US") + (j.salaryType === "daily" ? (isEn ? " EGP / day" : " ج.م / يوم") : (isEn ? " EGP / month" : " ج.م / شهر")) + '</strong></div>' +
+        '<div><span>' + (isEn ? "Hours" : "ساعات العمل") + '</span><strong>' + j.hours + '</strong></div>' +
+        '<div><span>' + (isEn ? "Transport" : "المواصلات") + '</span><strong>' + (j.transport ? (isEn ? "Provided" : "متوفرة") : (isEn ? "Not provided" : "غير متوفرة")) + '</strong></div>' +
+        '<div><span>' + (isEn ? "Insurance" : "التأمينات") + '</span><strong>' + (j.insurance ? (isEn ? "Registered" : "مسجل") : (isEn ? "Not registered" : "غير مسجل")) + '</strong></div>' +
+      '</div>' +
+      window.FA.whyJob(isEn, j) +
+      '<details class="job-details"><summary>' + (isEn ? "Full details & interview info" : "التفاصيل الكاملة وبيانات المقابلة") + '</summary>' +
+        '<ul class="job-detail-list">' +
+          '<li><span>' + (isEn ? "Required skills" : "المهارات المطلوبة") + '</span><span>' + (isEn ? j.skillsEn.join("، ") : j.skillsAr.join("، ")) + '</span></li>' +
+          '<li><span>' + (isEn ? "Hiring reason" : "سبب الحاجة") + '</span><span>' + store.getNeedReasonLabel(j.reason) + '</span></li>' +
+          '<li><span>' + (isEn ? "Start date" : "تاريخ بدء العمل") + '</span><span>' + j.startDate + '</span></li>' +
+          '<li><span>' + (isEn ? "Interview address" : "عنوان المقابلة") + '</span><span>' + j.interviewAddress + '</span></li>' +
+          '<li><span>' + (isEn ? "Receiving person" : "مسؤول الاستقبال") + '</span><span>' + (isEn ? j.receiverEn : j.receiverAr) + '</span></li>' +
+        '</ul>' +
+        '<div class="job-verify-line">' +
+          (j.verified ? '<span class="badge badge-emerald">' + (isEn ? "Registry & location verified" : "السجل والموقع موثقان") + '</span>'
+                      : '<span class="badge badge-amber">' + (isEn ? "Verification in progress" : "التحقق جارٍ") + '</span>') +
+          '<span class="muted-sm">' + (isEn ? "Posted " : "نُشر ") + j.postedAt + '</span>' +
+        '</div>' +
+      '</details>' +
+      '<button type="button" class="btn ' + (a ? "btn-outline" : "btn-primary") + ' btn-block" data-apply-job="' + j.id + '" ' + (a ? "disabled" : "") + '>' +
+        (a ? (isEn ? "Applied — " + a.id : "تم التقديم — " + a.id) : (isEn ? "Apply — one click" : "قدّم على الوظيفة")) +
+      '</button>' +
+    '</article>';
+  }).join("") + '</div>'
+    : '<div class="empty-state"><h3>' + (isEn ? "No jobs match these filters" : "لا توجد وظائف مطابقة لهذه الفلاتر") + '</h3>' +
+      '<button type="button" class="btn btn-outline" data-action="reset-job-filters">' + (isEn ? "Reset filters" : "إعادة ضبط الفلاتر") + '</button></div>';
+
+  return pageShell(isEn, tabs + workBanner + notice + filtersHtml + cards);
+};
+
+/* The worker's own area: his placements, his rating of the place, his reports,
+   and the platform's status on every one of them. */
+function renderWorkerWorkTab(state, isEn, me, myPlacements, tabs) {
+  var store = window.FA.store;
+  var fu = window.FA.fu;
+
+  var withPlacements = state.workers.filter(function (w) {
+    return store.placementsForWorker(w.id).length > 0;
+  });
+  var switcher = '<div class="sim-strip fu-switch">' +
+    '<span class="badge badge-amber">' + (isEn ? "Demo" : "تجريبي") + '</span>' +
+    '<label for="fu-worker-switch" class="muted-sm" style="margin:0;">' + (isEn ? "View this screen as: " : "شوف الشاشة دي كموظف: ") + '</label>' +
+    '<select id="fu-worker-switch" class="form-control" style="max-width:280px;">' +
+      withPlacements.map(function (w) {
+        return '<option value="' + w.id + '" ' + (me && w.id === me.id ? "selected" : "") + '>' + (isEn ? w.nameEn : w.nameAr) + '</option>';
+      }).join("") +
+    '</select></div>';
+
+  var inner;
+  if (!me || !myPlacements.length) {
+    inner = '<div class="empty-state">' +
+      '<h3>' + (isEn ? "No placement yet" : "لسه مفيش تعيين") + '</h3>' +
+      '<p>' + (isEn
+        ? "When a factory hires you, you rate the place and report any problem here."
+        : 'لما منشأة بتعيّنك، بتقيّم المكان وتبلّغ عن أي مشكلة من هنا.') + '</p>' +
+      '<button type="button" class="btn btn-primary" data-jobs-tab="browse">' + (isEn ? "Browse open jobs" : "تصفح الوظائف") + '</button>' +
+    '</div>';
+  } else {
+    inner = '<div class="fu-list">' + myPlacements.map(function (p) {
+      return fu.placementCard(p, "worker", state, isEn);
+    }).join("") + '</div>';
+  }
+
+  return '<section class="section-sm"><div class="container">' +
+    '<div class="page-head">' +
+      '<h1 class="page-title">' + (isEn ? "My job, and the follow-up on it" : "شغلي، ومتابعتي عليه") + '</h1>' +
+      '<p class="page-sub">' + (isEn
+        ? "One screen per placement: what the factory said about you, what you say about the place, and where each report stands."
+        : 'شاشة لكل تعيين: رأي المنشأة فيك، ورأيك في المكان، ووصل لفين كل بلاغ.') + '</p>' +
+    '</div>' +
+    tabs + switcher +
+    fu.promiseStrip(isEn) +
+    (me ? fu.workerStandingCard(me, isEn) : "") +
+    inner +
+  '</div></section>';
+}
+
+function pageShell(isEn, inner) {
+  var steps = isEn
+    ? ["Register your profile (free)", "Apply to the job with one click", "The factory calls you and sets the interview"]
+    : ["سجّل ملفك", "قدّم على الوظيفة بضغطة واحدة", "المنشأة بتكلمك وتحدد المقابلة"];
+  return '<section class="section-sm"><div class="container">' +
+    '<div class="page-head">' +
+      '<h1 class="page-title">' + (isEn ? "Jobs open right now" : "شغل متاح دلوقتي") + '</h1>' +
+      '<p class="page-sub">' + (isEn
+        ? "Pay, shift, area and interview address on every post. Applying is free."
+        : "الأجر والوردية والمنطقة وعنوان المقابلة مكتوبين على كل إعلان.") + '</p>' +
+      '<ol class="inline-steps">' +
+        steps.map(function (st, i) {
+          return '<li><span class="mini-num">' + (i + 1) + '</span><span>' + st + '</span></li>';
+        }).join("") +
+      '</ol>' +
+    '</div>' + inner + '</div></section>';
+}
+
+window.FA.renderGovernoratesView = function () {
+  var state = window.FA.store.getState();
+  var store = window.FA.store;
+  var isEn = state.lang === "en";
+  var markaz = window.FA.data.markaz;
+
+  var counts = {};
+  state.jobPosts.forEach(function (j) { counts[j.zoneId] = (counts[j.zoneId] || 0) + Number(j.count); });
+
+  function tile(m) {
+    var n = counts[m.id] || 0;
+    return '<button type="button" class="gov-tile ' + (n ? "has-jobs" : "") + '" data-markaz-pick="' + m.id + '">' +
+      '<span class="gov-name">' + (isEn ? m.en : m.ar) + '</span>' +
+      '<span class="gov-count">' + (n ? n + (isEn ? " openings" : " فرصة") : (isEn ? "no posts yet" : "لا إعلانات")) + '</span>' +
+    '</button>';
+  }
+
+  var withJobs = markaz.filter(function (m) { return counts[m.id]; });
+  var rest = markaz.filter(function (m) { return !counts[m.id]; });
+
+  return '<section class="section-sm"><div class="container">' +
+    '<div class="page-head">' +
+      '<h1 class="page-title">' + (isEn ? "Coverage inside Sohag" : "التغطية جوه محافظة سوهاج") + '</h1>' +
+      '<p class="page-sub">' + (isEn
+        ? "The platform works in Sohag only for now, and matching prefers the same markaz."
+        : "المنصة شغالة في سوهاج بس دلوقتي، والمطابقة بتفضّل نفس المركز.") + '</p>' +
+    '</div>' +
+    '<div class="card"><h2 class="card-title">' + (isEn ? "Markaz with open posts" : "مراكز فيها وظائف متاحة") + '</h2>' +
+      '<div class="gov-grid">' + withJobs.map(tile).join("") + '</div></div>' +
+    '<div class="card" style="margin-top:18px;"><h2 class="card-title">' + (isEn ? "Rest of Sohag" : "باقي مراكز سوهاج") + '</h2>' +
+      '<p class="muted-sm">' + (isEn ? "Coverage opens as factories and workers register in each markaz." : "التغطية بتتفتح مع تسجيل المنشآت والموظفين في كل مركز.") + '</p>' +
+      '<div class="gov-grid">' + rest.map(tile).join("") + '</div></div>' +
+  '</div></section>';
+};

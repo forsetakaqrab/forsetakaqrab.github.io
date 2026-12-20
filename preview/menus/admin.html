@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة الإدارة — فرصتك أقرب</title>
+  <meta name="robots" content="noindex" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <style>
+    :root{
+      --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f6f8fb;
+      --brand:#0f766e; --brand-2:#14b8a6; --danger:#b91c1c; --card:#fff;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.7}
+    a{color:var(--brand)}
+    .wrap{max-width:1000px;margin:0 auto;padding:20px 16px 60px}
+    header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 0 22px}
+    header.top img{height:44px;width:auto}
+    h1{font-size:1.35rem;margin:0}
+    .muted{color:var(--muted);font-size:.92rem;margin:4px 0 0}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 8px 26px rgba(15,23,42,.05)}
+    .field{display:block;margin:0 0 14px}
+    .field span{display:block;font-weight:700;font-size:.92rem;margin-bottom:6px}
+    input[type=email],input[type=password]{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fff}
+    input:focus{outline:2px solid rgba(20,184,166,.35);border-color:var(--brand-2)}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:12px 20px;font:inherit;font-weight:700;cursor:pointer;background:var(--brand);color:#fff}
+    .btn:hover{background:#0b5f59}
+    .btn[disabled]{opacity:.6;cursor:default}
+    .btn-outline{background:#fff;color:var(--brand);border:1px solid var(--brand)}
+    .btn-danger{background:#fff;color:var(--danger);border:1px solid #fecaca}
+    .btn-sm{padding:8px 14px;border-radius:10px;font-size:.9rem}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .alert{border-radius:12px;padding:12px 14px;margin:0 0 14px;font-weight:700;font-size:.92rem}
+    .alert-error{background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
+    .alert-ok{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0}
+    .hidden{display:none !important}
+    .list{margin-top:18px;display:grid;gap:12px}
+    .item{border:1px solid var(--line);border-radius:16px;background:#fff;padding:14px 16px}
+    .item summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;list-style:none}
+    .item summary::-webkit-details-marker{display:none}
+    .badge{display:inline-block;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;border-radius:999px;padding:2px 10px;font-size:.78rem;font-weight:700}
+    .badge-grey{background:#f1f5f9;color:#334155;border-color:#e2e8f0}
+    .kv{display:grid;grid-template-columns:minmax(120px,180px) 1fr;gap:4px 14px;margin-top:10px;font-size:.9rem}
+    .kv b{color:var(--muted);font-weight:700}
+    .kv span{word-break:break-word}
+    .empty{padding:26px;text-align:center;color:var(--muted)}
+    .chips{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 2px}
+    .chip{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:7px 14px;font:inherit;font-size:.88rem;font-weight:700;cursor:pointer}
+    .chip:hover{border-color:var(--brand-2)}
+    .chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+    .chip i{font-style:normal;opacity:.65;margin-inline-start:6px}
+    .group-head{display:flex;align-items:center;gap:10px;margin:22px 0 10px;font-weight:800;font-size:1rem}
+    .group-head .line{flex:1;height:1px;background:var(--line)}
+    .foot{margin-top:26px;font-size:.85rem;color:var(--muted);text-align:center}
+    @media(max-width:560px){.kv{grid-template-columns:1fr}.kv b{margin-top:8px}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="row" style="gap:14px">
+      <img src="logo-mark.png" alt="فرصتك أقرب" onerror="this.style.display='none'" />
+      <div>
+        <h1>لوحة الإدارة</h1>
+        <p class="muted">فرصتك أقرب — التسجيلات الحقيقية</p>
+      </div>
+    </div>
+    <div class="row" style="gap:8px">
+      <a class="btn btn-outline btn-sm" href="index.html">الموقع</a>
+      <button class="btn btn-outline btn-sm hidden" id="signout">خروج</button>
+    </div>
+  </header>
+
+  <!-- sign in -->
+  <section class="card" id="gate">
+    <h2 style="margin:0 0 6px;font-size:1.1rem">تسجيل دخول الإدارة</h2>
+    <p class="muted" style="margin:0 0 16px">الإيميل وكلمة السر بتوع حساب الإدارة على قاعدة بيانات المشروع.</p>
+    <div class="alert alert-error hidden" id="gateError"></div>
+    <form id="signinForm" autocomplete="on">
+      <label class="field"><span>الإيميل</span>
+        <input type="email" id="email" name="email" value="forsetakaqrab@gmail.com" autocomplete="username" required />
+      </label>
+      <label class="field"><span>كلمة السر</span>
+        <input type="password" id="password" name="password" autocomplete="current-password" required />
+      </label>
+      <button class="btn" type="submit" id="signinBtn">دخول</button>
+    </form>
+    <p class="muted" style="margin:14px 0 0">لو نسيت كلمة السر، قول لي وأنا أعمل لك رابط تحط منه واحدة جديدة.</p>
+  </section>
+
+  <!-- panel -->
+  <section id="panel" class="hidden">
+    <div class="card">
+      <div class="row">
+        <div>
+          <h2 style="margin:0;font-size:1.1rem">التسجيلات الحقيقية</h2>
+          <p class="muted" style="margin:4px 0 0" id="whoami"></p>
+        </div>
+        <div class="row" style="gap:8px">
+          <span class="badge" id="count">0</span>
+          <button class="btn btn-outline btn-sm" id="refresh">حدّث</button>
+        </div>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="alert alert-error hidden" id="panelError"></div>
+      <div class="alert alert-ok hidden" id="panelOk"></div>
+      <div class="list" id="rows"></div>
+      <div class="empty hidden" id="empty">لسه مفيش أي تسجيل حقيقي.</div>
+    </div>
+  </section>
+
+  <p class="foot">الأرقام القومية وبيانات التسجيل تظهر هنا كاملة، وبتتقرأ بس بعد تسجيل الدخول.</p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var SUPA_URL = "https://eikqphzwirbdaxzdcnfh.supabase.co";
+  var SUPA_KEY = "sb_publishable_IB4C5-Z2x5xLEF-78-xMuA_ljZCEpew";
+  var SESSION = "fa_admin_session_v1";
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  function esc(v) {
+    return String(v === undefined || v === null ? "" : v)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function readSession() {
+    try {
+      var s = JSON.parse(localStorage.getItem(SESSION) || "null");
+      if (!s || !s.access_token) return null;
+      if (s.expires_at && Date.now() > s.expires_at - 60000) return s.refresh_token ? s : null;
+      return s;
+    } catch (e) { return null; }
+  }
+  function saveSession(d) {
+    var s = {
+      access_token: d.access_token,
+      refresh_token: d.refresh_token || "",
+      expires_at: Date.now() + ((d.expires_in || 3600) * 1000),
+      email: (d.user && d.user.email) || $("email").value
+    };
+    try { localStorage.setItem(SESSION, JSON.stringify(s)); } catch (e) {}
+    return s;
+  }
+  function clearSession() { try { localStorage.removeItem(SESSION); } catch (e) {} }
+
+  function say(el, msg) { el.textContent = msg || ""; el.classList.toggle("hidden", !msg); }
+
+  function tokenValid(s) {
+    if (!s || !s.access_token) return Promise.resolve(null);
+    if (!s.refresh_token || !s.expires_at || Date.now() < s.expires_at - 60000) return Promise.resolve(s.access_token);
+    return fetch(SUPA_URL + "/auth/v1/token?grant_type=refresh_token", {
+      method: "POST",
+      headers: { "apikey": SUPA_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ refresh_token: s.refresh_token })
+    }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      return d && d.access_token ? saveSession(d).access_token : null;
+    }).catch(function () { return null; });
+  }
+
+  function signIn(email, password) {
+    return fetch(SUPA_URL + "/auth/v1/token?grant_type=password", {
+      method: "POST",
+      headers: { "apikey": SUPA_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email, password: password })
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        var d = null;
+        try { d = t ? JSON.parse(t) : null; } catch (e) { d = null; }
+        return { ok: r.ok, status: r.status, body: d };
+      });
+    });
+  }
+
+  function apiGet(token, path) {
+    return fetch(SUPA_URL + "/rest/v1/" + path, {
+      headers: { "apikey": SUPA_KEY, "Authorization": "Bearer " + token, "Accept": "application/json" }
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        var d = null;
+        try { d = t ? JSON.parse(t) : null; } catch (e) { d = null; }
+        return { ok: r.ok, status: r.status, body: d };
+      });
+    });
+  }
+
+  function apiDelete(token, id) {
+    return fetch(SUPA_URL + "/rest/v1/registrations?id=eq." + encodeURIComponent(id), {
+      method: "DELETE",
+      headers: { "apikey": SUPA_KEY, "Authorization": "Bearer " + token, "Prefer": "return=minimal" }
+    }).then(function (r) { return { ok: r.ok, status: r.status }; });
+  }
+
+  var KIND = { worker: "موظف", factory: "طلب منشأة", startup: "مشروع" };
+  var KIND_GROUP = { worker: "الموظفين", factory: "طلبات المنشآت", startup: "المشاريع" };
+  var KIND_ORDER = ["worker", "factory", "startup"];
+  function kindLabel(k) { return KIND[k] || k || "—"; }
+  function groupLabel(k) { return KIND_GROUP[k] || "أخرى"; }
+  var WORK_TYPE = {
+    factory: "شغل في منشأة",
+    daily: "شغل باليومية",
+    student: "شغل وأنا طالب",
+    disability: "شغل يناسب إعاقتي",
+    any: "أي شغل متاح"
+  };
+  function workTypeLabel(rec) {
+    var t = rec && rec.workType;
+    return WORK_TYPE[t] || "";
+  }
+
+  function fmt(iso) {
+    if (!iso) return "";
+    try {
+      return new Date(iso).toLocaleString("ar-EG-u-nu-latn",
+        { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Cairo" });
+    } catch (e) { return String(iso).slice(0, 16); }
+  }
+
+  function recordRows(rec) {
+    if (!rec || typeof rec !== "object") return "";
+    var out = "";
+    Object.keys(rec).forEach(function (k) {
+      var v = rec[k];
+      if (v === null || v === undefined || v === "") return;
+      if (typeof v === "object") {
+        try { v = JSON.stringify(v); } catch (e) { return; }
+        if (v.length > 400) v = v.slice(0, 400) + "…";
+      }
+      out += "<b>" + esc(k) + "</b><span>" + esc(v) + "</span>";
+    });
+    return out;
+  }
+
+  function itemHtml(row) {
+    return '<details class="item" data-id="' + esc(row.id) + '">' +
+      '<summary>' +
+        '<div>' +
+          '<strong style="display:block">' + esc(row.name || "—") + '</strong>' +
+          '<span class="muted">' + esc(row.markaz || "—") + ' · ' + esc(fmt(row.created_at)) + '</span>' +
+        '</div>' +
+        '<div class="row" style="gap:8px">' +
+          (workTypeLabel(row.record) ? '<span class="badge">' + workTypeLabel(row.record) + '</span>' : '') +
+          '<span class="badge badge-grey">' + esc(row.phone || "—") + '</span>' +
+          '<span class="badge badge-grey">' + esc(row.national_id || "—") + '</span>' +
+          '<button class="btn btn-danger btn-sm" data-del="' + esc(row.id) + '">حذف</button>' +
+        '</div>' +
+      '</summary>' +
+      '<div class="kv">' +
+        '<b>النوع</b><span>' + esc(kindLabel(row.kind)) + '</span>' +
+        (workTypeLabel(row.record) ? '<b>نوع الشغل</b><span>' + workTypeLabel(row.record) + '</span>' : '') +
+        '<b>الاسم</b><span>' + esc(row.name || "—") + '</span>' +
+        '<b>الرقم القومي</b><span>' + esc(row.national_id || "—") + '</span>' +
+        '<b>الموبايل</b><span>' + esc(row.phone || "—") + '</span>' +
+        '<b>المركز</b><span>' + esc(row.markaz || "—") + '</span>' +
+        '<b>الوقت</b><span>' + esc(fmt(row.created_at)) + '</span>' +
+        '<b>المرجع</b><span>' + esc(row.ref || "—") + '</span>' +
+        recordRows(row.record) +
+      '</div>' +
+    '</details>';
+  }
+
+  var current = null;
+
+  var filter = "all";
+
+  function counts(rows) {
+    var c = { all: rows.length };
+    rows.forEach(function (r) { c[r.kind] = (c[r.kind] || 0) + 1; });
+    return c;
+  }
+
+  function chipsHtml(rows) {
+    var c = counts(rows);
+    var items = [["all", "الكل", c.all]];
+    KIND_ORDER.forEach(function (k) { if (c[k]) items.push([k, KIND_GROUP[k], c[k]]); });
+    if (c.all > items.reduce(function (n, it) { return n + (it[0] === "all" ? 0 : it[2]); }, 0)) {
+      items.push(["other", "أخرى", c.all - items.reduce(function (n, it) { return n + (it[0] === "all" ? 0 : it[2]); }, 0)]);
+    }
+    return items.map(function (it) {
+      return '<button type="button" class="chip' + (filter === it[0] ? " on" : "") + '" data-filter="' + it[0] + '">' +
+        it[1] + '<i>' + it[2] + '</i></button>';
+    }).join("");
+  }
+
+  function shownRows() {
+    if (filter === "all") return current;
+    if (filter === "other") return current.filter(function (r) { return KIND_ORDER.indexOf(r.kind) === -1; });
+    return current.filter(function (r) { return r.kind === filter; });
+  }
+
+  function paint(rows, email) {
+    current = rows || [];
+    $("count").textContent = current.length + " تسجيل";
+    $("whoami").textContent = email ? ("داخل بصفة: " + email) : "";
+    $("empty").classList.toggle("hidden", current.length > 0);
+    $("chips").innerHTML = current.length ? chipsHtml(current) : "";
+    if (!current.length) { $("rows").innerHTML = ""; return; }
+
+    var shown = shownRows();
+    var html = "";
+    KIND_ORDER.forEach(function (k) {
+      var group = shown.filter(function (r) { return r.kind === k; });
+      if (!group.length) return;
+      html += '<div class="group-head"><span>' + groupLabel(k) + '</span>' +
+        '<span class="badge badge-grey">' + group.length + '</span><span class="line"></span></div>';
+      html += group.map(itemHtml).join("");
+    });
+    var other = shown.filter(function (r) { return KIND_ORDER.indexOf(r.kind) === -1; });
+    if (other.length) {
+      html += '<div class="group-head"><span>أخرى</span><span class="badge badge-grey">' + other.length + '</span><span class="line"></span></div>';
+      html += other.map(itemHtml).join("");
+    }
+    $("rows").innerHTML = html || '<div class="empty">مفيش حاجة في القسم ده.</div>';
+  }
+
+  function load(token) {
+    say($("panelError"), "");
+    return apiGet(token, "registrations?select=id,kind,name,national_id,phone,markaz,ref,record,created_at&order=created_at.desc&limit=300")
+      .then(function (r) {
+        if (!r.ok) {
+          say($("panelError"), r.status === 401 || r.status === 403
+            ? "الجلسة انتهت أو مفيش صلاحية. سجّل دخول تاني."
+            : ("مش قادر أقرأ التسجيلات دلوقتي (" + r.status + ")."));
+          return;
+        }
+        paint(r.body || [], (readSession() || {}).email);
+      });
+  }
+
+  function showPanel() {
+    var s = readSession();
+    $("gate").classList.add("hidden");
+    $("panel").classList.remove("hidden");
+    $("signout").classList.remove("hidden");
+    return tokenValid(s).then(function (tok) {
+      if (!tok) { signOut(); return; }
+      return load(tok);
+    });
+  }
+
+  function signOut() {
+    clearSession();
+    current = null;
+    $("panel").classList.add("hidden");
+    $("signout").classList.add("hidden");
+    $("gate").classList.remove("hidden");
+    $("password").value = "";
+  }
+
+  $("signinForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    say($("gateError"), "");
+    var btn = $("signinBtn");
+    btn.disabled = true;
+    btn.textContent = "بيدخل…";
+    signIn($("email").value.trim(), $("password").value).then(function (r) {
+      btn.disabled = false;
+      btn.textContent = "دخول";
+      if (!r.ok) {
+        var msg = (r.body && (r.body.error_description || r.body.msg || r.body.message)) || "";
+        say($("gateError"), /invalid/i.test(msg)
+          ? "الإيميل أو كلمة السر غلط."
+          : ("مش قادر أسجّل الدخول دلوقتي" + (msg ? ": " + msg : " (" + r.status + ")") + "."));
+        return;
+      }
+      saveSession(r.body);
+      showPanel();
+    }).catch(function () {
+      btn.disabled = false;
+      btn.textContent = "دخول";
+      say($("gateError"), "مفيش اتصال. جرّب تاني.");
+    });
+  });
+
+  $("chips").addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("[data-filter]") : null;
+    if (!b) return;
+    filter = b.getAttribute("data-filter");
+    paint(current, (readSession() || {}).email);
+  });
+
+  $("signout").addEventListener("click", signOut);
+
+  $("refresh").addEventListener("click", function () {
+    tokenValid(readSession()).then(function (tok) { if (tok) load(tok); });
+  });
+
+  $("rows").addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("[data-del]") : null;
+    if (!b) return;
+    e.preventDefault();
+    var id = b.getAttribute("data-del");
+    if (!confirm("تحذف التسجيل ده نهائي؟")) return;
+    b.disabled = true;
+    tokenValid(readSession()).then(function (tok) {
+      if (!tok) { signOut(); return; }
+      return apiDelete(tok, id).then(function (r) {
+        if (r.ok || r.status === 204) {
+          say($("panelOk"), "اتحذف.");
+          return load(tok);
+        }
+        b.disabled = false;
+        say($("panelError"), "مش قادر أحذف (" + r.status + ").");
+      });
+    });
+  });
+
+  if (readSession()) showPanel();
+})();
+</script>
+</body>
+</html>
