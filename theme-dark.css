@@ -410,3 +410,9 @@ main .compare-table-wrap th,main .compare-table-wrap td,main .compare-table-wrap
 main .jump-chip,main .head-note,main .trust-note{color:var(--text-secondary)!important}
 main .portal-tab-btn.on{background:var(--accent)!important;color:var(--accent-ink)!important;border-color:var(--accent)!important}
 main .tl-dot{background:var(--accent)!important;color:var(--accent-ink)!important;border-color:var(--accent)!important}
+
+/* كروت وأقسام بتدرّج أبيض في الوضع الليلي */
+main .one-hire-card{background-image:none!important;background:var(--bg-surface)!important;border:1px solid var(--line)!important;color:var(--text-primary)!important}
+main .one-hire-card .oh-who strong,main .one-hire-card .oh-top strong,main .one-hire-card h3{color:var(--text-primary)!important}
+main .one-hire-card .oh-step,main .one-hire-card .oh-step span{color:var(--text-secondary)!important}
+main .section{background-image:none!important;background-color:var(--bg-page)!important}
