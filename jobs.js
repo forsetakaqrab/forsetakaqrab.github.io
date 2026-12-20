@@ -72,6 +72,7 @@ window.FA.renderJobsView = function () {
       '<div class="form-group"><label class="form-label" for="job-role">' + (isEn ? "Trade" : "التخصص") + '</label>' +
         '<select id="job-role" class="form-control"><option value="all">' + (isEn ? "All trades" : "كل التخصصات") + '</option>' +
           window.FA.data.roles.concat(spec.extraRoles).map(function (r) { return '<option value="' + r.id + '" ' + (f.roleId === r.id ? "selected" : "") + '>' + (isEn ? r.en : r.ar) + '</option>'; }).join("") +
+          '<option value="other" ' + (f.roleId === "other" ? "selected" : "") + '>' + (isEn ? "Other" : "أخرى") + '</option>' +
         '</select></div>' +
       '<div class="form-group"><label class="form-label" for="job-shift">' + (isEn ? "Shift" : "الوردية") + '</label>' +
         '<select id="job-shift" class="form-control"><option value="all">' + (isEn ? "Any shift" : "أي وردية") + '</option>' +

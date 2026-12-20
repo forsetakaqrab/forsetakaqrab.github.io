@@ -23,7 +23,7 @@ window.FA = window.FA || {};
       /* read from the ID card */
       cardAddress: "", sameAsCard: "yes",
       /* 2 location & availability */
-      govId: "sohag", zoneId: "sohag_city", city: "", landmark: "",
+      govId: "sohag", zoneId: "sohag_city", city: "", landmark: "", village: "",
       gpsLat: null, gpsLng: null, gpsCaptured: false,
       availability: "immediate", availabilityUpdatedAt: "",
       /* 3 trade */
@@ -87,6 +87,7 @@ window.FA = window.FA || {};
       applications: [],
       tickets: [],
       enrollments: [],
+      villages: (window.FA.villageData || {}),
       exchangeListings: [],
       exchangeRequests: [],
       startupApplications: [],
@@ -652,6 +653,8 @@ window.FA = window.FA || {};
         birthDate: d.birthDate || (decodeNid(d.nationalId) || {}).birthDate || "",
         gender: (decodeNid(d.nationalId) || {}).gender || d.gender || "male",
         education: d.education || "read_write",
+        qualification: d.education || "read_write",
+        village: d.village || "",
         cardAddress: d.cardAddress || "",
         city: String(d.city || "").trim() || String(d.cardAddress || "").trim(),
         sameAsCard: d.sameAsCard !== "no",

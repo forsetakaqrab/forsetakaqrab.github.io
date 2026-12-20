@@ -110,6 +110,24 @@ window.FA.renderWorkerFlow = function () {
       (isEn ? "The 14 digits printed on the card — type them here." : "الـ14 رقم اللي على البطاقة — اكتبهم هنا."));
   }
 
+
+  /* القرى التابعة للمركز — بتظهر لوحدها أول ما يختار المركز */
+  function villageBlock() {
+    var all = (state.villages && state.villages[d.zoneId]) || (window.FA.villageData && window.FA.villageData[d.zoneId]) || [];
+    var opts = '<option value="">' + (isEn ? "— choose your village (optional) —" : "— اختار قريتك (اختياري) —") + '</option>' +
+      all.map(function (v) {
+        return '<option value="' + esc(v) + '"' + (d.village === v ? " selected" : "") + '>' + esc(v) + '</option>';
+      }).join("");
+    return '<div style="margin-top:12px;" id="village-wrap">' +
+      fg(isEn ? "Your village" : "قريتك", false,
+        '<select id="w-village" class="form-control" data-worker-field="village">' + opts + '</select>',
+        "village",
+        all.length
+          ? (isEn ? "The villages of your markaz. Leave it blank if you are not sure." : "قرى المركز اللي اخترته. سيبها فاضية لو مش متأكد.")
+          : (isEn ? "Pick your markaz first and its villages appear here." : "اختار مركزك الأول، وقرى المركز هتظهر هنا.")) +
+    '</div>';
+  }
+
   function esc(x) {
     return String(x === undefined || x === null ? "" : x)
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -361,6 +379,7 @@ window.FA.renderWorkerFlow = function () {
         '<input id="w-zone" type="text" class="form-control" data-worker-field="zoneText" data-worker-pick="zone" value="' + esc(d.zoneText || zoneLabel(d.zoneId)) + '" placeholder="' + (isEn ? "e.g. Tahta" : "مثال: طهطا") + '" />',
         "zoneId", isEn ? "The markazes the platform works in inside Sohag — pick the one you live in." : "المراكز اللي المنصة شغالة فيها جوه سوهاج — اختار اللي انت ساكن فيه.") +
     '</div>' +
+    villageBlock() +
     '<div style="margin-top:12px;">' +
       fg(isEn ? "Do you live at the address on the card?" : "ساكن في نفس عنوان البطاقة؟", true,
         '<input id="w-same-addr" type="text" class="form-control" data-worker-field="sameAddrText" data-worker-pick="sameAddr" value="' + esc(d.sameAddrText || (d.sameAsCard === "no" ? (isEn ? "No" : "لأ") : (isEn ? "Yes" : "أيوة"))) + '" placeholder="' + (isEn ? "Yes / No" : "أيوة / لأ") + '" />',
@@ -385,12 +404,12 @@ window.FA.renderWorkerFlow = function () {
     isEn ? "Pick the closest answer from each list. Everything after the trade is optional." : "اختار أقرب حاجة من كل قائمة. وكل اللي بعد الصنعة اختياري.",
     typeChosenStrip +
     '<div style="margin-top:12px;">' +
-      fg(isEn ? "What do you work in?" : "بتشتغل إيه؟", true,
+      fg(isEn ? "What is your trade or skill?" : "مهنتك إيه أو الحرفة أو المهارة", true,
         '<input id="w-role" type="text" class="form-control" data-worker-field="roleText" data-worker-pick="role" value="' + esc(d.roleText || roleLabel(d.roleId)) + '" placeholder="' + (isEn ? "e.g. packaging worker" : "مثال: موظف تعبئة وتغليف") + '" />',
         "roleId", isEn ? "Factory, shop, restaurant, clinic — pick the closest to your work." : "منشأة، محل، مطعم، عيادة — اختار أقرب حاجة لشغلك.") +
     '</div>' +
     '<div class="' + (d.workType === "daily" ? "grid-2" : "") + '" style="gap:14px;margin-top:12px;">' +
-      fg(isEn ? "How many years have you worked?" : "شغلت قبل كده كام سنة؟", true,
+      fg(isEn ? "Experience" : "الخبرة", true,
         '<input id="w-exp" type="number" inputmode="numeric" min="0" max="60" class="form-control ltr-input" data-worker-field="experienceYears" value="' + (d.experienceYears === "" || d.experienceYears === null || d.experienceYears === undefined ? "" : d.experienceYears) + '" placeholder="' + (isEn ? "0" : "0") + '" />',
         "experienceYears", isEn ? "Pick the number of years — 0 if this is your first job." : "اختار عدد السنين — 0 لو ده أول شغل ليك.") +
       (d.workType === "daily"
@@ -399,9 +418,27 @@ window.FA.renderWorkerFlow = function () {
             "daysPerWeek", isEn ? "You picked daily work, so say how many days you want." : "انت اخترت شغل باليومية، فقول عايز كام يوم.")
         : "") +
     '</div>' +
+    '<div style="margin-top:12px;">' +
+      fg(isEn ? "Where did you work before?" : "اشتغلت فين قبل كدا", false,
+        '<input id="w-prev" type="text" class="form-control" data-worker-field="prevWorkPlaces" value="' + esc(d.prevWorkPlaces || "") + '" placeholder="' + (isEn ? "e.g. a packaging factory in Tahta" : "مثال: مصنع تعبئة في طهطا") + '" />',
+        "prevWorkPlaces", isEn ? "Optional — the last place, and what you did there." : "اختياري — آخر مكان اشتغلت فيه، وكنت بتعمل إيه.") +
+    '</div>' +
+    '<div style="margin-top:12px;">' +
+      fg(isEn ? "Qualification" : "المؤهل", false,
+        '<select id="w-edu" class="form-control" data-worker-field="education">' +
+          [["read_write","يقرأ ويكتب","Reads and writes"],["primary","ابتدائي","Primary"],["prep","إعدادي","Preparatory"],["secondary","ثانوي","Secondary"],["diploma","دبلوم","Diploma"],["bachelor","بكالوريوس","Bachelor"],["master","ماجستير أو دكتوراه","Master or PhD"]].map(function (o) {
+            return '<option value="' + o[0] + '"' + (d.education === o[0] ? " selected" : "") + '>' + (isEn ? o[2] : o[1]) + '</option>';
+          }).join("") +
+        '</select>',
+        "education", isEn ? "Optional — it helps with the jobs that ask for it." : "اختياري — بيساعد في الوظائف اللي بتطلب مؤهل.") +
+    '</div>' +
     (d.workType === "student" ? '<div style="margin-top:12px;">' +
       fg(isEn ? "Morning or evening study?" : "بتدرس صباحي ولا مسائي؟", true,
-        '<input id="w-study" type="text" class="form-control" data-worker-field="studyText" data-worker-pick="study" value="' + esc(d.studyText || studyLabel(d.studyTime)) + '" placeholder="' + (isEn ? "morning / evening" : "صباحي / مسائي") + '" />',
+        '<select id="w-study" class="form-control" data-worker-field="studyTime">' +
+          '<option value="">' + (isEn ? "— choose —" : "— اختار —") + '</option>' +
+          '<option value="morning"' + (d.studyTime === "morning" ? " selected" : "") + '>' + (isEn ? "Morning" : "صباحي") + '</option>' +
+          '<option value="evening"' + (d.studyTime === "evening" ? " selected" : "") + '>' + (isEn ? "Evening" : "مسائي") + '</option>' +
+        '</select>',
         "studyTime", isEn ? "You picked work while you study, so say which so the shift does not clash with your classes." : "انت اخترت شغل وأنا طالب، فقول صباحي ولا مسائي عشان الوردية متتعارضش مع محاضراتك.") +
     '</div>' : "") +
     (d.workType === "disability" ? '<div style="margin-top:12px;">' +

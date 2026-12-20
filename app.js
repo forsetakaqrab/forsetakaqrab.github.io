@@ -107,7 +107,12 @@ window.FA = window.FA || {};
       case "trial-facility": main.innerHTML = window.FA.renderFacilityTrial(); break;
       case "bmc": main.innerHTML = window.FA.renderBmcSection(true); break;
       case "factory": main.innerHTML = window.FA.renderFactoryPortal(); break;
-      case "worker": main.innerHTML = window.FA.renderWorkerFlow(); break;
+      case "worker":
+        main.innerHTML = window.FA.renderWorkerFlow();
+        if (window.FA.autoLocate && !store.getState().workerOnboarding.draft.gpsCaptured) {
+          try { if (!sessionStorage.getItem("fa_geo_try")) { sessionStorage.setItem("fa_geo_try", "1"); setTimeout(function () { autoLocate("worker", true); }, 900); } } catch (e) {}
+        }
+        break;
       case "jobs": main.innerHTML = window.FA.renderJobsView(); break;
       case "myfile": main.innerHTML = window.FA.renderMyFileView(); break;
       case "governorates": main.innerHTML = window.FA.renderGovernoratesView(); break;
@@ -504,16 +509,7 @@ window.FA = window.FA || {};
     }
 
     if (t.closest('[data-action="capture-gps"]')) {
-      var gscope = t.closest('[data-action="capture-gps"]').getAttribute("data-gps-scope");
-      var base = { "sohag_city": [30.2955, 31.7456], "akhmim": [29.9361, 30.9156], "el_maragha": [30.3652, 30.5276], "juhayna": [30.8896, 29.5521], "tahta": [30.2127, 31.4678], "girga": [30.1374, 31.7156] };
-      var st2 = store.getState();
-      var zoneId = gscope === "worker" ? st2.workerOnboarding.draft.zoneId : st2.factoryProfile.zoneId;
-      var b = base[zoneId] || [30.0444, 31.2357];
-      var lat = b[0] + (Math.random() - 0.5) * 0.02;
-      var lng = b[1] + (Math.random() - 0.5) * 0.02;
-      if (gscope === "worker") store.updateWorkerDraft({ gpsCaptured: true, gpsLat: lat, gpsLng: lng });
-      else store.updateFactory({ gpsCaptured: true, gpsLat: lat, gpsLng: lng });
-      toast(isEn() ? "GPS pinned (simulated)." : "تم تثبيت الموقع (محاكاة).");
+      autoLocate(t.closest('[data-action="capture-gps"]').getAttribute("data-gps-scope"), false);
       return;
     }
 
@@ -942,6 +938,51 @@ window.FA = window.FA || {};
 
   /* Deep links: #trust, #worker, #jobs … open that view straight away, so a
      link can be sent to someone instead of telling them where to click. */
+
+  /* مكانه على الخريطة بيتحدد لوحده: موقع الموبايل، وأقرب مركز ليه.
+     لو المتصفح رفض أو مفيش إشارة، بنقولها بصراحة ونستخدم مركزه المختار. */
+  function autoLocate(scope, silent) {
+    var st2 = store.getState();
+    var coords = window.FA.data.markazCoords || {};
+    function nearest(lat, lng) {
+      var best = null, bestD = Infinity;
+      Object.keys(coords).forEach(function (z) {
+        var c = coords[z];
+        var dx = (c[0] - lat) * 111, dy = (c[1] - lng) * 100;
+        var dd = dx * dx + dy * dy;
+        if (dd < bestD) { bestD = dd; best = z; }
+      });
+      return best;
+    }
+    function apply(lat, lng, real) {
+      var z = nearest(lat, lng);
+      if (scope === "worker") {
+        var patch = { gpsCaptured: true, gpsLat: lat, gpsLng: lng };
+        if (z) { patch.zoneId = z; patch.zoneText = store.getZoneLabel(z); patch.village = ""; }
+        store.updateWorkerDraft(patch);
+      } else {
+        var fpatch = { gpsCaptured: true, gpsLat: lat, gpsLng: lng };
+        if (z) fpatch.zoneId = z;
+        store.updateFactory(fpatch);
+      }
+      toast(real
+        ? (isEn() ? "Your place is on the map." : "مكانك اتحدد على الخريطة.")
+        : (isEn() ? "We could not read your location, so we used your markaz." : "مقدرناش نقرا موقعك، فثبّتناه على مركزك."));
+    }
+    function fallback() {
+      var zid = scope === "worker" ? store.getState().workerOnboarding.draft.zoneId : store.getState().factoryProfile.zoneId;
+      var c = coords[zid] || [26.5591, 31.6948];
+      apply(c[0] + (Math.random() - 0.5) * 0.02, c[1] + (Math.random() - 0.5) * 0.02, false);
+    }
+    if (!navigator.geolocation) { if (!silent) fallback(); return; }
+    navigator.geolocation.getCurrentPosition(
+      function (pos) { apply(pos.coords.latitude, pos.coords.longitude, true); },
+      function () { if (!silent) fallback(); },
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 }
+    );
+  }
+  window.FA.autoLocate = autoLocate;
+
   var HASH_VIEWS = ["landing", "about", "trust", "bmc", "factory", "worker", "jobs", "myfile", "numbers", "admin", "demo", "pricing", "problem", "facility",
     "governorates", "idverify", "training", "support", "accessibility", "exchange", "startups"];
   var hashView = (location.hash || "").replace(/^#/, "");

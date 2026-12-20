@@ -106,9 +106,11 @@ window.FA.vfy = {
         (isEn ? "Location pinned: " : "تم تثبيت الموقع: ") + d.gpsLat.toFixed(4) + ', ' + d.gpsLng.toFixed(4) +
         ' ' + this.simBadge(isEn) + '</span></div>';
     }
-    return '<div class="otp-box">' +
+    return '<div class="otp-box gps-auto">' +
+      '<span class="gps-auto-dot" aria-hidden="true"></span>' +
+      '<span class="gps-auto-text">' + (isEn ? "Working out your place on the map…" : "بيتحدد مكانك على الخريطة لوحده…") + '</span>' +
       '<button type="button" class="btn btn-outline btn-sm" data-action="capture-gps" data-gps-scope="' + opts.scope + '">' +
-        (isEn ? "Pin my location on the map" : "ثبّت موقعي على الخريطة") + '</button> ' + this.simBadge(isEn, isEn ? "Simulated GPS" : "محاكاة GPS") +
+        (isEn ? "Find my place now" : "حدّد مكاني دلوقتي") + '</button>' +
       '</div>';
   },
 

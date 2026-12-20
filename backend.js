@@ -131,7 +131,7 @@ window.FA = window.FA || {};
      short enough to travel as a URL, and no long text leaves the phone */
   var BRIEF = {
     worker: ["nameAr", "nationalId", "phone", "zoneId", "city", "cardAddress", "roleId",
-      "experienceYears", "prevWorkPlaces", "skillsAr", "availability", "workType",
+      "experienceYears", "prevWorkPlaces", "skillsAr", "availability", "workType", "village", "qualification",
       "expectedSalary", "gender", "birthDate", "education", "verified", "idChecked"],
     factory: ["factoryAr", "titleAr", "roleId", "neededCount", "zoneId", "salary",
       "salaryType", "hours", "shiftId", "startDate", "status", "skills"],

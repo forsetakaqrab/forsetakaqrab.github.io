@@ -80,7 +80,10 @@ window.FA = window.FA || {};
         '<div class="form-section-title">' + (isEn ? "Job details & exact headcount" : "تفاصيل الوظيفة والعدد المطلوب") + '</div>' +
         '<div class="grid-2" style="gap:14px;">' +
           f(isEn ? "Job title" : "المسمى الوظيفي", true, '<input id="req-title" name="title" type="text" class="form-control" required placeholder="' + (isEn ? "e.g. Packaging line operators — Hall B" : "مثال: مشغلو خط التعبئة — عنبر ب") + '" />', "title") +
-          f(isEn ? "Trade" : "التخصص", true, '<select id="req-role" name="roleId" class="form-control" required>' + rolesList(isEn) + '</select>', "roleId") +
+          f(isEn ? "Trade" : "التخصص", true, '<select id="req-role" name="roleId" class="form-control" required>' + rolesList(isEn) + '<option value="other"' + (p.roleId === "other" ? " selected" : "") + '>' + (isEn ? "Other — write it" : "أخرى — اكتبها") + '</option></select>', "roleId") +
+          (p.roleId === "other"
+            ? f(isEn ? "Write the job" : "اكتب الوظيفة", true, '<input type="text" class="form-control" data-factory-field="roleOther" value="' + (p.roleOther || "") + '" placeholder="' + (isEn ? "The job title in your words" : "اسم الوظيفة بكلامك") + '" />', "roleOther")
+            : "") +
           f(isEn ? "Exact number needed" : "العدد المطلوب بدقة", true, '<input id="req-count" name="neededCount" type="number" min="1" max="150" value="4" class="form-control" required />', "neededCount") +
           f(isEn ? "Required experience" : "مستوى الخبرة", true, '<select id="req-exp" name="experienceId" class="form-control" required>' +
             data.experienceLevels.map(function (e) { return '<option value="' + e.id + '">' + (isEn ? e.en : e.ar) + '</option>'; }).join("") + '</select>', "experienceId") +
@@ -241,15 +244,15 @@ window.FA = window.FA || {};
           '<div class="grid-2" style="gap:14px;">' +
             f(isEn ? "Officer name" : "اسم المسؤول", true, '<input type="text" class="form-control" data-factory-field="officerName" value="' + (p.officerName || "") + '" />', "officerName") +
             f(isEn ? "Job title" : "المسمى الوظيفي", true, '<input type="text" class="form-control" data-factory-field="officerTitle" value="' + (p.officerTitle || "") + '" />', "officerTitle") +
-            f(isEn ? "Mobile" : "رقم الجوال", true, '<input type="tel" class="form-control" data-factory-field="officerPhone" value="' + (p.officerPhone || "") + '" placeholder="01xxxxxxxxx" />', "officerPhone") +
-            f(isEn ? "Official email" : "البريد الرسمي", true, '<input type="email" class="form-control" data-factory-field="officerEmail" value="' + (p.officerEmail || "") + '" />', "officerEmail") +
+            f(isEn ? "Private mobile (WhatsApp)" : "رقم التلفون الخاص وعليه واتساب", true, '<input type="tel" class="form-control" data-factory-field="officerPhone" value="' + (p.officerPhone || "") + '" placeholder="01xxxxxxxxx" />', "officerPhone") +
+            f(isEn ? "The company email" : "الإيميل الخاص بالشركة", true, '<input type="email" class="form-control" data-factory-field="officerEmail" value="' + (p.officerEmail || "") + '" />', "officerEmail") +
           '</div>' +
           '<div class="inline-verify">' + v.otpBox({ isEn: isEn, draft: p, scope: "factory", sentKey: "officerOtpSent", verifiedKey: "officerVerified", field: "officerOtp", code: state.factoryOtpCode || "123456" }) + '</div>' +
           (p.officerVerified
             ? '<div class="alert alert-ok" style="margin-top:10px;"><strong>' + (isEn ? "HR officer verified" : "مسؤول التوظيف موثق") + '</strong> ' + v.simBadge(isEn) +
               '<br /><span class="muted-sm">' + (isEn ? "Mobile confirmed with a code" : "الجوال اتأكد بالكود") + ' — ' + (p.officerName || "—") + ' • ' + (p.officerTitle || "—") + ' • ' + (p.officerPhone || "—") + '</span></div>'
             : '') +
-          v.upload({ isEn: isEn, id: "f-auth", name: "authorizationLetter", value: p.authorizationLetter, label: isEn ? "Authorization letter (optional)" : "خطاب تفويض من المنشأة (اختياري)", hint: isEn ? "Replaces the confirmation call" : "يُغني عن مكالمة التأكيد", accept: "image/*,application/pdf" }) +
+          v.upload({ isEn: isEn, id: "f-auth", name: "authorizationLetter", value: p.authorizationLetter, label: isEn ? "HR confirmation of the data review (optional)" : "تأكيد صحة مراجعة البيانات من الـHR (اختياري)", hint: isEn ? "A signed page from HR, in place of the confirmation call" : "ورقة موقّعة من الـHR بدل مكالمة التأكيد", accept: "image/*,application/pdf" }) +
           '<div class="form-section-title">' + (isEn ? "6. Financial link & publishing" : "6. الربط المالي والنشر") + '</div>' +
           '<div class="pay-box">' +
             '<div><strong>' + (isEn ? "Monthly ad package" : "باقة الإعلان الشهرية") + '</strong>' +

@@ -295,3 +295,31 @@ html[data-mode="dark"] .theme-toggle .icon-moon{display:none}
 
 .myf-empty h3{margin:0 0 .5rem}
 .myf-empty p{line-height:1.9;margin:0}
+
+/* ===== حركة — خفيفة، من غير مكتبات ===== */
+@media (prefers-reduced-motion: no-preference){
+  .mp-motion .mp-reveal{opacity:0;transform:translateY(14px)}
+  .mp-motion .mp-reveal.mp-in{opacity:1;transform:none;transition:opacity .5s var(--ease) var(--mp-delay,0ms),transform .5s var(--ease) var(--mp-delay,0ms)}
+  .mp-motion #main-content.mp-page-enter > .mp-enter-child{animation:mpFade .42s var(--ease) both;animation-delay:var(--mp-delay,0ms)}
+  @keyframes mpFade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .mp-motion .btn,.mp-motion .nav-tab,.mp-motion .theme-toggle{transition:transform .12s var(--ease),background-color .16s var(--ease),color .16s var(--ease),border-color .16s var(--ease)}
+  .mp-motion .btn:hover{transform:translateY(-1px)}
+  .mp-motion .btn:active{transform:translateY(0) scale(.985)}
+  .mp-motion .card,.mp-motion .job-card,.mp-motion .role-card,.mp-motion .pricing-card{transition:transform .18s var(--ease),border-color .18s var(--ease),background-color .18s var(--ease)}
+  .mp-motion .card:hover,.mp-motion .job-card:hover,.mp-motion .pricing-card:hover{transform:translateY(-2px);border-color:var(--accent)}
+  .mp-motion .role-card:hover .role-icon{transform:rotate(-6deg) scale(1.06)}
+  .mp-motion .role-icon{transition:transform .25s var(--ease)}
+  .mp-motion .progress-fill{transition:width .7s var(--ease)}
+  .mp-motion .wf-sec{transition:opacity .4s var(--ease),transform .4s var(--ease)}
+}
+.mp-orbs{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.mp-orbs span{position:absolute;border-radius:50%;opacity:.5;filter:blur(0.5px)}
+.mp-orbs span:nth-child(1){width:190px;height:190px;inset-inline-start:6%;top:12%;background:radial-gradient(circle at 30% 30%,var(--accent-soft),transparent 70%);animation:mpFloat 13s ease-in-out infinite}
+.mp-orbs span:nth-child(2){width:120px;height:120px;inset-inline-end:12%;top:48%;background:radial-gradient(circle at 40% 40%,var(--accent-soft),transparent 72%);animation:mpFloat 17s ease-in-out infinite reverse}
+.mp-orbs span:nth-child(3){width:70px;height:70px;inset-inline-start:38%;top:70%;background:radial-gradient(circle at 50% 50%,var(--accent-soft),transparent 70%);animation:mpFloat 11s ease-in-out infinite}
+@keyframes mpFloat{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(14px,-22px,0)}}
+.gps-auto{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.gps-auto-dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:0 0 auto;animation:mpPulse 1.6s ease-in-out infinite}
+.gps-auto-text{font-size:.88rem;color:var(--text-secondary)}
+@keyframes mpPulse{0%,100%{opacity:.35;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}
+@media (prefers-reduced-motion: reduce){.mp-orbs,.gps-auto-dot{animation:none}}
