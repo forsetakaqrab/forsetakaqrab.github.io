@@ -336,3 +336,14 @@ html[data-mode="dark"] .theme-toggle .icon-moon{display:none}
   .mp-motion .nav-tab::after{content:"";position:absolute;inset-inline:8px;bottom:-6px;height:2px;background:var(--accent);transform:scaleX(0);transform-origin:center;transition:transform .25s var(--ease)}
   .mp-motion .nav-tab:hover::after,.mp-motion .nav-tab.active::after{transform:scaleX(1)}
 }
+
+/* ===== لمسات أقوى: كلمات العنوان بتطلع واحدة ورا التانية، وصفوف الاختيار بتتنفس ===== */
+@media (prefers-reduced-motion: no-preference){
+  .mp-motion .mp-word{display:inline-block;opacity:0;transform:translateY(16px);animation:mpWord .55s var(--ease) forwards;animation-delay:calc(var(--wi,0) * 70ms)}
+  @keyframes mpWord{to{opacity:1;transform:none}}
+  .mp-motion .hero-title{opacity:1!important}
+  .mp-motion .role-card .role-icon,.mp-motion .job-card svg,.mp-motion .card svg{transition:transform .25s var(--ease),color .25s var(--ease)}
+  .mp-motion .role-card:hover .role-icon{color:var(--accent)}
+  .mp-motion .section-eyebrow{letter-spacing:.08em;transition:letter-spacing .4s var(--ease)}
+  .mp-motion .section-header.mp-in .section-eyebrow{letter-spacing:.14em}
+}

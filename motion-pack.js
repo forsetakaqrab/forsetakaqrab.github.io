@@ -83,6 +83,21 @@
     main.classList.add("mp-page-enter");
   }
 
+  /* 3b — كلمات العنوان الرئيسي بتطلع واحدة ورا التانية */
+  function words() {
+    if (reduce) return;
+    var h = document.querySelector(".hero-title");
+    if (!h || h.getAttribute("data-mp-words") === "1") return;
+    h.setAttribute("data-mp-words", "1");
+    var html = h.innerHTML;
+    var parts = html.split(/(\s+)/);
+    var n = 0;
+    h.innerHTML = parts.map(function (p) {
+      if (!p.trim()) return p;
+      return '<span class="mp-word" style="--wi:' + (n++) + '">' + p + "</span>";
+    }).join("");
+  }
+
   /* 4 — أشكال بتطفو في أول الصفحة */
   function orbs() {
     if (reduce) return;
@@ -103,6 +118,7 @@
     if (key !== lastKey) { lastKey = key; enter(main); }
     watch(main);
     countUp(main);
+    words();
     orbs();
     safety();
   }
