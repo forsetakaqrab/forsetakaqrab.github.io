@@ -401,3 +401,12 @@ main strong,main b{color:var(--text-primary)!important}
 main .type-card strong,main .oh-who strong,main .oh-head strong{color:var(--text-primary)!important}
 main .empty-state,main .empty-state h3,main .empty-state p{color:var(--text-primary)!important}
 main .btn-outline{color:var(--text-primary)!important;border-color:var(--line-strong)!important}
+
+/* كروت لسه بيضا في الوضع الليلي */
+main .chk-card,main .story-card,main .tl-card,main .verify-side,main .compare-table-wrap,
+main .jump-chip,main .head-note,main .trust-note,main .empty-state,main .filters-bar,
+main .portal-tab-btn{background:var(--bg-surface)!important;border-color:var(--line)!important;color:var(--text-primary)!important}
+main .compare-table-wrap th,main .compare-table-wrap td,main .compare-table-wrap tr{background:transparent!important;color:var(--text-primary)!important;border-color:var(--line)!important}
+main .jump-chip,main .head-note,main .trust-note{color:var(--text-secondary)!important}
+main .portal-tab-btn.on{background:var(--accent)!important;color:var(--accent-ink)!important;border-color:var(--accent)!important}
+main .tl-dot{background:var(--accent)!important;color:var(--accent-ink)!important;border-color:var(--accent)!important}
