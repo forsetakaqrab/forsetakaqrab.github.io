@@ -83,19 +83,37 @@
     main.classList.add("mp-page-enter");
   }
 
-  /* 3b — كلمات العنوان الرئيسي بتطلع واحدة ورا التانية */
+  /* 3b — كلمات العنوان الرئيسي بتطلع واحدة ورا التانية (من غير ما نلمس الوسوم جواه) */
   function words() {
     if (reduce) return;
     var h = document.querySelector(".hero-title");
     if (!h || h.getAttribute("data-mp-words") === "1") return;
     h.setAttribute("data-mp-words", "1");
-    var html = h.innerHTML;
-    var parts = html.split(/(\s+)/);
     var n = 0;
-    h.innerHTML = parts.map(function (p) {
-      if (!p.trim()) return p;
-      return '<span class="mp-word" style="--wi:' + (n++) + '">' + p + "</span>";
-    }).join("");
+    function wrap(el) {
+      var nodes = Array.prototype.slice.call(el.childNodes);
+      nodes.forEach(function (node) {
+        if (node.nodeType === 3) {
+          var text = node.nodeValue;
+          if (!text.trim()) return;
+          var frag = document.createDocumentFragment();
+          text.split(/(\s+)/).forEach(function (part) {
+            if (!part) return;
+            if (!part.trim()) { frag.appendChild(document.createTextNode(part)); return; }
+            var sp = document.createElement("span");
+            sp.className = "mp-word";
+            sp.style.setProperty("--wi", n++);
+            sp.textContent = part;
+            frag.appendChild(sp);
+          });
+          el.replaceChild(frag, node);
+        } else if (node.nodeType === 1) {
+          node.classList.add("mp-word");
+          node.style.setProperty("--wi", n++);
+        }
+      });
+    }
+    wrap(h);
   }
 
   /* 4 — أشكال بتطفو في أول الصفحة */
