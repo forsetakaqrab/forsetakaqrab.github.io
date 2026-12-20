@@ -349,3 +349,9 @@ html[data-mode="dark"] .theme-toggle .icon-moon{display:none}
   .mp-motion .section-eyebrow{letter-spacing:.08em;transition:letter-spacing .4s var(--ease)}
   .mp-motion .section-header.mp-in .section-eyebrow{letter-spacing:.14em}
 }
+
+/* ===== الأقسام اللي خلفيتها غامقة: الكلام يبان فاتح في الوضعين ===== */
+.page-hero .page-hero-title,.page-hero .page-hero-sub,.page-hero h1,.page-hero h2,.page-hero p,
+.portal-topbar h1,.portal-topbar p,.portal-topbar strong{color:#f6f3ec!important}
+.page-hero .page-hero-sub,.page-hero p{color:#ded8ca!important}
+.portal-topbar h1{color:#fff!important}
