@@ -13,9 +13,7 @@
   root.setAttribute("data-mode", mode);
   root.setAttribute("data-theme", "warsha");
   function href(m) { return (m === "dark" ? "theme-dark.css" : "theme.css") + "?v=16"; }
-  /* الصفحة اللي بتستخدم الشكل الكلاسيكي مش بتحمّل باليت «ورشة» */
-  var classic = root.getAttribute("data-palette") === "classic";
-  if (!classic) document.write('<link id="fa-theme-link" rel="stylesheet" href="' + href(mode) + '">');
+  document.write('<link id="fa-theme-link" rel="stylesheet" href="' + href(mode) + '">');
 
   window.FA = window.FA || {};
   window.FA.theme = {
