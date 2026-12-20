@@ -12,7 +12,8 @@
   var root = document.documentElement;
   root.setAttribute("data-mode", mode);
   root.setAttribute("data-theme", "warsha");
-  document.write('<link id="fa-theme-link" rel="stylesheet" href="theme-' + mode + '.css?v=1">');
+  function href(m) { return (m === "dark" ? "theme-dark.css" : "theme.css") + "?v=2"; }
+  document.write('<link id="fa-theme-link" rel="stylesheet" href="' + href(mode) + '">');
 
   window.FA = window.FA || {};
   window.FA.theme = {
@@ -21,7 +22,7 @@
       v = v === "dark" ? "dark" : "light";
       root.setAttribute("data-mode", v);
       var l = document.getElementById("fa-theme-link");
-      if (l) l.setAttribute("href", "theme-" + v + ".css?v=1");
+      if (l) l.setAttribute("href", (v === "dark" ? "theme-dark.css" : "theme.css") + "?v=2");
       try { localStorage.setItem(KEY, v); } catch (e) {}
       Array.prototype.forEach.call(document.querySelectorAll("img[src]"), function (im) {
         var s = im.getAttribute("src") || "";
