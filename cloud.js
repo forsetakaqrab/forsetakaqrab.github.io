@@ -700,6 +700,15 @@ window.FA = window.FA || {};
     var z0 = box.getAttribute("data-zone") || "", r0 = box.getAttribute("data-role") || "";
     if (z0 === "all") z0 = "";
     if (r0 === "all") r0 = "";
+    /* the database only answers a named markaz and a named trade — nothing else */
+    if (!z0 || !r0) {
+      box.innerHTML = '<div class="card" style="margin-bottom:16px"><h3 class="card-title" style="margin:0 0 4px">' +
+        (isEn ? "Registered from their own phones" : "سجّلوا من موبايلاتهم") + '</h3>' +
+        '<p class="muted-sm" style="margin:0">' +
+        (isEn ? "Pick a markaz and a trade to see who registered near you."
+              : "اختار المركز والصنعة عشان تشوف مين سجّل قريب منك.") + '</p></div>';
+      return;
+    }
     candidates({ zone: z0, role: r0 }, function (rows) {
       if (!rows) {
         box.innerHTML = '<div class="card"><p class="muted-sm" style="margin:0">' +
