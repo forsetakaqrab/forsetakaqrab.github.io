@@ -85,6 +85,30 @@
       el.appendChild(sp);
       setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 520);
     }, { passive: true });
+
+    /* لو الحزمة لسه ما وصلتش: أي ضغطة على لينك لازم تبان فورًا */
+    function faReady() { return !!(window.FA && window.FA.store); }
+    function showPending() {
+      if (faReady()) return;
+      var m = document.getElementById("main-content");
+      if (!m) return;
+      m.innerHTML = '<div style="padding:34px 16px;text-align:center">' +
+        '<div class="boot-bar" style="max-width:220px;margin:0 auto 16px"></div>' +
+        '<p style="margin:0;font-weight:800">بنفتح الصفحة…</p></div>';
+    }
+    document.addEventListener("click", function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+      if (a) showPending();
+    }, true);
+    window.addEventListener("hashchange", showPending);
+    setTimeout(function () {
+      if (faReady()) return;
+      var m = document.getElementById("main-content");
+      if (!m) return;
+      m.innerHTML = '<div style="padding:34px 16px;text-align:center">' +
+        '<p style="margin:0 0 12px;font-weight:800">النت عندك بطيء والموقع لسه بيحمّل</p>' +
+        '<a href="" style="font-weight:800">اضغط هنا لإعادة المحاولة</a></div>';
+    }, 9000);
   })();
   </script>
 </body>
