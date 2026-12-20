@@ -379,3 +379,7 @@ html[data-mode="dark"] .theme-toggle .icon-moon{display:none}
 .badge-teal,.badge-emerald{background:var(--accent-soft)!important;color:var(--accent)!important;border-color:var(--accent)!important}
 .icon-circle.good{background:var(--accent-soft)!important;color:var(--accent)!important}
 .free-workers-callout strong,.alert-ok strong{color:var(--ok)!important}
+
+/* شرايب الأقسام وأرقام الخطوات بلون المنصة */
+.section-eyebrow{background:var(--accent-soft)!important;color:var(--accent)!important;border-color:var(--accent)!important}
+.mini-num{background:var(--accent)!important;color:var(--accent-ink)!important;border-color:var(--accent)!important}
