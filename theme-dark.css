@@ -355,3 +355,27 @@ html[data-mode="dark"] .theme-toggle .icon-moon{display:none}
 .portal-topbar h1,.portal-topbar p,.portal-topbar strong{color:#f6f3ec!important}
 .page-hero .page-hero-sub,.page-hero p{color:#ded8ca!important}
 .portal-topbar h1{color:#fff!important}
+
+/* ===== لون واحد للمنصة: الطوب الأحمر + الفحمي ===== */
+:root{
+  --teal-700:#e2694f; --teal-600:#e2694f; --teal-500:#e2694f; --teal-100:#33201b; --teal-50:#2a1a16;
+  --emerald-700:#e2694f; --emerald-600:#e2694f; --emerald-100:#33201b; --emerald-50:#2a1a16;
+  --amber-700:#d7a44a; --amber-600:#d7a44a; --amber-500:#d7a44a; --amber-100:#2e2517; --amber-50:#221c12;
+}
+.page-hero{
+  background:
+    radial-gradient(circle at 12% 18%, rgba(226,105,79,.18), transparent 42%),
+    radial-gradient(circle at 88% 82%, rgba(215,164,74,.10), transparent 38%),
+    linear-gradient(155deg,#08090a 0%,#101314 58%,#1d1210 100%)!important;
+}
+.hero-section{
+  background:
+    radial-gradient(1100px 620px at 82% -14%, rgba(226,105,79,.14), transparent 62%),
+    radial-gradient(820px 520px at 6% 4%, rgba(215,164,74,.08), transparent 58%),
+    linear-gradient(162deg,#08090a 0%,#101314 46%,#1a1210 100%)!important;
+}
+.portal-topbar{background:linear-gradient(135deg,#101314,#2a1512)!important}
+.eyebrow-onDark{background:rgba(226,105,79,.16)!important;color:#f3d9d2!important;border-color:rgba(226,105,79,.42)!important}
+.badge-teal,.badge-emerald{background:var(--accent-soft)!important;color:var(--accent)!important;border-color:var(--accent)!important}
+.icon-circle.good{background:var(--accent-soft)!important;color:var(--accent)!important}
+.free-workers-callout strong,.alert-ok strong{color:var(--ok)!important}
