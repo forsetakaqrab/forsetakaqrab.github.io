@@ -29,9 +29,6 @@ window.FA.renderLandingView = function () {
   /* ---------------- 1. hero + role chooser ---------------- */
   var heroHtml =
     '<section class="hero-section hero-plain">' +
-      '<div class="hero-grid-pattern"></div>' +
-      '<div class="hero-glow glow-a"></div>' +
-      '<div class="hero-glow glow-b"></div>' +
       '<div class="container hero-stack">' +
         '<h1 class="hero-title hero-title-plain">' +
           (isEn ? 'Your factory needs workers? Or work <span class="hl">near home</span>?'

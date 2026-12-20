@@ -34,7 +34,7 @@ window.FA.navGroups = function (isEn) {
       var list = [
         { view: "landing", ar: "الرئيسية", en: "Home" },
         { view: "jobs", ar: "الوظائف", en: "Jobs" },
-        { view: "worker", ar: "بدور على شغل", en: "Looking for work", icon: "userCheck" },
+        { view: "worker", ar: "سجّل ملفك", en: "Register your file", icon: "userCheck" },
         { view: "factory", ar: "أنا منشأة", en: "I am an establishment", icon: "briefcase" }
       ];
       /* a device that holds this worker's record gets its own page */
@@ -98,49 +98,45 @@ window.FA.renderFooter = function () {
   var root = document.getElementById("footer-root");
   if (!root) return;
 
+  var hasMine = false;
+  try { hasMine = !!localStorage.getItem("forsatak_my_worker"); } catch (e) {}
+  var dark = !!(window.FA.theme && window.FA.theme.get() === "dark");
+
   root.innerHTML =
     '<div class="container">' +
       '<div class="footer-grid">' +
         '<div>' +
           '<div class="footer-logo-plate">' +
-            '<img src="logo.png" alt="' + (isEn ? "Forsatak Aqrab" : "فرصتك أقرب") + '" />' +
+            '<img src="' + (dark ? "logo-light.png" : "logo.png") + '" alt="' + (isEn ? "Forsatak Aqrab" : "فرصتك أقرب") + '" />' +
           '</div>' +
-          '<p style="font-size:0.9rem;color:#94a3b8;max-width:340px;">' +
+          '<p class="footer-note">' +
             (isEn
               ? "A site that connects a factory owner in Sohag with the worker who lives nearest to him."
               : 'موقع بيوصّل المنشأة بالموظف اللي ساكن قريب منها.') +
           '</p>' +
         '</div>' +
         '<div>' +
-          '<strong style="color:#fff;">' + (isEn ? "Start here" : "ابدأ من هنا") + '</strong>' +
+          '<strong class="footer-title">' + (isEn ? "Start here" : "ابدأ من هنا") + '</strong>' +
           '<ul class="footer-links">' +
+            '<li><button type="button" data-nav="worker">' + (isEn ? "Register your file" : "سجّل ملفك") + '</button></li>' +
             '<li><button type="button" data-nav="factory">' + (isEn ? "I am an establishment" : "أنا منشأة") + '</button></li>' +
-            '<li><button type="button" data-nav="worker">' + (isEn ? "Looking for work" : "بدور على شغل") + '</button></li>' +
+            (hasMine ? '<li><button type="button" data-nav="myfile">' + (isEn ? "My file" : "ملفي") + '</button></li>' : '') +
             '<li><button type="button" data-nav="problem">' + (isEn ? "A problem report" : "مشكلة بين منشأة وموظف") + '</button></li>' +
-            '<li><button type="button" data-nav="jobs">' + (isEn ? "Open jobs" : "الوظائف المتاحة") + '</button></li>' +
           '</ul>' +
         '</div>' +
         '<div>' +
-          '<strong style="color:#fff;">' + (isEn ? "About the platform" : "عن المنصة") + '</strong>' +
+          '<strong class="footer-title">' + (isEn ? "About the platform" : "عن المنصة") + '</strong>' +
           '<ul class="footer-links">' +
+            '<li><button type="button" data-nav="jobs">' + (isEn ? "Open jobs" : "الوظائف المتاحة") + '</button></li>' +
             '<li><button type="button" data-nav="pricing">' + (isEn ? "Prices & plans" : "الأسعار والباقات") + '</button></li>' +
             '<li><button type="button" data-nav="trust">' + (isEn ? "Trust & verification" : "الثقة والتحقق") + '</button></li>' +
             '<li><button type="button" data-nav="support">' + (isEn ? "Help & support" : "المساعدة والدعم") + '</button></li>' +
           '</ul>' +
         '</div>' +
-        '<div>' +
-          '<strong style="color:#fff;">' + (isEn ? "Sample screens" : "شاشات تجريبية") + '</strong>' +
-          '<p style="font-size:0.84rem;color:#94a3b8;margin-top:10px;">' +
-            (isEn ? "The site itself is live. The sample screens are separate: they show example rows only."
-                  : 'الموقع نفسه حقيقي. الشاشات التجريبية منفصلة عنه، وبتعرض صفوف أمثلة بس.') +
-          '</p>' +
-          '<button type="button" class="btn btn-outline-light btn-sm" data-nav="demo">' +
-            (isEn ? "Open the sample view" : "افتح العرض التجريبي") +
-          '</button>' +
-        '</div>' +
       '</div>' +
-      '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding-top:20px;font-size:0.82rem;color:#64748b;">' +
+      '<div class="footer-base">' +
         '<span>© 2026 Forsatak Aqrab — ' + (isEn ? "All rights reserved" : "جميع الحقوق محفوظة لمنصة فرصتك أقرب") + '</span>' +
+        '<button type="button" data-nav="demo">' + (isEn ? "Sample view (demo)" : "عرض تجريبي") + '</button>' +
       '</div>' +
     '</div>';
 };

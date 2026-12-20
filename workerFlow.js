@@ -101,6 +101,7 @@ window.FA.renderWorkerFlow = function () {
   var wo = state.workerOnboarding;
   var d = wo.draft;
   var errs = wo.errors || [];
+  var editing = !!wo.editRef;
 
   function idNumberBlock() {
     return fg(isEn ? "National ID number" : "الرقم القومي", true,
@@ -300,9 +301,7 @@ window.FA.renderWorkerFlow = function () {
       '<input type="text" id="w-hp" data-worker-field="hp" name="website" tabindex="-1" autocomplete="off" value="' + (d.hp || "") + '" />' +
     '</div>';
 
-  var sec1 = sec("١", isEn ? "Your ID card and your photo" : "بطاقتك وصورتك",
-    isEn ? "Three photos: the front of the card, its back, and one recent photo of you."
-         : "تلات صور: وش البطاقة، وظهرها، وصورة حديثة ليك.",
+  var photosBlock =
     window.FA.demoNote(isEn, isEn
       ? "Demo: the photos stay on this phone, and every check step is simulated."
       : 'نسخة تجريبية: الصور بتفضل على الموبايل ده، والتحقق محاكاة.') +
@@ -327,7 +326,19 @@ window.FA.renderWorkerFlow = function () {
         hint: isEn ? "A recent photo of your face — good light, no filters." : "صورة حديثة ليك — إضاءة كويسة ومن غير فلاتر.",
         accept: "image/*", errors: errs
       }) +
-    '</div>' +
+    '</div>';
+
+  var sec1 = sec("١", isEn ? "Your ID card and your photo" : "بطاقتك وصورتك",
+    editing
+      ? (isEn ? "Your three photos are saved from the first time. Change them only if something in them is wrong."
+              : "تلات صورك محفوظة من أول مرة. غيّرها بس لو فيها حاجة غلط.")
+      : (isEn ? "Three photos: the front of the card, its back, and one recent photo of you."
+              : "تلات صور: وش البطاقة، وظهرها، وصورة حديثة ليك."),
+    (editing
+      ? '<div class="saved-photos"><span>' + (isEn ? "Three photos are on file." : "تلات صور محفوظة عندنا.") + '</span>' +
+        '<button type="button" class="link-btn" data-action="show-photo-uploads">' + (isEn ? "Change the photos" : "غيّر الصور") + '</button></div>' +
+        '<div id="photo-uploads" hidden>' + photosBlock + '</div>'
+      : photosBlock) +
     '<div style="margin-top:16px;">' +
       fg(isEn ? "Your four-part name" : "اسمك الرباعي", true,
         '<input id="w-name" type="text" class="form-control" data-worker-field="nameAr" value="' + esc(d.nameAr || "") + '" placeholder="' + (isEn ? "e.g. Sayed Abdelrahman Mohamed Ali" : "مثال: سيد عبد الرحمن محمد علي") + '" />',
@@ -419,7 +430,7 @@ window.FA.renderWorkerFlow = function () {
         '<input id="w-phone" type="tel" class="form-control ltr-input" data-worker-field="phone" value="' + (d.phone || "") + '" placeholder="01xxxxxxxxx" />',
         "phone", isEn ? "11 digits, starting 010 / 011 / 012 / 015." : "11 رقم، بيبدأ بـ 010 أو 011 أو 012 أو 015.") +
       '<div class="step-actions" style="justify-content:flex-start;margin-top:14px;">' +
-        '<button type="button" class="btn btn-primary btn-lg" data-action="submit-worker">' + (isTrial ? (isEn ? "Show the matching factories (trial)" : "شوف المنشآت المناسبة (تجربة)") : (isEn ? "Save my profile" : "سجّل ملفي")) + '</button>' +
+        '<button type="button" class="btn btn-primary btn-lg" data-action="submit-worker">' + (isTrial ? (isEn ? "Show the matching factories (trial)" : "شوف المنشآت المناسبة (تجربة)") : (editing ? (isEn ? "Save the changes" : "احفظ التعديلات") : (isEn ? "Save my profile" : "سجّل ملفي"))) + '</button>' +
       '</div>' +
     '</div>'
   );
@@ -467,10 +478,15 @@ window.FA.renderWorkerFlow = function () {
   var introHtml =
     '<div class="worker-intro">' +
       '<div>' +
-        '<h1 class="page-title">' + (isEn ? "Register in four steps" : "سجّل ملفك في ٤ خطوات") + '</h1>' +
-        '<p class="page-sub">' + (isEn
-          ? "The form is four steps, whether you work in a factory, a shop or by the day."
-          : 'الفورم أربع خطوات، سواء شغلك في منشأة أو محل أو باليومية.') + '</p>' +
+        '<h1 class="page-title">' + (editing
+          ? (isEn ? "Correct your details" : "عدّل بياناتك")
+          : (isEn ? "Register in four steps" : "سجّل ملفك في ٤ خطوات")) + '</h1>' +
+        '<p class="page-sub">' + (editing
+          ? (isEn ? "The form is filled from your file. Change what needs changing and save: it stays the same file, not a new one."
+                  : "الفورم مليان من ملفك. غيّر اللي محتاج تغييره واحفظ — نفس الملف، مش ملف جديد.")
+          : (isEn
+            ? "The form is four steps, whether you work in a factory, a shop or by the day."
+            : 'الفورم أربع خطوات، سواء شغلك في منشأة أو محل أو باليومية.')) + '</p>' +
       '</div>' +
       (isTrial
         ? window.FA.demoNote(isEn, isEn

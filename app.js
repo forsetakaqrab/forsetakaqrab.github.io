@@ -478,6 +478,14 @@ window.FA = window.FA || {};
       return;
     }
 
+    if (t.closest('[data-action="show-photo-uploads"]')) {
+      /* correcting a file: the three photos are already on record, so the
+         uploads stay folded away until he asks to change them */
+      var pu = document.getElementById("photo-uploads");
+      if (pu) pu.hidden = !pu.hidden;
+      return;
+    }
+
     if (t.closest('[data-action="send-otp"]')) {
       var code = String(Math.floor(100000 + Math.random() * 900000));
       store.getState().factoryOtpCode = code;

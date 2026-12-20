@@ -115,6 +115,19 @@ label,.field label,.wf-label{font-weight:600!important;font-size:.86rem!importan
 .site-footer a{color:var(--text-primary)!important;border-bottom:1px solid var(--line)}
 .site-footer a:hover{border-bottom-color:var(--accent);color:var(--accent)!important}
 
+/* ---------- footer: three columns, theme colours, no white-on-cream ---------- */
+.footer-grid{grid-template-columns:1.5fr 1fr 1fr!important;gap:32px!important;padding-bottom:26px!important;border-bottom:1px solid var(--line)!important}
+.footer-title{display:block;color:var(--text-primary)!important;font-size:.95rem;font-weight:600}
+.footer-note{margin:0;max-width:360px;font-size:.88rem;line-height:1.8;color:var(--text-secondary)!important}
+.footer-links button,.footer-links a{color:var(--text-secondary)!important;font-weight:500!important}
+.footer-links button:hover,.footer-links a:hover{color:var(--accent)!important}
+.footer-base{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:14px;padding-top:18px;font-size:.82rem;color:var(--text-muted)}
+.footer-base button{background:none;border:none;padding:0;font:inherit;color:var(--text-muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.footer-base button:hover{color:var(--accent)}
+[data-mode="dark"] .footer-logo-plate{background:transparent!important;box-shadow:none!important;padding:0!important}
+@media (max-width:900px){.footer-grid{grid-template-columns:1fr!important;gap:22px!important}}
+
+
 /* ---------- mechanical motion ---------- */
 [data-t3-reveal].is-in{animation:t3rise 240ms var(--ease) both}
 @keyframes t3rise{from{opacity:.001;clip-path:inset(0 0 100% 0);transform:translateY(6px)}to{opacity:1;clip-path:inset(0 0 0 0);transform:none}}
@@ -279,5 +292,8 @@ html[data-mode="dark"] .theme-toggle .icon-moon{display:none}
 .myf-note{margin:1rem 0 .2rem;line-height:1.8}
 .myf-actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
 .myf-empty{max-width:900px;text-align:start}
+.saved-photos{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:.85rem 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:.9rem;color:var(--text-secondary)}
+.saved-photos span{color:var(--text-secondary)}
+
 .myf-empty h3{margin:0 0 .5rem}
 .myf-empty p{line-height:1.9;margin:0}
