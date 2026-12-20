@@ -8,6 +8,10 @@
   --line:#2b3031; --line-strong:#eae6dc;
   --accent:#e2694f; --accent-ink:#14090a; --accent-soft:#33201b;
   --ok:#6fbf95; --warn:#d7a44a;
+  --r:2px; --ease:cubic-bezier(.2,.8,.2,1); --dur:110ms;
+  --font:"IBM Plex Sans Arabic","Cairo",system-ui,sans-serif;
+  --mono:"IBM Plex Mono","Plus Jakarta Sans",monospace;
+  --shadow:none;
 }
 html,body{background:var(--bg-page)!important;color:var(--text-primary)!important;font-family:var(--font)!important}
 body{-webkit-font-smoothing:antialiased}

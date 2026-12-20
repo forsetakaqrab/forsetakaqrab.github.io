@@ -59,6 +59,18 @@
     @media(max-width:560px){.kv{grid-template-columns:1fr}.kv b{margin-top:8px}}
   </style>
   <script src="theme-boot.js?v=2"></script>
+  <style>
+    body{font-family:var(--font)}
+    .card{background:var(--bg-surface);border:1px solid var(--line);border-radius:2px;box-shadow:none}
+    .btn{background:var(--accent);color:var(--accent-ink);border:1px solid var(--accent);border-radius:2px}
+    .btn:hover{background:var(--accent);filter:brightness(.92)}
+    .btn-outline{background:transparent;color:var(--text-primary);border-color:var(--line-strong)}
+    .btn-danger{background:transparent;color:var(--warn);border-color:var(--warn)}
+    input[type=email],input[type=password]{background:var(--bg-surface);color:var(--text-primary);border:1px solid var(--line);border-radius:2px}
+    .alert-ok{background:var(--bg-surface);color:var(--ok);border:1px solid var(--ok)}
+    .alert-error{background:var(--bg-surface);color:var(--accent);border:1px solid var(--accent)}
+    h1{font-weight:700}
+  </style>
 </head>
 <body>
 <div class="wrap">
