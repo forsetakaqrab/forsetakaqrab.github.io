@@ -418,7 +418,7 @@ window.FA.renderWorkerFlow = function () {
   /* 4 — the mobile number, last */
   var sec4 = sec("٤", isEn ? "Your mobile number — the last step" : "رقم تليفونك — آخر خطوة",
     isEn ? "Write the number and press save — no confirmation code." : "اكتب رقمك واضغط سجّل — مفيش كود تأكيد.",
-    (errs.length ? '<div class="alert alert-error">' + (isEn ? "There are " + errs.length + " fields still missing above." : "في " + errs.length + " خانة ناقصة فوق.") + '</div>' : "") +
+    errSummary() +
     '<label class="check-card ' + (v.hasError(errs, "declared") ? "has-error" : "") + '">' +
       '<input type="checkbox" data-worker-field="declared" ' + (d.declared ? "checked" : "") + ' />' +
       '<span><strong>' + (isEn ? "Everything I wrote above is true" : "كل اللي كتبته فوق صح") + '</strong>' +
