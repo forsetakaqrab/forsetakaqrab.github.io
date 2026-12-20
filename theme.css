@@ -393,3 +393,10 @@ html[data-mode="dark"] .theme-toggle .icon-moon{display:none}
 
 main .empty-state,main .empty-state h3,main .empty-state p{color:var(--text-primary)!important}
 main .btn-outline{color:var(--text-primary)!important;border-color:var(--line-strong)!important}
+
+/* القائمة في الموبايل كانت شفافة: قاعدة «هيدر شفاف» كانت بتلغي خلفيتها */
+.site-header .mobile-drawer{background-color:var(--bg-page)!important;border-bottom:1px solid var(--line-strong)!important;box-shadow:0 18px 40px -18px rgba(0,0,0,.45)!important}
+.site-header .mobile-drawer .drawer-link{color:var(--text-primary)!important;border-bottom:1px solid var(--line)!important}
+.site-header .mobile-drawer .drawer-link.active{color:var(--accent)!important}
+.site-header .mobile-drawer .drawer-sep{color:var(--text-muted)!important}
+.site-header .mobile-menu-btn,.site-header .lang-toggle,.site-header .theme-toggle{background-color:transparent!important;border:1px solid var(--line-strong)!important;color:var(--text-primary)!important}
