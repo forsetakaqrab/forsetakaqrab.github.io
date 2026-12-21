@@ -3,7 +3,33 @@
 (function () {
   window.FA = window.FA || {};
 
-  var S = { sent: false, side: "", worker: "", facility: "", reason: "", details: "", phone: "", errors: [] };
+  var S = { sent: false, side: "", worker: "", facility: "", reason: "", details: "", phone: "", errors: [], busy: false, ref: "", failed: false };
+
+  var SUPA_URL = "https://eikqphzwirbdaxzdcnfh.supabase.co";
+  var SUPA_KEY = "sb_publishable_IB4C5-Z2x5xLEF-78-xMuA_ljZpew";
+
+  /* البلاغ بيتكتب في نفس قاعدة بيانات المشروع، زي التسجيلات بالظبط */
+  function sendReport(cb) {
+    var row = {
+      side: S.side === "facility" ? "facility" : "worker",
+      worker: String(S.worker || "").slice(0, 120),
+      facility: String(S.facility || "").slice(0, 120),
+      reason: String(S.reason || "").slice(0, 40),
+      details: String(S.details || "").slice(0, 1000),
+      phone: String(S.phone || "").slice(0, 20)
+    };
+    fetch(SUPA_URL + "/rest/v1/problem_reports", {
+      method: "POST",
+      headers: { apikey: SUPA_KEY, Authorization: "Bearer " + SUPA_KEY, "Content-Type": "application/json", Prefer: "return=representation" },
+      body: JSON.stringify(row)
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        var d = null;
+        try { d = t ? JSON.parse(t) : null; } catch (e) {}
+        cb(r.ok ? (d && d[0]) || {} : null);
+      });
+    }).catch(function () { cb(null); });
+  }
 
   var REASONS = [
     { id: "late", ar: "مش بيجي في المواعيد", en: "Keeps missing the hours" },
@@ -79,14 +105,15 @@
           (err("phone") ? '<span class="rep-err">' + L("اكتب رقم صحيح", "Write a valid number") + '</span>' : '') +
         '</div>' +
 
-        '<button type="submit" class="btn btn-primary btn-lg btn-block">' + L("ابعت البلاغ", "Send the report") + '</button>' +
+        (S.failed ? '<p class="rep-fine" style="background:#fff7f6;border:1px solid #fca5a5;border-radius:10px;padding:9px 12px;color:#b42318;">' + L("مش قادر أوصل للمنصة دلوقتي. جرّب تاني بعد شوية.", "Cannot reach the platform right now. Try again in a moment.") + '</p>' : "") +
+        '<button type="submit" class="btn btn-primary btn-lg btn-block">' + (S.busy ? L("بيتبعت…", "Sending…") : L("ابعت البلاغ", "Send the report")) + '</button>' +
         '<p class="rep-fine">' + L("عرض توضيحي — البلاغ ده مش بيتسجل في قاعدة بيانات حقيقية.",
           "Demo — this report is not saved to a real database.") + '</p>' +
       '</form>';
   }
 
   function sentHtml() {
-    var ref = "BLG-2026-0147";
+    var ref = S.ref || "";
     return '' +
       '<div class="rep-sent">' +
         '<div class="rep-sent-head">' +
@@ -101,7 +128,7 @@
           '<li><b>' + L("إنذار في نفس اليوم", "A warning the same day") + '</b><span>' + L("الطرف اللي عليه البلاغ بياخد إنذار مكتوب في نفس اليوم.", "The side being reported gets a written warning that day.") + '</span></li>' +
           '<li><b>' + L("بديل خلال ٧٢ ساعة", "A replacement within 72 hours") + '</b><span>' + L("لو اتكرر، المنصة بتبعت بديل للمنشأة خلال ٧٢ ساعة.", "If it happens again, the platform sends the facility a replacement within 72 hours.") + '</span></li>' +
         '</ol>' +
-        '<p class="rep-fine">' + L("عرض توضيحي — البلاغ ده مش بيتسجل في قاعدة بيانات حقيقية.", "Demo — this report is not saved to a real database.") + '</p>' +
+        '<p class="rep-fine">' + L("البلاغ ده متسجل عند المنصة فعلًا، ورقمه اللي فوق هو اللي تتابع بيه.", "This report is saved at the platform, and the number above is what you follow it by.") + '</p>' +
         '<div class="rep-sent-actions">' +
           '<button type="button" class="btn btn-outline" data-rep="again">' + L("بلاغ تاني", "Another report") + '</button>' +
           '<button type="button" class="btn btn-primary" data-rep="home">' + L("ارجع للرئيسية", "Back to the site") + '</button>' +
@@ -118,7 +145,7 @@
             '<span class="section-eyebrow">' + L("بلاغ", "Report") + '</span>' +
             '<h1 class="page-title">' + L("مشكلة بين منشأة وموظف", "A problem between an establishment and an employee") + '</h1>' +
             '<p class="page-sub">' + L("اكتب البلاغ هنا، والمنصة بتتحرك عليه في نفس اليوم.", "Write the report here, and the platform acts on it the same day.") + '</p>' +
-            '<span class="rep-badge">' + L("عرض توضيحي", "Demo") + '</span>' +
+            '<span class="rep-badge rep-badge-real">' + L("بلاغ حقيقي", "A real report") + '</span>' +
           '</div>' +
           body +
         '</div>' +
@@ -179,7 +206,14 @@
     if (digits.length < 10) errs.push("phone");
     S.errors = errs;
     if (errs.length) { redraw(); return; }
-    S.sent = true;
-    redraw();
+    if (S.busy) return;
+    S.busy = true; S.failed = false;
+    sendReport(function (row) {
+      S.busy = false;
+      if (!row) { S.failed = true; redraw(); return; }
+      S.ref = row.ref || (row.id ? "BLG-" + String(row.id).replace(/-/g, "").slice(0, 6).toUpperCase() : "BLG");
+      S.sent = true;
+      redraw();
+    });
   }, true);
 })();

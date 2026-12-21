@@ -315,3 +315,194 @@
 
   window.FAReview = { reload: load, pendingCount: function () { return pending().length; } };
 })();
+
+/* ==========================================================================
+   تاب «البلاغات»: كل بلاغ حقيقي من صفحة المشكلة بيوصل هنا، والإدارة تتصرف.
+   ========================================================================== */
+(function () {
+  var SESSION = "fa_admin_session_v1";
+  var URL_BASE = "https://eikqphzwirbdaxzdcnfh.supabase.co";
+  var KEY = "sb_publishable_IB4C5-Z2x5xLEF-78-xMuA_ljZCEpew";
+  var rows = [], openId = "", flash = "";
+
+  function esc(v) {
+    var s = (v === undefined || v === null) ? "" : String(v);
+    if (s === "undefined" || s === "null" || s === "NaN") s = "";
+    return s.replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
+  }
+  function tok() { try { var s = JSON.parse(localStorage.getItem(SESSION) || "null"); return s && s.access_token || null; } catch (e) { return null; } }
+  function rest(method, path, body) {
+    var t = tok();
+    if (!t) return Promise.resolve({ ok: false, status: 401, body: null });
+    return fetch(URL_BASE + "/rest/v1/" + path, {
+      method: method,
+      headers: { apikey: KEY, Authorization: "Bearer " + t, "Content-Type": "application/json", Prefer: "return=representation" },
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function (r) {
+      return r.text().then(function (x) { var d = null; try { d = x ? JSON.parse(x) : null; } catch (e) {} return { ok: r.ok, status: r.status, body: d }; });
+    }).catch(function () { return { ok: false, status: 0, body: null }; });
+  }
+  function waiting() { return rows.filter(function (r) { return (r.status || "new") === "new"; }); }
+  function fmt(d) { return d ? String(d).slice(0, 10) : ""; }
+  function sideLabel(v) { return v === "facility" ? "منشأة" : "عامل"; }
+  function reasonLabel(id) {
+    var m = { late: "مش بيجي في المواعيد", quit: "سايب الشغل من غير إبلاغ", work: "مش بيعمل شغله", behaviour: "سلوك غير مناسب", other: "سبب تاني" };
+    return m[id] || "";
+  }
+  function statusLabel(s) {
+    var m = { new: "جديد", warned: "اتاخد إنذار", resolved: "اتحل", closed: "اتقفل" };
+    return m[s || "new"] || "جديد";
+  }
+
+  function loadReports() {
+    return rest("GET", "problem_reports?select=*&order=created_at.desc&limit=300").then(function (r) {
+      rows = r.ok ? (r.body || []) : [];
+      draw();
+    });
+  }
+
+  function ensureTab() {
+    var nav = document.getElementById("ops-tabs");
+    if (!nav) return;
+    var n = waiting().length;
+    var html = "البلاغات" + (n ? "<i>" + n + "</i>" : "");
+    var mine = nav.querySelector('[data-tab="reports"]');
+    if (!mine) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("data-tab", "reports");
+      b.innerHTML = html;
+      nav.appendChild(b);
+      b.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); show(); loadReports(); }, true);
+    } else if (mine.innerHTML !== html) mine.innerHTML = html;
+  }
+
+  function section() {
+    var panel = document.getElementById("panel");
+    if (!panel) return null;
+    var s = document.getElementById("ops-reports");
+    if (!s) {
+      s = document.createElement("section");
+      s.id = "ops-reports";
+      s.className = "card ops-sec hidden";
+      panel.appendChild(s);
+    }
+    return s;
+  }
+  function hideMine() { var s = document.getElementById("ops-reports"); if (s) s.classList.add("hidden"); }
+  function show() {
+    var s = section();
+    if (!s) return;
+    ["over", "pl", "sub"].forEach(function (k) { var e = document.getElementById("ops-" + k); if (e) e.classList.add("hidden"); });
+    var regs = document.getElementById("ops-regs"); if (regs) regs.classList.add("hidden");
+    var rev = document.getElementById("ops-rev"); if (rev) rev.classList.add("hidden");
+    s.classList.remove("hidden");
+    document.querySelectorAll("#ops-tabs button").forEach(function (b) {
+      b.classList.toggle("on", b.getAttribute("data-tab") === "reports");
+    });
+    window.scrollTo(0, 0);
+  }
+
+  function queueHtml() {
+    var list = waiting();
+    var head = '<div class="rv-head"><h2>بلاغات مستنية التصرف</h2><span class="rv-count">' + list.length + ' في الانتظار</span></div>' +
+      '<p class="rv-sub">كل بلاغ من صفحة «مشكلة بين منشأة وموظف» بيوصل هنا. افتحه، شوف مين بلّغ عن مين والسبب والتفاصيل، وبعدين إنذار أو حل أو إقفال.</p>';
+    if (!list.length) return head + '<div class="rv-empty">مفيش بلاغات مستنية دلوقتي.</div>' + (flash ? '<div class="rv-flash">' + esc(flash) + '</div>' : "");
+    return head + (flash ? '<div class="rv-flash">' + esc(flash) + '</div>' : "") +
+      '<div class="rv-list">' + list.map(function (r) {
+        return '<button type="button" class="rv-row" data-rp-open="' + esc(r.id) + '">' +
+          '<div class="rv-row-main"><strong>' + esc(r.worker || r.facility || "بلاغ") + '</strong>' +
+            '<span class="rv-kind">' + sideLabel(r.side) + '</span>' +
+            '<div class="rv-meta">' + esc(reasonLabel(r.reason)) + (r.facility ? " · " + esc(r.facility) : "") + '</div></div>' +
+          '<div class="rv-row-side"><span class="rv-date">' + esc(fmt(r.created_at)) + '</span><span class="rv-open">افتح البلاغ</span></div>' +
+        '</button>';
+      }).join("") + '</div>';
+  }
+
+  function field(k, v) {
+    if (!v) return "";
+    return '<div class="rv-f"><span>' + k + '</span><b>' + esc(v) + '</b></div>';
+  }
+
+  function fileHtml(r) {
+    return '<button type="button" class="rv-back" data-rp-back="1">← رجوع للبلاغات</button>' +
+      '<div class="rv-file-head"><h2>بلاغ ' + esc(r.ref || "") + '</h2><span class="rv-kind">' + esc(statusLabel(r.status)) + '</span></div>' +
+      '<p class="rv-sub">وصل في ' + esc(fmt(r.created_at)) + '</p>' +
+      '<div class="rv-fields">' +
+        field("اللي بلّغ", sideLabel(r.side)) +
+        field("الموظف", r.worker) +
+        field("المنشأة", r.facility) +
+        field("السبب", reasonLabel(r.reason)) +
+        field("التفاصيل", r.details) +
+        field("الموبايل", r.phone) +
+        field("التاريخ", fmt(r.created_at)) +
+        field("التصرف", r.action) +
+        field("تاريخ التصرف", fmt(r.acted_at)) +
+      '</div>' +
+      '<div class="rv-actions">' +
+        '<button type="button" class="rv-act rv-wait" data-rp-act="warn" data-rp-id="' + esc(r.id) + '">إنذار</button>' +
+        '<button type="button" class="rv-act rv-ok" data-rp-act="resolved" data-rp-id="' + esc(r.id) + '">حل</button>' +
+        '<button type="button" class="rv-act rv-no" data-rp-act="closed" data-rp-id="' + esc(r.id) + '">إغلاق</button>' +
+      '</div>';
+  }
+
+  function draw() {
+    ensureTab();
+    var s = section();
+    if (!s) return;
+    if (openId) {
+      var r = rows.filter(function (x) { return String(x.id) === String(openId); })[0];
+      s.innerHTML = r ? fileHtml(r) : '<p class="rv-empty">البلاغ ده مش موجود.</p>';
+    } else {
+      s.innerHTML = queueHtml();
+    }
+  }
+
+  function act(id, what) {
+    var r = rows.filter(function (x) { return String(x.id) === String(id); })[0];
+    if (!r) return;
+    var label = { warn: "إنذار", resolved: "اتحل", closed: "اتقفل" }[what] || what;
+    rest("PATCH", "problem_reports?id=eq." + encodeURIComponent(id), { status: what, action: label, acted_at: new Date().toISOString() }).then(function (res) {
+      if (res.ok) {
+        r.status = what; r.action = label; r.acted_at = new Date().toISOString();
+        flash = "اتسجل: " + label + " على البلاغ " + (r.ref || "") + ".";
+        openId = "";
+        draw();
+        var tb = document.querySelector('[data-tab="reports"]');
+        if (tb) tb.click();
+      } else {
+        flash = "مش قادر أحفظ. جرّب تاني.";
+        draw();
+      }
+    });
+  }
+
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var open = t.closest("[data-rp-open]");
+    if (open) { e.preventDefault(); openId = open.getAttribute("data-rp-open"); flash = ""; draw(); show(); return; }
+    var back = t.closest("[data-rp-back]");
+    if (back) { e.preventDefault(); openId = ""; draw(); show(); return; }
+    var a = t.closest("[data-rp-act]");
+    if (!a) return;
+    e.preventDefault();
+    act(a.getAttribute("data-rp-act-id") || a.getAttribute("data-rp-id"), a.getAttribute("data-rp-act"));
+  }, true);
+
+  document.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest ? e.target.closest("#ops-tabs [data-tab]") : null;
+    if (!b) return;
+    if (b.getAttribute("data-tab") !== "reports") hideMine();
+  }, true);
+
+  function boot() {
+    loadReports();
+    var nav = document.getElementById("ops-tabs");
+    if (nav && window.MutationObserver) new MutationObserver(function () { ensureTab(); }).observe(nav, { childList: true });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+
+  window.FAReports = { reload: loadReports, waiting: function () { return waiting().length; } };
+})();
