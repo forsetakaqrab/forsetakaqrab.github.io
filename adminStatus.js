@@ -294,13 +294,14 @@ window.FA = window.FA || {};
     /* his numbers */
     var atWork = live && live.startDate ? daysBetween(live.startDate) : null;
     var followUps = places.filter(function (p) { return p.factoryRating && p.workerRating; }).length;
+    function pl(n, one, many) { return Number(n) === 1 ? one : many; }
     var numbers = '<div class="adm-stats">' +
       stat(standing.avg !== null ? standing.avg.toFixed(1) + " / 5" : (isEn ? "No rating yet" : "لسه مفيش تقييم"), isEn ? "Facility rating" : "تقييم المنشآت") +
-      stat(String(standing.reports), isEn ? "Reports against him" : "بلاغات ضده") +
-      stat(String(standing.upheld), isEn ? "Upheld" : "بلاغات اتأيدت") +
-      stat(String(standing.open), isEn ? "Still open" : "بلاغات مفتوحة") +
+      stat(String(standing.reports), isEn ? pl(standing.reports, "Report against him", "Reports against him") : pl(standing.reports, "بلاغ ضده", "بلاغات ضده")) +
+      stat(String(standing.upheld), isEn ? "Upheld" : pl(standing.upheld, "بلاغ اتأيد", "بلاغات اتأيدت")) +
+      stat(String(standing.open), isEn ? "Still open" : pl(standing.open, "بلاغ مفتوح", "بلاغات مفتوحة")) +
       stat(atWork !== null ? String(atWork) : "—", isEn ? "Days at work" : "يوم على رأس العمل") +
-      stat(String(followUps), isEn ? "Follow-ups passed" : "متابعات كاملة") +
+      stat(String(followUps), isEn ? "Follow-ups passed" : pl(followUps, "متابعة كاملة", "متابعات كاملة")) +
     '</div>';
 
     var body = card(isEn ? "Who he is" : "هو مين", identity + photoHtml) +
@@ -394,11 +395,12 @@ window.FA = window.FA || {};
     var avgDays = dayGaps.length ? Math.round(dayGaps.reduce(function (a, b) { return a + b; }, 0) / dayGaps.length) : null;
     var activeNow = mine.filter(function (p) { return p.status === "active"; }).length;
 
+    function plf(n, one, many) { return Number(n) === 1 ? one : many; }
     var behaviour = '<div class="adm-stats">' +
-      stat(String(fac.requests.length), isEn ? "Requests" : "طلبات") +
-      stat(String(mine.length), isEn ? "Hires" : "تعيينات") +
+      stat(String(fac.requests.length), isEn ? plf(fac.requests.length, "Request", "Requests") : plf(fac.requests.length, "طلب", "طلبات")) +
+      stat(String(mine.length), isEn ? plf(mine.length, "Hire", "Hires") : plf(mine.length, "تعيين", "تعيينات")) +
       stat(String(activeNow), isEn ? "Still there" : "لسه شغالين") +
-      stat(String(filed), isEn ? "Reports it filed" : "بلاغات قدمتها") +
+      stat(String(filed), isEn ? plf(filed, "Report it filed", "Reports it filed") : plf(filed, "بلاغ قدمته", "بلاغات قدمتها")) +
       stat(String(upheld), isEn ? "Upheld" : "اتأيدت") +
       stat(avgDays !== null ? String(avgDays) : "—", isEn ? "Days to hire" : "يوم للتوظيف") +
     '</div>';
