@@ -34,8 +34,7 @@ window.FA.renderLandingView = function () {
           (isEn ? 'Your factory needs workers? Or work <span class="hl">near home</span>?'
                 : 'منشأتك محتاجة موظفين؟ ولا بتدوّر على شغل <span class="hl">قريب منك</span>؟') +
         '</h1>' +
-        (isEn ? "" : '<p class="hero-sub">المنشأة تنشر احتياجها، والموظف يسجّل ملفه مرة واحدة، والمنصة ترشّح الأنسب بالصنعة والخبرة والمسافة.</p>' +
-          '<div class="hero-chips"><span>✓ مجاني للموظفين</span><span>✓ بدون سماسرة</span><span>✓ الأقرب ليك الأول</span></div>') +
+        (isEn ? "" : '<p class="hero-sub">المنشأة تنشر احتياجها، والموظف يسجّل ملفه مرة واحدة، والمنصة ترشّح الأنسب بالصنعة والخبرة والمسافة.</p>') +
         '<div class="hero-jury">' +
           '<button type="button" class="btn btn-amber btn-lg" data-nav="jury">' + (isEn ? "Show the jury" : "اعرض على اللجنة") + '</button>' +
           '<small>' + (isEn ? "The whole story in 4 steps" : "قصة كاملة في ٤ خطوات") + '</small>' +
