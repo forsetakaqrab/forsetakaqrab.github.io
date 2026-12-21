@@ -139,8 +139,8 @@ window.FA = window.FA || {};
           '</div>' +
         '</div>' +
         '<p class="adm-demo">' + (isEn
-          ? "Demo screen. The actions below are saved on this device only — nothing is sent to a database."
-          : "شاشة عرض توضيحي. الأزرار اللي تحت بتتحفظ على الجهاز ده بس — مفيش حاجة بتتبعت لقاعدة بيانات.") + '</p>' +
+          ? "Demo screen. The actions below are saved on this device only, and nothing is sent to a database."
+          : "شاشة عرض توضيحي. الأزرار اللي تحت بتتحفظ على الجهاز ده بس، ومفيش حاجة بتتبعت لقاعدة بيانات.") + '</p>' +
         flash +
         opts.body +
         actionBlock(opts.key, isEn) +
@@ -261,7 +261,7 @@ window.FA = window.FA || {};
       var fac = facilityNameFor(state, req) || (isEn ? "a facility" : "منشأة");
       var role = p.roleId ? S.getRoleLabel(p.roleId) : "";
       var st = (window.FA.follow && window.FA.follow.placementStatusMeta ? window.FA.follow.placementStatusMeta(p.status) : null);
-      nowLines.push((isEn ? "Hired at " : "اتعين في ") + esc(fac) + (role ? " — " + esc(role) : "") +
+      nowLines.push((isEn ? "Hired at " : "اتعين في ") + esc(fac) + (role ? " · " + esc(role) : "") +
         (p.startDate ? (isEn ? " from " : " من ") + esc(p.startDate) : "") +
         (st ? " · " + esc(isEn ? st.en : st.ar) : ""));
     });
@@ -272,12 +272,12 @@ window.FA = window.FA || {};
     places.forEach(function (p) {
       var req = requestById(state, p.requestId);
       var fac = facilityNameFor(state, req) || "";
-      events.push({ at: p.startDate, text: (isEn ? "Placed at " : "اتعين في ") + fac + (p.roleId ? " — " + S.getRoleLabel(p.roleId) : "") });
+      events.push({ at: p.startDate, text: (isEn ? "Placed at " : "اتعين في ") + fac + (p.roleId ? " · " + S.getRoleLabel(p.roleId) : "") });
       (p.reports || []).forEach(function (r) {
         var reason = window.FA.follow && window.FA.follow.reasonById ? window.FA.follow.reasonById(r.reasonId) : null;
         var who = r.by === "factory" ? (isEn ? "The facility reported: " : "المنشأة بلّغت: ") : (isEn ? "He reported: " : "هو بلّغ: ");
         var act = window.FA.follow && window.FA.follow.actionForStatus ? window.FA.follow.actionForStatus(r.status) : null;
-        events.push({ at: r.at, text: who + (reason ? (isEn ? reason.en : reason.ar) : r.reasonId) + (act ? " — " + (isEn ? act.en : act.ar) : "") });
+        events.push({ at: r.at, text: who + (reason ? (isEn ? reason.en : reason.ar) : r.reasonId) + (act ? " · " + (isEn ? act.en : act.ar) : "") });
         if (r.actionAt) events.push({ at: r.actionAt, text: (isEn ? "The platform acted on the report: " : "المنصة اتحركت على البلاغ: ") + (act ? (isEn ? act.en : act.ar) : "") });
       });
     });
@@ -302,7 +302,7 @@ window.FA = window.FA || {};
       stat(String(standing.reports), isEn ? pl(standing.reports, "Report against him", "Reports against him") : pl(standing.reports, "بلاغ ضده", "بلاغات ضده")) +
       stat(String(standing.upheld), isEn ? "Upheld" : pl(standing.upheld, "بلاغ اتأيد", "بلاغات اتأيدت")) +
       stat(String(standing.open), isEn ? "Still open" : pl(standing.open, "بلاغ مفتوح", "بلاغات مفتوحة")) +
-      stat(atWork !== null ? String(atWork) : "—", isEn ? "Days at work" : "يوم على رأس العمل") +
+      stat(atWork !== null ? String(atWork) : (isEn ? "None" : "مفيش"), isEn ? "Days at work" : "يوم على رأس العمل") +
       stat(String(followUps), isEn ? "Follow-ups passed" : pl(followUps, "متابعة كاملة", "متابعات كاملة")) +
     '</div>';
 
@@ -406,7 +406,7 @@ window.FA = window.FA || {};
       stat(String(activeNow), isEn ? "Still there" : "لسه شغالين") +
       stat(String(filed), isEn ? plf(filed, "Report it filed", "Reports it filed") : plf(filed, "بلاغ قدمته", "بلاغات قدمتها")) +
       stat(String(upheld), isEn ? "Upheld" : "اتأيدت") +
-      stat(avgDays !== null ? String(avgDays) : "—", isEn ? "Days to hire" : "يوم للتوظيف") +
+      stat(avgDays !== null ? String(avgDays) : (isEn ? "None" : "مفيش"), isEn ? "Days to hire" : "يوم للتوظيف") +
     '</div>';
 
     var body = card(isEn ? "Its data" : "بياناتها", fieldRows(rows) + dataNote) +
