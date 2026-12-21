@@ -526,11 +526,16 @@ window.FA.facilityTypeLabel = function (id, isEn) {
     var upheld = filedAgainst.filter(function (r) { return UPHELD.indexOf(r.status) !== -1; });
     var open = filedAgainst.filter(function (r) { return r.status === "review"; });
     var dismissed = filedAgainst.filter(function (r) { return r.status === "closed"; });
-    var score = 70;
-    if (avg !== null) score += (avg - 3) * 12;
-    upheld.forEach(function (r) { score -= r.status === "suspend" ? 22 : r.status === "replace" ? 15 : 8; });
-    score -= open.length * 6;
-    score = Math.max(0, Math.min(100, Math.round(score)));
+    /* مفيش رقم من غير بيانات: الدرجة بتظهر بس لما يبقى فيه تقييم حقيقي أو بلاغ */
+    var hasData = rated.length > 0 || filedAgainst.length > 0;
+    var score = null;
+    if (hasData) {
+      score = 70;
+      if (avg !== null) score += (avg - 3) * 12;
+      upheld.forEach(function (r) { score -= r.status === "suspend" ? 22 : r.status === "replace" ? 15 : 8; });
+      score -= open.length * 6;
+      score = Math.max(0, Math.min(100, Math.round(score)));
+    }
     return {
       score: score, avg: avg, rated: rated.length,
       reports: filedAgainst.length, upheld: upheld.length, open: open.length, dismissed: dismissed.length,
@@ -555,18 +560,22 @@ window.FA.facilityTypeLabel = function (id, isEn) {
     var filedDismissed = filed.filter(function (r) { return r.status === "closed"; });
     var filedUpheld = filed.filter(function (r) { return UPHELD.indexOf(r.status) !== -1; });
     var avg = rated.length ? rated.reduce(function (x, y) { return x + y; }, 0) / rated.length : null;
-    var score = 70;
-    if (avg !== null) score += (avg - 3) * 12;
-    score -= againstUpheld.length * 10;
-    score -= againstOpen.length * 3;
-    score -= filedDismissed.length * 4;
-    score = Math.max(0, Math.min(100, Math.round(score)));
+    var hasData = rated.length > 0 || all.length > 0;
+    var score = null;
+    if (hasData) {
+      score = 70;
+      if (avg !== null) score += (avg - 3) * 12;
+      score -= againstUpheld.length * 10;
+      score -= againstOpen.length * 3;
+      score -= filedDismissed.length * 4;
+      score = Math.max(0, Math.min(100, Math.round(score)));
+    }
     return {
       score: score, avg: avg, rated: rated.length,
       filed: filed.length, filedUpheld: filedUpheld.length, filedDismissed: filedDismissed.length,
       against: against.length, againstUpheld: againstUpheld.length, againstOpen: againstOpen.length,
       flag: filedDismissed.length > 0 || filed.length >= 3,
-      hasData: rated.length > 0 || all.length > 0
+      hasData: hasData
     };
   }
 

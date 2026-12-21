@@ -29,7 +29,13 @@ window.FA.fu = (function () {
     }).join("") + '</div>';
   }
 
+  /* الدرجة بتظهر بس لما يبقى فيه بيانات حقيقية. قبل كده مفيش رقم خالص */
   function scoreChip(score, isEn, size) {
+    if (score === null || score === undefined) {
+      return '<span class="fu-score ' + (size === "lg" ? "lg" : "") + '">' +
+        '<span class="fu-score-num" style="font-size:14px;font-weight:800;">' + (isEn ? "No ratings yet" : "مفيش تقييمات لسه") + '</span>' +
+      '</span>';
+    }
     var lvl = FU.levelFor(score);
     return '<span class="fu-score ' + (size === "lg" ? "lg" : "") + '">' +
       '<span class="fu-score-num" dir="ltr"><strong>' + score + '</strong>/100</span>' +
@@ -311,7 +317,7 @@ window.FA.fu = (function () {
   /* ---------------- the factory's own record ---------------- */
   function factoryReputation(state, isEn) {
     var st = window.FA.store.factoryStanding();
-    var lvl = FU.levelFor(st.score);
+    var lvl = st.score === null ? null : FU.levelFor(st.score);
     var rows = [
       {
         label: isEn ? "What its workers said about the place" : "تقييم الموظفين للمكان",
@@ -349,7 +355,7 @@ window.FA.fu = (function () {
         : '<p class="muted-sm" style="margin:0;">' + (isEn
             ? "A plant that keeps filing reports that go nowhere shows it here, the same way a worker who keeps getting reported shows it."
             : "المنشأة اللي بيكرر بلاغات مبتوصلش لحاجة بيظهر هنا، بنفس الطريقة اللي الموظف اللي بيتكرر عليه البلاغ بيظهر بيها.") + '</p>') +
-      '<div class="fu-rep-foot"><span class="badge ' + lvl.cls + '">' + (isEn ? lvl.en : lvl.ar) + '</span>' +
+      '<div class="fu-rep-foot">' + (lvl ? '<span class="badge ' + lvl.cls + '">' + (isEn ? lvl.en : lvl.ar) + '</span>' : '') +
         '<span class="muted-sm">' + (isEn
           ? "Built from the workers' ratings, upheld complaints, and reports the factory filed that were closed."
           : "محسوب من تقييم الموظفين، والشكاوى اللي اتأكدت، والبلاغات اللي المنشأة قدّمها واتقفلت.") + '</span></div>' +
@@ -359,7 +365,7 @@ window.FA.fu = (function () {
   /* ---------------- the worker's own record ---------------- */
   function workerStandingCard(w, isEn) {
     var st = window.FA.store.workerStanding(w.id);
-    var lvl = FU.levelFor(st.score);
+    var lvl = st.score === null ? null : FU.levelFor(st.score);
     return '<div class="card fu-rep">' +
       '<div class="fu-rep-head">' +
         '<div>' +
@@ -378,7 +384,7 @@ window.FA.fu = (function () {
             ? st.open + " open · " + st.upheld + " upheld · " + st.dismissed + " closed with no fault"
             : st.open + " مفتوحة · " + st.upheld + " اتأكدت · " + st.dismissed + " اتقفلت من غير مخالفة") + '</span></div>' +
       '</div>' +
-      '<div class="fu-rep-foot"><span class="badge ' + lvl.cls + '">' + (isEn ? lvl.en : lvl.ar) + '</span>' +
+      '<div class="fu-rep-foot">' + (lvl ? '<span class="badge ' + lvl.cls + '">' + (isEn ? lvl.en : lvl.ar) + '</span>' : '') +
         '<span class="muted-sm">' + (isEn
           ? "Reports that were closed with no fault do not count against you."
           : "البلاغات اللي بتتقفل من غير مخالفة مش بتتحسب عليك.") + '</span></div>' +
