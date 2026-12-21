@@ -488,17 +488,6 @@ function renderMatchingTab(state, activeReq, isEn) {
   return heldBanner + requestSelectHtml + filtersHtml + cloudBox + cardsHtml;
 }
 
-function renderRatingStars(worker, isEn) {
-  var current = worker.qualityRating || 0;
-  var html = '<div style="display:inline-flex;align-items:center;gap:4px;background:var(--amber-50);border:1px solid rgba(217,119,6,0.25);padding:4px 9px;border-radius:8px;">' +
-    '<span style="font-size:0.76rem;font-weight:700;color:var(--amber-700);">' + (isEn ? "Quality:" : "التقييم:") + '</span>';
-  for (var i = 1; i <= 5; i++) {
-    html += '<button type="button" data-rate-worker="' + worker.id + '" data-rating="' + i + '" style="border:none;background:none;padding:0 1px;font-size:0.95rem;color:' + (i <= current ? "#d97706" : "#cbd5e1") + ';" title="' + i + '/5">★</button>';
-  }
-  html += '</div>';
-  return html;
-}
-
 function renderPostRequestTab(state, isEn) {
   var data = window.FA.data;
   return (

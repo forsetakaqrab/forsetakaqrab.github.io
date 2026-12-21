@@ -172,11 +172,6 @@ window.FA.renderWorkerFlow = function () {
   function zoneLabel(id) {
     return id ? store.getZoneLabel(id) : "";
   }
-  function studyLabel(t) {
-    if (t === "evening") return isEn ? "evening" : "مسائي";
-    if (t === "morning") return isEn ? "morning" : "صباحي";
-    return "";
-  }
   var submitted = wo.submittedWorkerId
     ? state.workers.find(function (w) { return w.id === wo.submittedWorkerId; })
     : (wo.trialPreview || null);

@@ -866,49 +866,11 @@ window.FA.facilityTypeLabel = function (id, isEn) {
       state.factoryProfile = Object.assign({}, state.factoryProfile, patch);
       notify();
     },
-    setFactoryVerification: function (key, val) {
-      state.factoryProfile.verification = state.factoryProfile.verification || {};
-      state.factoryProfile.verification[key] = val;
-      notify();
-    },
-
     publishRequestToJobs: function (req) {
       /* الوظايف بقت حقيقية: الطلب بيروح للإدارة «في الانتظار»، والإدارة هي
          اللي بتنشره. مفيش إعلان بيتحط على الجهاز لوحده خلاص. */
       return null;
-      /* eslint-disable no-unreachable */
-      if (!req || req.status === "held") return null;
-      if (state.jobPosts.some(function (j) { return j.sourceRequestId === req.id; })) return null;
-      var p = state.factoryProfile;
-      var skills = String(req.skills || "").split(/[،,]/).map(function (x) { return x.trim(); }).filter(Boolean);
-      var post = {
-        id: "JOB-" + (5100 + state.jobPosts.length),
-        sourceRequestId: req.id,
-        factoryAr: p.nameAr,
-        factoryEn: p.nameEn,
-        govId: req.govId || p.govId,
-        zoneId: req.zoneId,
-        roleId: req.roleId,
-        count: req.neededCount,
-        salary: Number(req.salary) || 0,
-        salaryType: req.salaryType || "monthly",
-        shiftId: req.shiftId,
-        hours: req.hours || "",
-        transport: !!req.transport,
-        insurance: !!req.insurance,
-        experienceId: req.experienceId,
-        skillsAr: skills.length ? skills : [getRoleLabel(req.roleId)],
-        skillsEn: skills.length ? skills : [getRoleLabel(req.roleId)],
-        reason: req.needReason || "replace",
-        startDate: req.startDate || "",
-        interviewAddress: req.interviewAddress || "",
-        receiverAr: req.receiver || "",
-        receiverEn: req.receiver || "",
-        verified: !!p.registryChecked,
-        postedAt: new Date().toISOString().slice(0, 10)
-      };
-      state.jobPosts.unshift(post);
-      return post;
+
     },
 
     createHiringRequest: function (payload) {
@@ -986,7 +948,6 @@ window.FA.facilityTypeLabel = function (id, isEn) {
 
     /* ---------------- post-placement follow-up ---------------- */
     placementById: placementById,
-    placementsAll: function () { return state.placements.slice(); },
     placementsForWorker: function (workerId) {
       return state.placements.filter(function (p) { return p.workerId === workerId; });
     },
@@ -1035,10 +996,6 @@ window.FA.facilityTypeLabel = function (id, isEn) {
     },
     setFollowUpUI: function (patch) {
       state.followUpUI = Object.assign({}, state.followUpUI, patch);
-      notify();
-    },
-    resetFollowUpUI: function () {
-      state.followUpUI = { openRate: null, openReport: null, side: "factory", rateDraft: {}, focus: null, lastAction: null };
       notify();
     },
     setRateDraft: function (placementId, dim, value) {

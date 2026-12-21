@@ -31,7 +31,6 @@
   function money(n) { return (Number(n) || 0).toLocaleString("en-US"); }
   function st(j) { return j.status || "pending"; }
   function pendingRows() { return rows.filter(function (j) { return st(j) === "pending"; }); }
-  function liveRows() { return rows.filter(function (j) { return st(j) !== "pending"; }); }
   function stLabel(s) {
     return s === "published" ? "منشورة على الموقع"
       : s === "closed" ? "مقفولة"
