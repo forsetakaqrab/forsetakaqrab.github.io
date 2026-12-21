@@ -157,8 +157,10 @@ window.FA = window.FA || {};
     '</div>';
   }
 
+  /* الحقول الفاضية مش بتظهر خالص — لا شرطة ولا فراغ */
   function fieldRows(rows) {
-    return '<div class="adm-fields">' + rows.map(function (kv) {
+    var shown = rows.filter(function (kv) { return kv[1] && kv[1] !== "—" && kv[1] !== "&mdash;"; });
+    return '<div class="adm-fields">' + shown.map(function (kv) {
       return '<div class="adm-field"><span class="adm-k">' + kv[0] + '</span><span class="adm-v">' + kv[1] + '</span></div>';
     }).join("") + '</div>';
   }
@@ -343,10 +345,12 @@ window.FA = window.FA || {};
     if (profile.officerPhone) rows.push([isEn ? "Mobile" : "الموبايل", esc(profile.officerPhone)]);
     if (profile.registryNo) rows.push([isEn ? "Commercial register" : "السجل التجاري", esc(profile.registryNo)]);
     if (profile.taxNo) rows.push([isEn ? "Tax card" : "البطاقة الضريبية", esc(profile.taxNo)]);
+    var wanted = fac.requests.reduce(function (a, r) { return a + (Number(r.neededCount) || 1); }, 0);
+    if (wanted) rows.push([isEn ? "Workers it asked for" : "عمال طلبتهم", esc(String(wanted))]);
     var dataNote = (!profile.registryNo && !profile.taxNo)
       ? '<p class="adm-hint">' + (isEn
-          ? "The commercial register and the tax card appear here when the facility uploads them."
-          : "السجل التجاري والبطاقة الضريبية بيظهروا هنا لما المنشأة ترفعهم.") + '</p>'
+          ? "The responsible person, the mobile, the commercial register and the tax card appear here when the facility fills them in on its own screen."
+          : "المسؤول والموبايل والسجل التجاري والبطاقة الضريبية بيظهروا هنا لما المنشأة تكتبهم في شاشتها.") + '</p>'
       : "";
 
     /* what it asked for and who it hired */
