@@ -173,7 +173,7 @@ window.FA.spec = {
       reason: "season",
       startDate: "2026-12-22",
       interviewAddress: "طهطا — طريق سوهاج الزراعي، المنطقة الصناعية الصغيرة، بلوك 27",
-      receiverAr: "أ. هدى مصطفى — مسؤول التعيين",
+      receiverAr: "أ. هدى مصطفى — مسؤولة التعيين",
       receiverEn: "Hoda Mostafa — Hiring Officer",
       verified: true,
       postedAt: "2026-12-16"
@@ -189,7 +189,7 @@ window.FA.spec = {
       salary: 480,
       salaryType: "daily",
       shiftId: "evening",
-      hours: "10 ساعات — وردية مسائية",
+      hours: "8 ساعات — وردية مسائية",
       transport: true,
       insurance: true,
       experienceId: "entry",
