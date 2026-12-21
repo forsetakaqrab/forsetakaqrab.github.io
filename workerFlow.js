@@ -503,6 +503,46 @@ window.FA.renderWorkerFlow = function () {
         "studyTime", isEn ? "You picked work while you study, so say which so the shift does not clash with your classes." : "انت اخترت شغل وأنا طالب، فقول صباحي ولا مسائي عشان الوردية متتعارضش مع محاضراتك.") +
     '</div>' : "") +
     (d.workType === "disability" ? '<div style="margin-top:12px;">' +
+      fg(isEn ? "Type of disability" : "نوع الإعاقة", false,
+        '<select id="w-dis-type" class="form-control" data-worker-field="disType">' +
+          '<option value="">' + (isEn ? "— choose —" : "— اختار —") + '</option>' +
+          ["حركية|motor", "بصرية|vision", "سمعية|hearing", "ذهنية|intellectual", "أخرى|other"].map(function (p) {
+            var ar = p.split("|")[0], id = p.split("|")[1];
+            return '<option value="' + id + '"' + (d.disType === id ? " selected" : "") + '>' + (isEn ? id : ar) + '</option>';
+          }).join("") +
+        '</select>', "disType",
+        isEn ? "Shown only to the facility you apply to. Never published." : "بتظهر بس للمنشأة اللي بتقدّم عندها. مش بتنشر للعامة.",
+        isEn ? "(optional)" : "(اختياري)") +
+      fg(isEn ? "How much does it affect your work?" : "درجة الإعاقة", false,
+        '<select id="w-dis-degree" class="form-control" data-worker-field="disDegree">' +
+          '<option value="">' + (isEn ? "— choose —" : "— اختار —") + '</option>' +
+          ["بسيطة|light", "متوسطة|medium", "شديدة|severe"].map(function (p) {
+            var ar = p.split("|")[0], id = p.split("|")[1];
+            return '<option value="' + id + '"' + (d.disDegree === id ? " selected" : "") + '>' + (isEn ? id : ar) + '</option>';
+          }).join("") +
+        '</select>', "disDegree",
+        isEn ? "Pick the closest one; you can change it any time." : "اختار الأقرب ليك، وتقدر تغيّره في أي وقت.",
+        isEn ? "(optional)" : "(اختياري)") +
+      '<div class="form-group" style="margin-top:10px;">' +
+        '<label class="form-label">' + (isEn ? "What do you need at work? " : "محتاج إيه في مكان العمل؟ ") + v.reqMark(false, isEn) + '</label>' +
+        ["needRamp|منحدر|Ramp", "needLift|مصعد|Lift", "needBath|حمام مهيّأ|Accessible bathroom", "needTransport|مواصلات|Transport", "needFlex|ساعات مرنة|Flexible hours", "needTools|أدوات مساعدة|Assistive tools"].map(function (p) {
+          var parts = p.split("|"), id = parts[0], ar = parts[1], en = parts[2];
+          return '<label class="check-card" style="display:block;margin-bottom:6px;">' +
+            '<input type="checkbox" data-worker-field="' + id + '"' + (d[id] ? " checked" : "") + ' /> ' +
+            (isEn ? en : ar) + '</label>';
+        }).join("") +
+        '<span class="form-hint">' + (isEn ? "Tick whatever applies — it helps the facility prepare the place." : "علّم على اللي ينفعك — بيساعد المنشأة تجهّز المكان.") + '</span>' +
+      '</div>' +
+      fg(isEn ? "Do you have a disability or habilitation card?" : "عندك بطاقة إعاقة أو شهادة تأهيل؟", false,
+        '<select id="w-dis-card" class="form-control" data-worker-field="disCard">' +
+          '<option value="">' + (isEn ? "— choose —" : "— اختار —") + '</option>' +
+          ["بطاقة إعاقة|disability_card", "شهادة تأهيل|habilitation", "لا|none"].map(function (p) {
+            var ar = p.split("|")[0], id = p.split("|")[1];
+            return '<option value="' + id + '"' + (d.disCard === id ? " selected" : "") + '>' + (isEn ? id : ar) + '</option>';
+          }).join("") +
+        '</select>', "disCard",
+        isEn ? "Used only to match you with the right work." : "بتتستخدم بس عشان نوصلك بالشغل المناسب.",
+        isEn ? "(optional)" : "(اختياري)") +
       fg(isEn ? "What kind of work is comfortable for you?" : "إيه نوع الشغل اللي يريحك؟", false,
         '<textarea id="w-comfort" class="form-control" rows="2" data-worker-field="comfortNote" placeholder="' +
           (isEn ? "In your own words — sitting work, light carrying, quiet place…" : "بكلامك انت — شغل قعدة، شيل خفيف، مكان هادي…") + '">' +
