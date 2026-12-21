@@ -13,7 +13,8 @@
   root.setAttribute("data-mode", mode);
   root.setAttribute("data-theme", "warsha");
   function href(m) { return (m === "dark" ? "theme-dark.css" : "theme.css") + "?v=17"; }
-  document.write('<link id="fa-theme-link" rel="stylesheet" href="' + href(mode) + '">');
+  /* الشكل الكلاسيكي مش بيحمّل باليت «ورشة» */
+  if (root.getAttribute("data-palette") !== "classic") document.write('<link id="fa-theme-link" rel="stylesheet" href="' + href(mode) + '">');
 
   window.FA = window.FA || {};
   window.FA.theme = {
