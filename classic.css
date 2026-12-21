@@ -5123,3 +5123,5 @@ body.is-typing .section-title::after {
 .mobile-drawer .drawer-link{color:var(--navy-900,#0f172a)!important}
 html[data-palette="classic"] .theme-toggle{display:none!important}
 html[data-palette="classic"]{--accent:var(--teal-600,#0d9488);--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+/* the hero highlight carries the shimmer animation, which replaces the word-reveal animation, so it would sit at opacity 0 */
+.hero-title .hl.mp-word{opacity:1!important}
