@@ -6,7 +6,7 @@
   var S = { sent: false, side: "", worker: "", facility: "", reason: "", details: "", phone: "", errors: [], busy: false, ref: "", failed: false };
 
   var SUPA_URL = "https://eikqphzwirbdaxzdcnfh.supabase.co";
-  var SUPA_KEY = "sb_publishable_IB4C5-Z2x5xLEF-78-xMuA_ljZpew";
+  var SUPA_KEY = "sb_publishable_IB4C5-Z2x5xLEF-78-xMuA_ljZCEpew";
 
   /* البلاغ بيتكتب في نفس قاعدة بيانات المشروع، زي التسجيلات بالظبط */
   function sendReport(cb) {
