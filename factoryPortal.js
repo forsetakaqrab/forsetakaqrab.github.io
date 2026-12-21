@@ -51,7 +51,7 @@ window.FA.renderFactoryPortal = function () {
         '</p>' +
       '</div>' +
       '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">' +
-        '<span class="badge badge-emerald">' + (isEn ? "Live" : "بيانات حقيقية") + '</span>' +
+        '<span class="badge badge-emerald">' + (isEn ? "Prototype: real signup, simulated checks" : "نموذج أولي: التسجيل حقيقي والفحوص محاكاة") + '</span>' +
         '<button type="button" class="btn btn-primary" data-portal-tab="post">' +
           (isEn ? "+ Post a hiring request" : "+ انشر طلب عمالة") +
         '</button>' +

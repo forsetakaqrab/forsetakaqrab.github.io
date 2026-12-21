@@ -1,0 +1,106 @@
+/* ==========================================================================
+   clarity.css — طبقة الوضوح والتنظيم
+   بتتحمّل بعد classic.css وبتعدّل فوقه من غير ما تلمس الملف الأصلي.
+   لو عايز ترجع للشكل القديم: شيل سطر <link> بتاع clarity.css من index.html.
+   ========================================================================== */
+
+/* ---------- 0. أساسيات: قراءة أسهل وأهداف ضغط مريحة ---------- */
+html { scroll-padding-top: 96px; }
+body { line-height: 1.75; -webkit-text-size-adjust: 100%; }
+button, .btn, .nav-tab, .drawer-link, .lang-toggle { min-height: 44px; }
+input, select, textarea { min-height: 46px; font-size: 1rem; }   /* 16px: يمنع زوم الآيفون */
+textarea { min-height: 96px; }
+:focus-visible { outline: 3px solid #14b8a6; outline-offset: 2px; border-radius: 6px; }
+.muted-sm, .page-sub, .section-subtitle, .type-sub { color: #475569; }
+.muted-sm { font-size: 0.95rem; }
+
+/* ---------- 1. الهيدر: صف واحد مرتب، ألوان وأحجام موحّدة ---------- */
+html[data-palette="classic"] .site-header { min-height: 0; }
+.navbar-inner {
+  min-height: 76px; padding-block: 8px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.brand-logo { height: 58px; }
+.brand-logo-mark { height: 48px; }
+.nav-links { display: flex; align-items: center; justify-content: center; gap: 6px; flex: 1 1 auto; }
+.nav-tab {
+  padding: 10px 18px; font-size: 1rem; font-weight: 700;
+  color: #334155; border-radius: 12px; white-space: nowrap;
+}
+.nav-tab svg { display: none; }                       /* أيقونات على تابين بس كانت بتبوّظ التساوي */
+.nav-tab:hover { background: #f1f5f9; color: #0f172a; }
+.nav-tab.active { color: #0f766e; background: #f0fdfa; }
+.nav-actions { display: flex; align-items: center; gap: 10px; }
+
+/* ---------- 2. الهيرو: عنوان واضح + 3 اختيارات متساوية ---------- */
+.hero-plain { padding-block: clamp(36px, 6vw, 64px); }
+.hero-title-plain {
+  text-align: center; text-wrap: balance; line-height: 1.4;
+  font-size: clamp(1.65rem, 4.4vw, 2.6rem);
+  margin: 0 auto clamp(26px, 4vw, 42px); max-width: 22em;
+}
+.role-grid-3 { gap: clamp(14px, 2vw, 22px); align-items: stretch; }
+.role-card {
+  padding: 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 20px;
+}
+.role-card .role-head { display: flex; align-items: center; gap: 14px; }
+.role-card h2 { font-size: 1.25rem; line-height: 1.45; margin: 0; }
+.role-card p { margin: 4px 0 0; font-size: 1rem; color: #475569; }
+.role-card .btn { width: 100%; }
+.t3-idx { display: none !important; }                 /* ترقيم 01/02/03 كان طالع برا الكارت */
+
+/* ---------- 3. الأقسام: مسافات منتظمة وعناوين مفهومة ---------- */
+.section { padding-block: clamp(40px, 6vw, 72px); }
+.section-sm { padding-block: clamp(24px, 4vw, 44px); }
+.section-header { margin-bottom: clamp(20px, 3vw, 32px); }
+.section-title { line-height: 1.35; }
+.empty-state, .empty-card { text-align: center; padding: clamp(24px, 4vw, 40px); }
+
+/* ---------- 4. الفوتر: 3 أعمدة متساوية وسطر حقوق في النص ---------- */
+.footer-grid {
+  grid-template-columns: 1.6fr 1fr 1fr; gap: 32px clamp(24px, 6vw, 72px); align-items: start;
+}
+.footer-title { display: block; font-size: 1.05rem; margin-bottom: 12px; color: #fff; }
+.footer-links { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.footer-links button { min-height: 40px; padding-block: 6px; font-size: 1rem; text-align: start; }
+.footer-base {
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+  gap: 8px 16px; text-align: center; padding-top: 22px; color: rgba(255, 255, 255, 0.75);
+}
+
+/* ---------- 5. صفحة المنشأة: خطوات متراصّة وتبويبات واضحة ---------- */
+.portal-start-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.portal-start-step { padding: 14px; flex-wrap: wrap; }
+.portal-tab-btn { padding: 10px 16px; font-size: 1rem; }
+
+/* ---------- 6. تسجيل الموظف: اختيار نوع الشغل ---------- */
+.type-grid { gap: 14px; }
+.type-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }   /* الكارت الخامس لوحده ياخد العرض كله */
+.type-card { padding: 16px 18px; }
+.wf-sec-num:empty { display: none; }                               /* دايرة الخطوة الفاضية */
+
+/* ---------- 6b. الفورمات: أحجام خط مقروءة ---------- */
+.form-label { font-size: 1rem; margin-bottom: 4px; color: #0f172a; }
+.form-hint { font-size: 0.9rem; color: #475569; margin-top: 4px; }
+.form-group { margin-bottom: 18px; }
+.wf-sec-lead { font-size: 1rem; color: #475569; }
+.badge { font-size: 0.85rem; }
+
+/* ---------- 7. تابلت وموبايل ---------- */
+@media (max-width: 1040px) {
+  .nav-links { display: none; }                         /* المنيو بيتحوّل لزرار القايمة (نفس نقطة classic.css) */
+}
+@media (max-width: 1000px) {
+  .portal-start-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  html { scroll-padding-top: 80px; }
+  .navbar-inner { min-height: 64px; }
+  .brand-logo { height: 46px; }
+  .footer-grid { grid-template-columns: 1fr; gap: 24px; }
+  .role-card { padding: 20px; }
+  .type-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .portal-start-steps { grid-template-columns: 1fr; }
+}

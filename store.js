@@ -97,7 +97,7 @@ window.FA.facilityTypeLabel = function (id, isEn) {
     return {
       lang: "ar",
       view: "landing",
-      factoryTab: "matching",
+      factoryTab: "profile",
       jobsTab: "browse",
       activeHowStep: 1,
       bmcMode: "grid",

@@ -136,7 +136,6 @@ window.FA.renderFooter = function () {
       '</div>' +
       '<div class="footer-base">' +
         '<span>© 2026 Forsatak Aqrab — ' + (isEn ? "All rights reserved" : "جميع الحقوق محفوظة لمنصة فرصتك أقرب") + '</span>' +
-        '<button type="button" data-nav="demo">' + (isEn ? "Sample view (demo)" : "عرض تجريبي") + '</button>' +
       '</div>' +
     '</div>';
 };

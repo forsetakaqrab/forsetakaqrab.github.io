@@ -34,12 +34,9 @@
       Array.prototype.forEach.call(document.querySelectorAll('[data-t3-reveal]'), function (e) { e.classList.add('is-in'); });
     }, 700);
   }
-  function fixImages() {
-    Array.prototype.forEach.call(document.querySelectorAll('img[src]'), function (im) {
-      var v = im.getAttribute('src');
-      if (v && v.indexOf('//') === -1 && v.charAt(0) !== '/' && v.indexOf('data:') !== 0) im.setAttribute('src', '/' + v);
-    });
-  }
+  /* كانت بتحوّل كل مسار صورة لمسار مطلق ("/logo.png") فتتكسر الصور لو الموقع
+     اتفتح من مجلد فرعي أو من ملف. المسارات النسبية شغّالة في كل الحالات. */
+  function fixImages() {}
   document.addEventListener('DOMContentLoaded', function () {
     fixImages(); reveal(); stepWatch(); failsafe();
     window.addEventListener('hashchange', function () { setTimeout(reveal, 140); });
@@ -65,16 +62,8 @@
     document.head.appendChild(s);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add); else add();
-  function numberRows() {
-    var cards = document.querySelectorAll('.role-grid .role-card');
-    Array.prototype.forEach.call(cards, function (c, i) {
-      if (c.querySelector('.t3-idx')) return;
-      var s = document.createElement('span');
-      s.className = 't3-idx';
-      s.textContent = ('0' + (i + 1)).slice(-2);
-      c.appendChild(s);
-    });
-  }
+  /* الترقيم 01/02/03 اتشال: الكروت اختيارات مستقلة مش خطوات متسلسلة */
+  function numberRows() {}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', numberRows); else numberRows();
   window.addEventListener('load', function () { setTimeout(numberRows, 80); setTimeout(numberRows, 600); });
   window.addEventListener('hashchange', function () { setTimeout(numberRows, 250); });

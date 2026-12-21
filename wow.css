@@ -1,0 +1,30 @@
+/* wow.css — هيرو جذّاب + قسم العرض التجريبي (بعد classic.css و clarity.css) */
+.hero-plain { background: radial-gradient(900px 420px at 85% -10%, rgba(20,184,166,.45), transparent 60%), radial-gradient(700px 380px at 5% 110%, rgba(245,158,11,.38), transparent 60%), linear-gradient(160deg,#04202a,#06303a 55%,#0b1f2a); }
+.hero-title-plain { font-size: clamp(1.9rem, 5.4vw, 3.2rem); font-weight: 900; letter-spacing: -.01em; }
+.hero-sub { text-align: center; color: rgba(255,255,255,.82); font-size: clamp(1rem,2.4vw,1.2rem); max-width: 40em; margin: -14px auto 18px; }
+.hero-chips { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 0 auto clamp(24px,4vw,38px); }
+.hero-chips span { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.22); color: #fff; padding: 8px 16px; border-radius: 999px; font-weight: 700; font-size: .95rem; backdrop-filter: blur(6px); }
+.role-card { transition: transform .25s ease, box-shadow .25s ease; }
+.role-card:hover { transform: translateY(-6px); box-shadow: 0 28px 50px -24px rgba(0,0,0,.7); }
+.dm-section { background: linear-gradient(180deg,#f0fdfa,#fff); }
+.dm-panel { background: #fff; border: 1px solid #99f6e4; border-radius: 24px; padding: clamp(16px,3vw,32px); box-shadow: 0 30px 60px -36px rgba(13,148,136,.55); }
+.dm-controls { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin-bottom: 20px; }
+.dm-controls label { display: grid; gap: 6px; font-weight: 800; color: #0f172a; }
+.dm-results { display: grid; gap: 12px; min-height: 120px; }
+.dm-card { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 16px; background: #f8fafc; border: 1px solid #e2e8f0; animation: dmIn .45s ease both; animation-delay: calc(var(--i) * 80ms); }
+.dm-card:first-child { background: #ecfdf5; border-color: #34d399; }
+@keyframes dmIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.dm-rank { width: 38px; height: 38px; border-radius: 50%; background: #0f766e; color: #fff; display: grid; place-items: center; font-weight: 900; flex: none; }
+.dm-main { flex: 1; display: grid; gap: 4px; min-width: 0; }
+.dm-main span { color: #475569; font-size: .95rem; }
+.dm-bar { height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+.dm-bar i { display: block; height: 100%; background: linear-gradient(90deg,#14b8a6,#f59e0b); border-radius: 99px; }
+.dm-score { text-align: center; flex: none; display: grid; gap: 2px; }
+.dm-score b { font-size: 1.5rem; color: #0f766e; }
+.dm-score em { font-style: normal; font-size: .8rem; font-weight: 800; color: #047857; }
+.dm-score em.off { color: #b45309; }
+.dm-note { color: #92400e; background: #fffbeb; border-radius: 12px; padding: 10px 14px; margin: 16px 0; font-size: .92rem; }
+.dm-cta { text-align: center; }
+.dm-empty { text-align: center; color: #475569; padding: 20px; }
+@media (max-width: 700px) { .dm-controls { grid-template-columns: 1fr; } .dm-card { padding: 12px; } }
+@media (prefers-reduced-motion: reduce) { .dm-card { animation: none; } .role-card:hover { transform: none; } }

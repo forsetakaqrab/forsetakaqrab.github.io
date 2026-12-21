@@ -34,6 +34,8 @@ window.FA.renderLandingView = function () {
           (isEn ? 'Your factory needs workers? Or work <span class="hl">near home</span>?'
                 : 'منشأتك محتاجة موظفين؟ ولا بتدوّر على شغل <span class="hl">قريب منك</span>؟') +
         '</h1>' +
+        (isEn ? "" : '<p class="hero-sub">المنشأة تنشر احتياجها، والموظف يسجّل ملفه مرة واحدة، والمنصة ترشّح الأنسب بالصنعة والخبرة والمسافة.</p>' +
+          '<div class="hero-chips"><span>✓ مجاني للموظفين</span><span>✓ بدون سماسرة</span><span>✓ الأقرب ليك الأول</span></div>') +
         '<div class="role-grid role-grid-3" data-stagger>' +
           '<article class="role-card role-card-factory" data-spot data-action="start-factory">' +
             '<div class="role-head">' +
@@ -92,7 +94,9 @@ window.FA.renderLandingView = function () {
           (isEn ? "When a facility posts a need it appears here, nearest first."
                 : "أول ما منشأة تنشر احتياجها، الإعلان يظهر هنا والأقرب ليك الأول.") + '</p>' +
           '<button type="button" class="btn btn-primary" data-nav="worker">' +
-          (isEn ? "Register your profile" : "سجّل ملفك") + '</button></div>') +
+          (isEn ? "Register your profile" : "سجّل ملفك") + '</button> ' +
+          '<button type="button" class="btn btn-outline" data-nav="demo">' +
+          (isEn ? "See a sample (demo data)" : "شوف مثال تجريبي (بيانات وهمية)") + '</button></div>') +
         '<div class="jobs-grid" data-stagger>' +
           jobs.map(function (j) {
             return '<article class="job-card job-card-simple" data-spot>' +
@@ -116,7 +120,7 @@ window.FA.renderLandingView = function () {
       '</div>' +
     '</section>';
 
-  return heroHtml + jobsHtml;
+  return heroHtml + (window.FA.demoMatchHtml ? window.FA.demoMatchHtml(isEn) : "") + jobsHtml;
 };
 
 /* ==========================================================================

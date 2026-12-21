@@ -549,8 +549,8 @@ window.FA.renderWorkerFlow = function () {
         : "") +
       '<div class="worker-intro-side">' +
         '<span class="badge badge-teal">' + (isEn ? "Four steps" : "٤ خطوات") + '</span>' +
-        '<strong>' + (isEn ? "The number is the last step" : "الرقم آخر خطوة") + '</strong>' +
-        '<span class="muted-sm">' + (isEn ? "ID front · markaz · trade · mobile" : "صور البطاقة · المركز · الصنعة · الموبايل") + '</span>' +
+        '<strong>' + (isEn ? "Your mobile number comes last" : "رقم موبايلك في آخر خطوة") + '</strong>' +
+        '<span class="muted-sm">' + (isEn ? "ID photos · markaz · trade · mobile" : "صور البطاقة ← المركز ← الصنعة ← الموبايل") + '</span>' +
       '</div>' +
     '</div>';
 
@@ -565,7 +565,7 @@ window.FA.renderWorkerFlow = function () {
     }).join("") +
   '</div>';
 
-  var typePick = sec("٠", isEn ? "What kind of work are you after?" : "بتدوّر على شغل إيه؟",
+  var typePick = sec("", isEn ? "What kind of work are you after?" : "بتدوّر على شغل إيه؟",
     isEn ? "Pick one and the rest of the form fits itself to it." : "اختار واحدة، والباقي بيتظبط على اختيارك.",
     typeCards);
 
