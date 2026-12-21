@@ -140,6 +140,7 @@
 
   function fileHtml(r) {
     var rec = r.record || {};
+    var LB = window.FA_LABELS;
     var isFactory = r.kind === "factory";
     var S = window.FA && window.FA.store;
     var zone = r.markaz || "";
@@ -168,7 +169,6 @@
         if (Number(x.years)) bits.push(Number(x.years) + " سنة");
         return bits.filter(Boolean).join(" · ");
       }).filter(Boolean);
-      var LB = window.FA_LABELS;
       var wtLabel = (LB && LB.workType(rec.workType)) || "";
       var avLabel = (LB && LB.availability(rec.availability)) || "";
       var roleLabel = rec.roleText || (LB && LB.role(rec.roleId)) || "";
