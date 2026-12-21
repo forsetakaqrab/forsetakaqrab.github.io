@@ -70,7 +70,7 @@
   }
 
   function publish(row, cb) {
-    api("jobs", { method: "POST", headers: { Prefer: "return=representation" }, body: row }, function (r) {
+    api("jobs", { method: "POST", headers: { Prefer: "return=minimal" }, body: row }, function (r) {
       if (r.ok) {
         cache = null; lastAt = 0;
         if (row.facility_ref) mineCache[row.facility_ref] = null;
