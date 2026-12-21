@@ -423,8 +423,12 @@ window.FA.renderWorkerFlow = function () {
       roles.map(function (r) {
         return '<option value="' + r.id + '"' + (x.roleId === r.id ? " selected" : "") + '>' + (en ? r.en : r.ar) + '</option>';
       }).join("");
-    var months = ['<option value="">' + (en ? "months" : "شهور") + '</option>'];
-    for (var m = 1; m <= 11; m++) months.push('<option value="' + m + '"' + (Number(x.months) === m ? " selected" : "") + '>' + m + '</option>');
+    var choices = [1, 3, 5, 6];
+    var yearBtns = choices.map(function (v) {
+      var on = Number(x.years) === v && !Number(x.months);
+      var label = window.FA.expYearsLabel ? window.FA.expYearsLabel(v, 0, en) : String(v);
+      return '<button type="button" class="exp-choice' + (on ? " is-on" : "") + '" data-exp-year="' + v + '" data-exp-idx="' + i + '" aria-pressed="' + (on ? "true" : "false") + '">' + label + '</button>';
+    }).join("");
 
     return '<div class="exp-entry" data-exp-row="' + i + '">' +
       '<div class="exp-head">' +
@@ -433,12 +437,8 @@ window.FA.renderWorkerFlow = function () {
       '</div>' +
       '<input type="text" class="form-control" data-exp="place" data-exp-idx="' + i + '" value="' + esc(x.place || "") + '" placeholder="' + (en ? "Where did you work? e.g. a packaging factory in Tahta" : "اشتغلت فين؟ مثال: مصنع تعبئة في طهطا") + '" />' +
       '<select class="form-control" data-exp="roleId" data-exp-idx="' + i + '" style="margin-top:8px;">' + opts + '</select>' +
-      '<div class="exp-dur">' +
-        '<label class="exp-unit"><span>' + (en ? "Years" : "سنين") + '</span>' +
-          '<input type="number" inputmode="numeric" min="0" max="50" class="form-control ltr-input" data-exp="years" data-exp-idx="' + i + '" value="' + (x.years === 0 || x.years ? x.years : "") + '" placeholder="0" /></label>' +
-        '<label class="exp-unit"><span>' + (en ? "Months" : "شهور") + '</span>' +
-          '<select class="form-control" data-exp="months" data-exp-idx="' + i + '">' + months.join("") + '</select></label>' +
-      '</div>' +
+      '<div class="exp-dur-label">' + (en ? "How long did you work there?" : "قعدت هناك قد إيه؟") + '</div>' +
+      '<div class="exp-choices">' + yearBtns + '</div>' +
     '</div>';
   }
 

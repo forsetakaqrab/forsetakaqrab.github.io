@@ -84,6 +84,28 @@
       }
       return;
     }
+    var yr = t.closest("[data-exp-year]");
+    if (yr) {
+      e.preventDefault();
+      var yi = Number(yr.getAttribute("data-exp-idx")) || 0;
+      var yv = Number(yr.getAttribute("data-exp-year")) || 0;
+      var yl = ensureRow(d);
+      if (!yl[yi]) yl[yi] = { place: "", roleId: "", years: "", months: "" };
+      yl[yi].years = yv;
+      yl[yi].months = 0;
+      /* من غير ما الصفحة تترسم تاني: الزرار اللي اتضغط بس هو اللي بيتعلم */
+      var row = yr.closest(".exp-entry");
+      if (row) {
+        var btns = row.querySelectorAll("[data-exp-year]");
+        for (var b = 0; b < btns.length; b++) {
+          var on = btns[b] === yr;
+          btns[b].classList.toggle("is-on", on);
+          btns[b].setAttribute("aria-pressed", on ? "true" : "false");
+        }
+      }
+      refreshTotal();
+      return;
+    }
     var first = t.closest("[data-exp-first]");
     if (first) {
       e.preventDefault();

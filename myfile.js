@@ -78,7 +78,7 @@
         })()) +
         (Array.isArray(w.experiences) && w.experiences.length
           ? '<div class="exp-saved">' + w.experiences.map(function (x) {
-              var dur = (x.years ? x.years + (isEn ? "y" : "س") : "") + (x.months ? " " + x.months + (isEn ? "m" : "ش") : "");
+              var dur = window.FA.expYearsLabel ? window.FA.expYearsLabel(x.years, x.months, isEn) : "";
               return '<div class="exp-saved-row"><b>' + (x.place || "—") + '</b><span>' +
                 ((window.FA.store.getRoleLabel && x.roleId) ? window.FA.store.getRoleLabel(x.roleId) : "") +
                 (dur ? " · " + dur : "") + '</span></div>';

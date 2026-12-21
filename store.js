@@ -45,9 +45,23 @@ window.FA.facilityTypeLabel = function (id, isEn) {
     if (!months) return Number(d && d.experienceYears) || 0;
     return Math.round((months / 12) * 10) / 10;
   }
+  /* المدة بتتاختار بالضغط: سنة / ٣ سنين / ٥ سنين / أكثر من ٥ (بتتحسب ٦) */
+  function expYearsLabel(years, months, isEn) {
+    var y = Number(years) || 0, m = Number(months) || 0;
+    if (!m) {
+      if (y === 1) return isEn ? "1 year" : "سنة";
+      if (y === 3) return isEn ? "3 years" : "٣ سنين";
+      if (y === 5) return isEn ? "5 years" : "٥ سنين";
+      if (y === 6) return isEn ? "More than 5 years" : "أكثر من ٥ سنين";
+    }
+    var out = y ? y + (isEn ? "y" : "س") : "";
+    if (m) out += (out ? " " : "") + m + (isEn ? "m" : "ش");
+    return out;
+  }
   window.FA = window.FA || {};
   window.FA.totalExperienceYears = totalExperienceYears;
   window.FA.experiencesOf = experiencesOf;
+  window.FA.expYearsLabel = expYearsLabel;
 
   function emptyWorkerDraft() {
     return {

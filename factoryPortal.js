@@ -401,8 +401,7 @@ function renderMatchingTab(state, activeReq, isEn) {
                       var bits = [];
                       if (x.place) bits.push(String(x.place).replace(/[<>&"]/g, ""));
                       if (x.roleId && store.getRoleLabel) bits.push(store.getRoleLabel(x.roleId));
-                      var dur = (Number(x.years) || 0) ? (Number(x.years) + (isEn ? "y" : "س")) : "";
-                      if (Number(x.months)) dur += (dur ? " " : "") + Number(x.months) + (isEn ? "m" : "ش");
+                      var dur = window.FA.expYearsLabel ? window.FA.expYearsLabel(x.years, x.months, isEn) : "";
                       if (dur) bits.push(dur);
                       return bits.length ? '<span class="meta-chip">🏭 ' + bits.join(" · ") + '</span>' : '';
                     }).join("")

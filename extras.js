@@ -414,10 +414,8 @@ window.FA.realRegistrations = function (state, isEn) {
           var bits = [];
           if (x.place) bits.push(x.place);
           if (x.roleId && S.getRoleLabel) bits.push(S.getRoleLabel(x.roleId));
-          var dur = [];
-          if (Number(x.years)) dur.push(Number(x.years) + (isEn ? "y" : "س"));
-          if (Number(x.months)) dur.push(Number(x.months) + (isEn ? "m" : "ش"));
-          if (dur.length) bits.push(dur.join(" "));
+          var dur = (window.FA && window.FA.expYearsLabel) ? window.FA.expYearsLabel(x.years, x.months, isEn) : "";
+          if (dur) bits.push(dur);
           return bits.join(" — ");
         }).filter(Boolean).join(" / ")],
         [isEn ? "Expected monthly pay" : "الراتب المتوقع", w.expectedSalary ? w.expectedSalary + (isEn ? " EGP" : " جنيه") : ""],
