@@ -1,5 +1,0 @@
-select 'placements' as t, string_agg(column_name || ' ' || data_type, ', ' order by ordinal_position) as v from information_schema.columns where table_schema = 'public' and table_name = 'placements';
-select 'registrations' as t, string_agg(column_name || ' ' || data_type, ', ' order by ordinal_position) as v from information_schema.columns where table_schema = 'public' and table_name = 'registrations';
-select 'jobs' as t, string_agg(column_name || ' ' || data_type, ', ' order by ordinal_position) as v from information_schema.columns where table_schema = 'public' and table_name = 'jobs';
-select 'policies' as t, string_agg(policyname || ' [' || cmd || ' ' || array_to_string(roles, ',') || '] ' || coalesce(qual, '-') || ' / ' || coalesce(with_check, '-'), ' ;; ' order by tablename, policyname) as v from pg_policies where schemaname = 'public';
-select 'guard' as t, pg_get_functiondef(p.oid) as v from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname = 'jobs_guard';
