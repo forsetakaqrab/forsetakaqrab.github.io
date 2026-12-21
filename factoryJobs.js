@@ -73,21 +73,24 @@
         '<input class="fs-input ltr-input" type="number" inputmode="numeric" min="1" id="jt-wage" value="' + esc(draft.wage) + '" placeholder="8500" />' +
       '</label>' +
 
-      '<div style="display:flex;gap:12px;flex-wrap:wrap;">' +
-        '<label class="fs-field" style="flex:1 1 140px;">' +
-          '<span class="fs-label">' + L(isEn, "عدد الأفراد", "People needed") + ' <i class="fs-opt">' + L(isEn, "اختياري", "optional") + '</i></span>' +
-          '<input class="fs-input ltr-input" type="number" inputmode="numeric" min="1" max="200" id="jt-count" value="' + esc(draft.count) + '" placeholder="1" />' +
-        '</label>' +
-        '<label class="fs-field" style="flex:1 1 180px;">' +
+      '<label class="fs-field">' +
+        '<span class="fs-label">' + L(isEn, "عدد الأفراد", "People needed") + ' <i class="fs-opt">' + L(isEn, "اختياري", "optional") + '</i></span>' +
+        '<input class="fs-input ltr-input" type="number" inputmode="numeric" min="1" max="200" id="jt-count" value="' + esc(draft.count) + '" placeholder="1" />' +
+      '</label>' +
+
+      '<details class="fs-more" style="margin:2px 0 14px;">' +
+        '<summary style="cursor:pointer;font-weight:800;color:var(--emerald-700);padding:8px 0;">' +
+          L(isEn, "تفاصيل أكتر (اختياري)", "More details (optional)") +
+        '</summary>' +
+        '<label class="fs-field">' +
           '<span class="fs-label">' + L(isEn, "ساعات العمل", "Work hours") + ' <i class="fs-opt">' + L(isEn, "اختياري", "optional") + '</i></span>' +
           '<input class="fs-input" type="text" id="jt-hours" maxlength="60" value="' + esc(draft.hours) + '" placeholder="' + L(isEn, "8 ساعات", "8 hours") + '" />' +
         '</label>' +
-      '</div>' +
-
-      '<label class="fs-field">' +
-        '<span class="fs-label">' + L(isEn, "وصف قصير", "Short description") + ' <i class="fs-opt">' + L(isEn, "اختياري", "optional") + '</i></span>' +
-        '<textarea class="fs-input" id="jt-desc" rows="3" maxlength="300" placeholder="' + L(isEn, "الشغل فيه إيه، والمواصلات، والمقابلة فين", "What the work is, transport, where the interview is") + '">' + esc(draft.desc) + '</textarea>' +
-      '</label>' +
+        '<label class="fs-field">' +
+          '<span class="fs-label">' + L(isEn, "وصف قصير", "Short description") + ' <i class="fs-opt">' + L(isEn, "اختياري", "optional") + '</i></span>' +
+          '<textarea class="fs-input" id="jt-desc" rows="3" maxlength="300" placeholder="' + L(isEn, "الشغل فيه إيه، والمواصلات، والمقابلة فين", "What the work is, transport, where the interview is") + '">' + esc(draft.desc) + '</textarea>' +
+        '</label>' +
+      '</details>' +
 
       (errs.length ? '<div class="fs-err">' + L(isEn, "كمّل الخانات اللي بالأحمر.", "Fill the fields marked in red.") + '</div>' : "") +
       '<button type="submit" class="btn btn-primary btn-lg btn-block" ' + (busy ? "disabled" : "") + '>' +
@@ -171,6 +174,59 @@
         '</div>';
       }).join("") + '</div></div>';
   }
+
+  /* الفورم لوحده، عشان المسار المختصر يعرضه في خطوة النشر */
+  window.FA.renderJobPublishForm = function (state, isEn) {
+    return formHtml(state, isEn);
+  };
+
+  /* أرقام حقيقية بس: بنحوّل الرقم لصيغة دولية، وبنستبعد الأرقام الوهمية */
+  function intlPhone(raw) {
+    var d = String(raw || "").replace(/[^0-9]/g, "");
+    if (d.indexOf("00") === 0) d = d.slice(2);
+    if (d.length === 11 && d.charAt(0) === "0") d = "20" + d.slice(1);
+    else if (d.length === 10 && d.charAt(0) === "1") d = "20" + d;
+    if (d.length < 11 || d.length > 15) return "";
+    if (/^20(0+|1)0+$/.test(d)) return "";
+    if (/^(\d)\1+$/.test(d)) return "";
+    return d;
+  }
+
+  /* قايمة المرشحين المختصرة: سطر لكل واحد، وزرارين كبار: اتصل وواتساب */
+  window.FA.renderSimpleApplicants = function (state, isEn) {
+    var ref = facilityRef(state);
+    if (!ref) return '<div class="card"><p class="muted-sm">' + L(isEn, "سجّل بيانات المنشأة الأول.", "Register the establishment first.") + '</p></div>';
+    if (window.FA.apps) window.FA.apps.listFacility(ref, function () { if (window.FA.store.refresh) window.FA.store.refresh(); });
+    var apps = (window.FA.apps && window.FA.apps.facilityCached(ref)) || [];
+    var jobs = (window.FA.jobsReal && window.FA.jobsReal.mineCached(ref)) || [];
+    if (!apps.length) {
+      return '<div class="card"><p class="muted-sm" style="margin:0;">' + L(isEn,
+        "لسه محدش قدّم. أول ما حد يقدّم على طلبك هيتكتب هنا، وتقدر تكلمه أو تعيّنه على طول.",
+        "No applicants yet. When someone applies to your request they show up here, and you can call or hire them right away.") + '</p></div>';
+    }
+    return '<div class="card"><div class="apps-list">' + apps.map(function (a) {
+      var ph = intlPhone(a.worker_phone);
+      var st = appStatus(a, isEn);
+      var job = jobs.filter(function (j) { return String(j.id) === String(a.job_id); })[0];
+      return '<div class="app-row" style="flex-wrap:wrap;gap:10px;align-items:center;">' +
+        '<div style="flex:1 1 140px;">' +
+          '<strong>' + esc(a.worker_name || "—") + '</strong>' +
+          '<span class="muted-sm" style="display:block;">' + esc((job && job.role_text) || a.job_title || "") + (a.worker_ref ? " · " + esc(a.worker_ref) : "") + '</span>' +
+        '</div>' +
+        '<span class="badge ' + st.cls + '">' + st.label + '</span>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;width:100%;">' +
+          (ph
+            ? '<a class="btn btn-sm btn-primary" style="flex:1 1 40%;text-align:center;" href="tel:+' + ph + '">' + L(isEn, "اتصل", "Call") + '</a>' +
+              '<a class="btn btn-sm btn-outline" style="flex:1 1 40%;text-align:center;" target="_blank" rel="noopener" href="https://wa.me/' + ph + '">' + L(isEn, "واتساب", "WhatsApp") + '</a>'
+            : '<span class="muted-sm" style="width:100%;">' + L(isEn, "رقم غير صالح للاتصال", "No usable phone number") + '</span>') +
+          (a.status === "pending"
+            ? '<button type="button" class="btn btn-sm btn-outline" data-app-decide="' + esc(a.id) + '" data-app-status="accepted">' + L(isEn, "تعيين", "Hire") + '</button>' +
+              '<button type="button" class="btn btn-sm btn-outline" data-app-decide="' + esc(a.id) + '" data-app-status="rejected" style="opacity:.7;">' + L(isEn, "رفض", "Decline") + '</button>'
+            : "") +
+        '</div>' +
+      '</div>';
+    }).join("") + '</div></div>';
+  };
 
   window.FA.renderMyJobsTab = function (state, isEn) {
     var ref = facilityRef(state);
