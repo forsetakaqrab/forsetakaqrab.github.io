@@ -147,11 +147,14 @@ window.FA.fu = (function () {
 
   /* ---------------- one report, seen from one side ---------------- */
   function reportCard(r, side, state, isEn, showPlatform) {
-    var reason = FU.reasonById(r.reasonId);
+    var reason = FU.reasonById(r.reasonId) || { ar: "بلاغ", en: "Report", severity: 2 };
     var meta = FU.statusMeta(r.status);
     var mine = r.by === side;
     var reporter = r.by === "factory" ? (isEn ? "the factory" : "المنشأة") : (isEn ? "the worker" : "الموظف");
     var acted = r.status !== "review";
+    var actMeta = acted
+      ? (FU.actionForStatus(r.status) || { ar: "اتاخد إجراء", en: "Action taken", arNote: "", enNote: "" })
+      : null;
 
     var timeline =
       '<ol class="fu-timeline">' +
@@ -159,7 +162,7 @@ window.FA.fu = (function () {
           (isEn ? "Report filed" : "البلاغ اتسجل") + ' · ' + r.at + '</span></li>' +
         (acted
           ? '<li class="done"><span class="fu-dot"></span><span><strong>' +
-              (isEn ? FU.actionForStatus(r.status).en : FU.actionForStatus(r.status).ar) + '</strong> · ' + r.actionAt +
+              (isEn ? actMeta.en : actMeta.ar) + '</strong> · ' + r.actionAt +
               '<span class="muted-sm">' + (isEn ? "The platform took this action" : "المنصة نفّذت الإجراء ده") + '</span></span></li>'
           : '<li class="active"><span class="fu-dot"></span><span><strong>' + (isEn ? "With the platform" : "قيد مراجعة المنصة") +
               '</strong><span class="muted-sm">' + (isEn ? "The platform reviews it and acts." : "المنصة بتراجعه وبتتحرك.") + '</span></span></li>') +
@@ -167,7 +170,7 @@ window.FA.fu = (function () {
 
     var note = acted
       ? '<div class="fu-platform-note"><span class="badge badge-navy">' + (isEn ? "The platform acted" : "إجراء المنصة") + '</span>' +
-        '<p>' + (isEn ? FU.actionForStatus(r.status).enNote : FU.actionForStatus(r.status).arNote) + '</p></div>'
+        '<p>' + (isEn ? actMeta.enNote : actMeta.arNote) + '</p></div>'
       : "";
 
     var words = mine

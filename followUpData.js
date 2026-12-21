@@ -128,6 +128,7 @@ window.FA.follow = {
     var map = {
       active: { ar: "شغال في المتابعة", en: "Active follow-up", cls: "badge-emerald" },
       replacing: { ar: "استبدال جارٍ", en: "Replacing", cls: "badge-amber" },
+      ended: { ar: "التعيين اتقفل", en: "Placement closed", cls: "badge-rose" },
       suspended: { ar: "موقوف", en: "Suspended", cls: "badge-rose" }
     };
     return map[status] || map.active;

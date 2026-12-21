@@ -353,9 +353,13 @@
     return m[id] || "";
   }
   function statusLabel(s) {
-    var m = { new: "جديد", warned: "اتاخد إنذار", resolved: "اتحل", closed: "اتقفل" };
+    var m = {
+      new: "جديد", warned: "اتاخد إنذار", resolved: "اتحل",
+      alert: "اتاخد إنذار", replace: "اتطلب استبدال", suspend: "اتوقف الحساب", closed: "اتقفل"
+    };
     return m[s || "new"] || "جديد";
   }
+  var ACTION_LABEL = { alert: "إنذار", replace: "طلب استبدال", suspend: "إيقاف الحساب", closed: "إقفال البلاغ" };
 
   function loadReports() {
     return rest("GET", "problem_reports?select=*&order=created_at.desc&limit=300").then(function (r) {
@@ -409,7 +413,7 @@
   function queueHtml() {
     var list = waiting();
     var head = '<div class="rv-head"><h2>بلاغات مستنية التصرف</h2><span class="rv-count">' + list.length + ' في الانتظار</span></div>' +
-      '<p class="rv-sub">كل بلاغ من صفحة «مشكلة بين منشأة وموظف» بيوصل هنا. افتحه، شوف مين بلّغ عن مين والسبب والتفاصيل، وبعدين إنذار أو حل أو إقفال.</p>';
+      '<p class="rv-sub">كل بلاغ من صفحة «مشكلة بين منشأة وموظف» بيوصل هنا. افتحه، شوف مين بلّغ عن مين والسبب والتفاصيل، وبعدين إنذار أو طلب استبدال أو إيقاف أو إقفال. الإجراء بيتسجل على البلاغ وعلى التعيين نفسه.</p>';
     if (!list.length) return head + '<div class="rv-empty">مفيش بلاغات مستنية دلوقتي.</div>' + (flash ? '<div class="rv-flash">' + esc(flash) + '</div>' : "");
     return head + (flash ? '<div class="rv-flash">' + esc(flash) + '</div>' : "") +
       '<div class="rv-list">' + list.map(function (r) {
@@ -439,13 +443,18 @@
         field("التفاصيل", r.details) +
         field("الموبايل", r.phone) +
         field("التاريخ", fmt(r.created_at)) +
-        field("التصرف", r.action) +
+        field("التصرف", ACTION_LABEL[r.action] || r.action) +
         field("تاريخ التصرف", fmt(r.acted_at)) +
+        field("التعيين", r.placement_id ? String(r.placement_id).slice(0, 8) : "") +
       '</div>' +
+      (r.placement_id
+        ? '<p class="rv-sub">البلاغ ده مربوط بتعيين على المنصة: الإنذار بيسيب التعيين شغال، وطلب الاستبدال بيحوّله لـ«استبدال جارٍ»، وإيقاف الحساب بيقفل التعيين، والإقفال بيسيب كل حاجة زي ما هي.</p>'
+        : '<p class="rv-sub">البلاغ ده مش مربوط بتعيين، فالإجراء بيتسجل على البلاغ بس.</p>') +
       '<div class="rv-actions">' +
-        '<button type="button" class="rv-act rv-wait" data-rp-act="warn" data-rp-id="' + esc(r.id) + '">إنذار</button>' +
-        '<button type="button" class="rv-act rv-ok" data-rp-act="resolved" data-rp-id="' + esc(r.id) + '">حل</button>' +
-        '<button type="button" class="rv-act rv-no" data-rp-act="closed" data-rp-id="' + esc(r.id) + '">إغلاق</button>' +
+        '<button type="button" class="rv-act rv-wait" data-rp-act="alert" data-rp-id="' + esc(r.id) + '">إنذار</button>' +
+        '<button type="button" class="rv-act" data-rp-act="replace" data-rp-id="' + esc(r.id) + '">طلب استبدال</button>' +
+        '<button type="button" class="rv-act rv-no" data-rp-act="suspend" data-rp-id="' + esc(r.id) + '">إيقاف الحساب</button>' +
+        '<button type="button" class="rv-act rv-ok" data-rp-act="closed" data-rp-id="' + esc(r.id) + '">إقفال البلاغ</button>' +
       '</div>';
   }
 
@@ -464,17 +473,19 @@
   function act(id, what) {
     var r = rows.filter(function (x) { return String(x.id) === String(id); })[0];
     if (!r) return;
-    var label = { warn: "إنذار", resolved: "اتحل", closed: "اتقفل" }[what] || what;
-    rest("PATCH", "problem_reports?id=eq." + encodeURIComponent(id), { status: what, action: label, acted_at: new Date().toISOString() }).then(function (res) {
-      if (res.ok) {
-        r.status = what; r.action = label; r.acted_at = new Date().toISOString();
-        flash = "اتسجل: " + label + " على البلاغ " + (r.ref || "") + ".";
+    var label = ACTION_LABEL[what] || what;
+    /* الإجراء بيتكتب على البلاغ وعلى التعيين اللي هو مربوط بيه، في نفس القاعدة */
+    rest("POST", "rpc/platform_action", { p_report: id, p_action: what }).then(function (res) {
+      if (res.ok && res.body && res.body.ok) {
+        r.status = what; r.action = what; r.acted_at = new Date().toISOString();
+        flash = "اتسجل: " + label + " على البلاغ " + (r.ref || "") +
+          (r.placement_id ? " وعلى التعيين." : ".");
         openId = "";
-        draw();
+        loadReports();
         var tb = document.querySelector('[data-tab="reports"]');
         if (tb) tb.click();
       } else {
-        flash = "مش قادر أحفظ. جرّب تاني.";
+        flash = "مش قادر أسجّل الإجراء. جرّب تاني.";
         draw();
       }
     });

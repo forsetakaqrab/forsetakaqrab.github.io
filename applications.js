@@ -130,14 +130,66 @@
     if (plcBusy) { if (cb) cb(plc || []); return; }
     plcBusy = true;
     api("rpc/worker_placements", { method: "POST", body: { p_ref: String(w.id || "") } }, function (r) {
-      plcBusy = false;
-      if (r.ok && r.data) {
-        plc = r.data.map(function (row) { return toPlacement(row, w.id); });
-        plcAt = Date.now();
-        if (window.FA.store && window.FA.store.setRealPlacements) window.FA.store.setRealPlacements(w.id, plc);
+      if (!r.ok || !r.data) {
+        plcBusy = false;
+        if (cb) cb(plc || []);
+        redraw();
+        return;
       }
-      if (cb) cb(plc || []);
-      redraw();
+      plc = r.data.map(function (row) { return toPlacement(row, w.id); });
+      plcAt = Date.now();
+      /* بلاغات التعيينات الحقيقية، وإجراء المنصة عليها، من نفس القاعدة */
+      api("rpc/worker_placement_reports", { method: "POST", body: { p_ref: String(w.id || "") } }, function (rr) {
+        plcBusy = false;
+        if (rr.ok && rr.data) attachReports(rr.data);
+        if (window.FA.store && window.FA.store.setRealPlacements) window.FA.store.setRealPlacements(w.id, plc);
+        if (cb) cb(plc || []);
+        redraw();
+      });
+    });
+  }
+
+  function reportStatus(row) {
+    var st = String(row.status || "");
+    if (st === "warned") return "alert";
+    if (st === "resolved") return "closed";
+    if (st === "new" || !st) return "review";
+    return row.action || st;
+  }
+
+  /* صف البلاغ من القاعدة → شكل كارت البلاغ اللي شاشة المتابعة بتفهمه */
+  function toReport(row) {
+    return {
+      id: row.ref || ("RPT-" + String(row.id || "").slice(0, 6)),
+      dbId: row.id,
+      real: true,
+      by: row.side === "facility" ? "factory" : "worker",
+      reasonId: row.reason || "other",
+      at: String(row.created_at || "").slice(0, 10),
+      status: reportStatus(row),
+      actionAt: row.acted_at ? String(row.acted_at).slice(0, 10) : null,
+      detailAr: row.details || "",
+      detailEn: row.details || "",
+      log: []
+    };
+  }
+
+  function attachReports(rows) {
+    if (!plc) return;
+    var byPl = {};
+    (rows || []).forEach(function (row) {
+      if (!row || !row.placement_id) return;
+      byPl[row.placement_id] = byPl[row.placement_id] || [];
+      byPl[row.placement_id].push(toReport(row));
+    });
+    plc.forEach(function (p) {
+      var list = byPl[p.dbId] || [];
+      p.reports = list.map(function (r) {
+        var c = {};
+        for (var k in r) if (Object.prototype.hasOwnProperty.call(r, k)) c[k] = r[k];
+        c.placementId = p.id;
+        return c;
+      });
     });
   }
 
@@ -157,7 +209,7 @@
       roleId: "",
       zoneId: "",
       startDate: String(row.start_date || row.created_at || "").slice(0, 10),
-      status: stage === "problem" ? "replacing" : "active",
+      status: stage === "problem" ? "replacing" : (stage === "ended" || stage === "cancelled" ? "ended" : "active"),
       reports: [],
       factoryRating: null,
       workerRating: null
@@ -182,6 +234,14 @@
     });
   }
 
+  /* إجراء المنصة على بلاغ حقيقي: بيتكتب على البلاغ وعلى التعيين في نفس القاعدة */
+  function actOnReport(reportDbId, action, cb) {
+    api("rpc/platform_action", { method: "POST", body: { p_report: reportDbId, p_action: action } }, function (r) {
+      if (r.ok) { plc = null; plcAt = 0; }
+      if (cb) cb(r);
+    });
+  }
+
   window.FA.apps = {
     myWorker: myWorker,
     apply: apply,
@@ -192,6 +252,7 @@
     decide: decide,
     placements: placements,
     placementsCached: placementsCached,
+    actOnReport: actOnReport,
     fileReport: fileReport,
     api: api,
     url: SUPA_URL,

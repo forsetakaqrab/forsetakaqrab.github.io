@@ -1000,7 +1000,8 @@ window.FA.facilityTypeLabel = function (id, isEn) {
         for (var k in p) if (Object.prototype.hasOwnProperty.call(p, k)) c[k] = p[k];
         c.workerId = workerId;
         var old = state.placements.filter(function (x) { return x.real && String(x.dbId) === String(c.dbId); })[0];
-        if (old && old.reports && old.reports.length) c.reports = old.reports;
+        /* بلاغات القاعدة هي الأصل؛ المحلي بيفضل بس لو القاعدة لسه مارجعتوش */
+        if ((!c.reports || !c.reports.length) && old && old.reports && old.reports.length) c.reports = old.reports;
         return c;
       });
       var after = real.map(function (p) { return String(p.dbId); }).join(",");
