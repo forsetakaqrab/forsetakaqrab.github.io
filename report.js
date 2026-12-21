@@ -10,7 +10,9 @@
 
   /* البلاغ بيتكتب في نفس قاعدة بيانات المشروع، زي التسجيلات بالظبط */
   function sendReport(cb) {
+    var ref = "BLG-" + (Date.now().toString(36) + Math.random().toString(36).slice(2, 5)).replace(/[^a-z0-9]/gi, "").slice(-6).toUpperCase();
     var row = {
+      ref: ref,
       side: S.side === "facility" ? "facility" : "worker",
       worker: String(S.worker || "").slice(0, 120),
       facility: String(S.facility || "").slice(0, 120),
@@ -20,13 +22,13 @@
     };
     fetch(SUPA_URL + "/rest/v1/problem_reports", {
       method: "POST",
-      headers: { apikey: SUPA_KEY, Authorization: "Bearer " + SUPA_KEY, "Content-Type": "application/json", Prefer: "return=representation" },
+      headers: { apikey: SUPA_KEY, Authorization: "Bearer " + SUPA_KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
       body: JSON.stringify(row)
     }).then(function (r) {
       return r.text().then(function (t) {
         var d = null;
         try { d = t ? JSON.parse(t) : null; } catch (e) {}
-        cb(r.ok ? (d && d[0]) || {} : null);
+        cb(r.ok ? { ref: ref } : null);
       });
     }).catch(function () { cb(null); });
   }
