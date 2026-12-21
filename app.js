@@ -648,6 +648,8 @@ window.FA = window.FA || {};
           if (Object.prototype.hasOwnProperty.call(pickPatch, pk)) pd[pk] = pickPatch[pk];
         }
         store.save();
+        /* المركز بيحدد القرى اللي تحته: تتغير في نفس اللحظة بدل ما تفضل قرى المركز القديم */
+        if (wPick === "zone" && window.FA.refreshVillages) window.FA.refreshVillages();
         return;
       }
     }

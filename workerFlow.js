@@ -112,21 +112,38 @@ window.FA.renderWorkerFlow = function () {
 
 
   /* القرى التابعة للمركز — بتظهر لوحدها أول ما يختار المركز */
-  function villageBlock() {
-    var all = (state.villages && state.villages[d.zoneId]) || (window.FA.villageData && window.FA.villageData[d.zoneId]) || [];
-    var opts = '<option value="">' + (isEn ? "— choose your village (optional) —" : "— اختار قريتك (اختياري) —") + '</option>' +
+  function villageInner(zoneId, selected, en) {
+    var st = window.FA.store.getState();
+    var all = (st.villages && st.villages[zoneId]) || (window.FA.villageData && window.FA.villageData[zoneId]) || [];
+    var opts = '<option value="">' + (en ? "— choose your village (optional) —" : "— اختار قريتك (اختياري) —") + '</option>' +
       all.map(function (v) {
-        return '<option value="' + esc(v) + '"' + (d.village === v ? " selected" : "") + '>' + esc(v) + '</option>';
+        return '<option value="' + esc(v) + '"' + (selected === v ? " selected" : "") + '>' + esc(v) + '</option>';
       }).join("");
-    return '<div style="margin-top:12px;" id="village-wrap">' +
-      fg(isEn ? "Your village" : "قريتك", false,
-        '<select id="w-village" class="form-control" data-worker-field="village">' + opts + '</select>',
-        "village",
-        all.length
-          ? (isEn ? "The villages of your markaz. Leave it blank if you are not sure." : "قرى المركز اللي اخترته. سيبها فاضية لو مش متأكد.")
-          : (isEn ? "Pick your markaz first and its villages appear here." : "اختار مركزك الأول، وقرى المركز هتظهر هنا.")) +
-    '</div>';
+    return fg(en ? "Your village" : "قريتك", false,
+      '<select id="w-village" class="form-control" data-worker-field="village">' + opts + '</select>',
+      "village",
+      all.length
+        ? (en ? "The villages of your markaz. Leave it blank if you are not sure." : "قرى المركز اللي اخترته. سيبها فاضية لو مش متأكد.")
+        : (en ? "Pick your markaz first and its villages appear here." : "اختار مركزك الأول، وقرى المركز هتظهر هنا."));
   }
+
+  function villageBlock() {
+    return '<div style="margin-top:12px;" id="village-wrap">' + villageInner(d.zoneId, d.village, isEn) + '</div>';
+  }
+
+  /* غيّر المركز = القرى تتغير في نفس اللحظة، من غير ما الصفحة تعيد رسم نفسها
+     فيرجع لتحت أو يفقد مكانه. */
+  window.FA.refreshVillages = function () {
+    var wrap = document.getElementById("village-wrap");
+    if (!wrap) return false;
+    var st = window.FA.store.getState();
+    var dd = st.workerOnboarding.draft;
+    var all = (st.villages && st.villages[dd.zoneId]) || (window.FA.villageData && window.FA.villageData[dd.zoneId]) || [];
+    var keep = dd.village && all.indexOf(dd.village) > -1 ? dd.village : "";
+    if (!keep && dd.village) dd.village = "";
+    wrap.innerHTML = villageInner(dd.zoneId, keep, st.lang === "en");
+    return true;
+  };
 
   function esc(x) {
     return String(x === undefined || x === null ? "" : x)
