@@ -152,7 +152,7 @@
     if (!force && facCache[ref] && (Date.now() - (facAt[ref] || 0)) < TTL) { if (cb) cb(facCache[ref]); return; }
     if (facBusy[ref]) { if (cb) cb(facCache[ref] || []); return; }
     facBusy[ref] = true;
-    api("rpc/facility_applications", { method: "POST", body: { p_ref: String(ref) } }, function (r) {
+    api("rpc/facility_applications_ext", { method: "POST", body: { p_ref: String(ref) } }, function (r) {
       facBusy[ref] = false;
       if (r.ok && r.data) { facCache[ref] = r.data; facAt[ref] = Date.now(); }
       if (cb) cb(facCache[ref] || []);
