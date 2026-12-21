@@ -6,7 +6,7 @@
 (function () {
   var SESSION = "fa_admin_session_v1";
   var URL_BASE = "https://eikqphzwirbdaxzdcnfh.supabase.co";
-  var KEY = "sb_publishable_IB4C5-Z2x5xLEF-78-xMuA_ljCEpew";
+  var KEY = "sb_publishable_IB4C5-Z2x5xLEF-78-xMuA_ljZCEpew";
   var REJECT_REASONS = [
     ["incomplete", "البيانات ناقصة أو مش واضحة"],
     ["id", "الرقم القومي أو صور البطاقة مش مطابقة"],
