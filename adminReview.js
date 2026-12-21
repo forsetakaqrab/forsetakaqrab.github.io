@@ -1,0 +1,307 @@
+/* ==========================================================================
+   مراجعة التسجيلات — تاب خامس في لوحة الإدارة الحقيقية.
+   كل تسجيل جديد (عامل أو منشأة) بيوصل «قيد المراجعة» في القاعدة، والتسجيلات
+   اللي قبل كده بتتعامل على إنها مقبولة. من هنا: قبول · رفض · استنى شوية.
+   ========================================================================== */
+(function () {
+  var SESSION = "fa_admin_session_v1";
+  var URL_BASE = "https://eikqphzwirbdaxzdcnfh.supabase.co";
+  var KEY = "sb_publishable_IB4C5-Z2x5xLEF-78-xMuA_ljCEpew";
+  var REJECT_REASONS = [
+    ["incomplete", "البيانات ناقصة أو مش واضحة"],
+    ["id", "الرقم القومي أو صور البطاقة مش مطابقة"],
+    ["phone", "الموبايل مش بيترد عليه"],
+    ["duplicate", "فيه تسجيل تاني بنفس الشخص"],
+    ["fake", "بيانات مش حقيقية"],
+    ["other", "سبب تاني"]
+  ];
+
+  var rows = [];
+  var openId = "";
+  var flash = "";
+  var busy = false;
+
+  function esc(v) {
+    var s = (v === undefined || v === null) ? "" : String(v);
+    if (s === "undefined" || s === "null" || s === "NaN") s = "";
+    return s.replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
+  }
+  function tok() {
+    try { var s = JSON.parse(localStorage.getItem(SESSION) || "null"); return s && s.access_token || null; } catch (e) { return null; }
+  }
+  function rest(method, path, body) {
+    var t = tok();
+    if (!t) return Promise.resolve({ ok: false, status: 401, body: null });
+    return fetch(URL_BASE + "/rest/v1/" + path, {
+      method: method,
+      headers: { apikey: KEY, Authorization: "Bearer " + t, "Content-Type": "application/json", Prefer: "return=representation" },
+      body: body ? JSON.stringify(body) : undefined
+    }).then(function (r) {
+      return r.text().then(function (x) { var d = null; try { d = x ? JSON.parse(x) : null; } catch (e) {} return { ok: r.ok, status: r.status, body: d }; });
+    }).catch(function () { return { ok: false, status: 0, body: null }; });
+  }
+  function statusOf(r) { return (r.record && r.record.status) || "approved"; }
+  function pending() { return rows.filter(function (r) { return statusOf(r) === "pending"; }); }
+  function kindLabel(r) { return r.kind === "factory" ? "منشأة" : "عامل"; }
+  function fmt(d) { return d ? String(d).slice(0, 10) : ""; }
+
+  function load() {
+    return rest("GET", "registrations?select=id,kind,name,phone,markaz,record,created_at&order=created_at.desc&limit=500").then(function (r) {
+      rows = r.ok ? (r.body || []) : [];
+      draw();
+    });
+  }
+
+  /* ---------------- the tab ---------------- */
+  function ensureTab() {
+    var nav = document.getElementById("ops-tabs");
+    if (!nav) return;
+    var mine = nav.querySelector('[data-tab="rev"]');
+    var n = pending().length;
+    var html = "المراجعة" + (n ? "<i>" + n + "</i>" : "");
+    if (!mine) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("data-tab", "rev");
+      b.innerHTML = html;
+      nav.appendChild(b);
+      b.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); show(); }, true);
+    } else if (mine.innerHTML !== html) {
+      mine.innerHTML = html;
+    }
+  }
+
+  function hideMine() {
+    var s = document.getElementById("ops-rev");
+    if (s) s.classList.add("hidden");
+  }
+  function show() {
+    var s = document.getElementById("ops-rev");
+    if (!s) return;
+    ["over", "pl", "sub"].forEach(function (k) { var e = document.getElementById("ops-" + k); if (e) e.classList.add("hidden"); });
+    var regs = document.getElementById("ops-regs");
+    if (regs) regs.classList.add("hidden");
+    s.classList.remove("hidden");
+    document.querySelectorAll("#ops-tabs button").forEach(function (b) {
+      b.classList.toggle("on", b.getAttribute("data-tab") === "rev");
+    });
+    window.scrollTo(0, 0);
+  }
+
+  function section() {
+    var panel = document.getElementById("panel");
+    if (!panel) return null;
+    var s = document.getElementById("ops-rev");
+    if (!s) {
+      s = document.createElement("section");
+      s.id = "ops-rev";
+      s.className = "card ops-sec hidden";
+      panel.appendChild(s);
+    }
+    return s;
+  }
+
+  /* ---------------- the screens ---------------- */
+  function queueHtml() {
+    var list = pending();
+    var head = '<div class="rv-head"><h2>طلبات مستنية المراجعة</h2>' +
+      '<span class="rv-count">' + list.length + ' في الانتظار</span></div>' +
+      '<p class="rv-sub">كل تسجيل جديد من أي موبايل بيوصل هنا. افتح الطلب، بص على بياناته وصوره، وبعدين اقبل أو ارفض.</p>';
+    if (!list.length) {
+      return head + '<div class="rv-empty">مفيش طلبات مستنية دلوقتي. أي حد يسجل جديد هيظهر هنا على طول.</div>' +
+        (flash ? '<div class="rv-flash">' + esc(flash) + '</div>' : "");
+    }
+    return head + (flash ? '<div class="rv-flash">' + esc(flash) + '</div>' : "") +
+      '<div class="rv-list">' + list.map(function (r) {
+        var rec = r.record || {};
+        var trade = r.kind === "factory"
+          ? (rec.facilityTypeOther || rec.activityAr || rec.titleAr || "منشأة")
+          : (rec.roleText || rec.roleId || "");
+        return '<button type="button" class="rv-row" data-rv-open="' + esc(r.id) + '">' +
+          '<div class="rv-row-main">' +
+            '<strong>' + esc(r.name || "بدون اسم") + '</strong>' +
+            '<span class="rv-kind">' + kindLabel(r) + '</span>' +
+            '<div class="rv-meta">' + esc(r.markaz || "—") + (trade ? " · " + esc(trade) : "") + '</div>' +
+          '</div>' +
+          '<div class="rv-row-side">' +
+            '<span class="rv-date">' + esc(fmt(r.created_at)) + '</span>' +
+            '<span class="rv-open">افتح الملف</span>' +
+          '</div>' +
+        '</button>';
+      }).join("") + '</div>';
+  }
+
+  function field(k, v) {
+    var val = (v === undefined || v === null || v === "") ? "" : String(v);
+    if (!val || val === "undefined" || val === "null") return "";
+    return '<div class="rv-f"><span>' + k + '</span><b>' + esc(val) + '</b></div>';
+  }
+
+  function fileHtml(r) {
+    var rec = r.record || {};
+    var isFactory = r.kind === "factory";
+    var S = window.FA && window.FA.store;
+    var zone = r.markaz || "";
+    var rowsHtml = "";
+    if (isFactory) {
+      rowsHtml = field("المنشأة", r.name) +
+        field("المركز", zone) +
+        field("نوع المنشأة", rec.facilityTypeOther || rec.facilityType) +
+        field("النشاط", rec.activityAr) +
+        field("المسؤول", rec.officerName) +
+        field("الموبايل", r.phone || rec.officerPhone) +
+        field("السجل التجاري", rec.registryNo) +
+        field("البطاقة الضريبية", rec.taxNo) +
+        field("العنوان", rec.address) +
+        field("عدد العمال المطلوبين", rec.neededCount);
+    } else {
+      var exps = (Array.isArray(rec.experiences) ? rec.experiences : []).map(function (x) {
+        var bits = [];
+        if (x.place) bits.push(x.place);
+        if (x.roleId && S && S.getRoleLabel) bits.push(S.getRoleLabel(x.roleId));
+        if (window.FA.expYearsLabel) { var d = window.FA.expYearsLabel(x.years, x.months, false); if (d) bits.push(d); }
+        return bits.filter(Boolean).join(" · ");
+      }).filter(Boolean);
+      rowsHtml = field("الاسم", r.name) +
+        field("الرقم القومي", rec.nationalId) +
+        field("الموبايل", r.phone) +
+        field("المركز", zone) +
+        field("القرية أو أقرب علامة", rec.city) +
+        field("الصنعة", rec.roleText || (rec.roleId && S && S.getRoleLabel ? S.getRoleLabel(rec.roleId) : rec.roleId)) +
+        field("إجمالي الخبرة", rec.experienceYears) +
+        field("نوع الشغل المطلوب", rec.workType) +
+        field("الراتب المتوقع", rec.expectedSalary) +
+        field("الجاهزية", rec.availability) +
+        (exps.length ? '<div class="rv-f rv-f-block"><span>تجارب الشغل</span><b>' + exps.map(function (t) { return '<i>' + esc(t) + '</i>'; }).join("") + '</b></div>' : "");
+    }
+    var photos = (rec.photos && rec.photos.length) ? rec.photos : [];
+    var photoNote = photos.length
+      ? '<div class="rv-photos">' + photos.slice(0, 4).map(function (src) {
+          return '<img src="' + esc(src) + '" alt="" />';
+        }).join("") + '</div>'
+      : '<p class="rv-hint">الصور (البطاقة والصورة الشخصية) بتتشاف على جهاز اللي سجل، مش بتترفع لقاعدة البيانات.</p>';
+
+    return '<button type="button" class="rv-back" data-rv-back="1">← رجوع للطلبات</button>' +
+      '<div class="rv-file-head"><h2>' + esc(r.name || "بدون اسم") + '</h2>' +
+        '<span class="rv-kind">' + kindLabel(r) + '</span></div>' +
+      '<p class="rv-sub">وصل في ' + esc(fmt(r.created_at)) + '</p>' +
+      '<div class="rv-fields">' + rowsHtml + '</div>' +
+      photoNote +
+      (r.kind === "worker" && rec.nationalId
+        ? '<p class="rv-hint">الرقم القومي اللي كتبه: ' + esc(rec.nationalId) + '</p>'
+        : "") +
+      '<div class="rv-actions">' +
+        '<button type="button" class="rv-act rv-ok" data-rv-act="approved" data-rv-id="' + esc(r.id) + '">قبول</button>' +
+        '<button type="button" class="rv-act rv-no" data-rv-act="reject" data-rv-id="' + esc(r.id) + '">رفض</button>' +
+        '<button type="button" class="rv-act rv-wait" data-rv-act="pending" data-rv-id="' + esc(r.id) + '">استنى شوية</button>' +
+      '</div>' +
+      '<div class="rv-reject" id="rv-reject" hidden>' +
+        '<label class="rv-label" for="rv-reason">سبب الرفض</label>' +
+        '<select id="rv-reason" class="rv-select">' + REJECT_REASONS.map(function (x) {
+          return '<option value="' + x[0] + '">' + x[1] + '</option>';
+        }).join("") + '</select>' +
+        '<input id="rv-note" class="rv-input" type="text" placeholder="سطر توضيحي (اختياري)" />' +
+        '<div class="rv-actions">' +
+          '<button type="button" class="rv-act rv-no" data-rv-act="reject-confirm" data-rv-id="' + esc(r.id) + '">تأكيد الرفض</button>' +
+          '<button type="button" class="rv-act" data-rv-cancel="1">إلغاء</button>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function draw() {
+    ensureTab();
+    var s = section();
+    if (!s) return;
+    if (openId) {
+      var r = rows.filter(function (x) { return String(x.id) === String(openId); })[0];
+      s.innerHTML = r ? fileHtml(r) : '<p class="rv-empty">الطلب ده مش موجود.</p>';
+    } else {
+      s.innerHTML = queueHtml();
+    }
+  }
+
+  function mergeRecord(r, patch) {
+    var rec = {};
+    for (var k in (r.record || {})) if (Object.prototype.hasOwnProperty.call(r.record, k)) rec[k] = r.record[k];
+    for (var j in patch) if (Object.prototype.hasOwnProperty.call(patch, j)) rec[j] = patch[j];
+    return rec;
+  }
+
+  function act(id, what, extra) {
+    var r = rows.filter(function (x) { return String(x.id) === String(id); })[0];
+    if (!r || busy) return;
+    busy = true;
+    var patch = { status: what, reviewedAt: new Date().toISOString() };
+    if (what === "approved") patch.reviewed = true;
+    if (extra) for (var k in extra) patch[k] = extra[k];
+    var rec = mergeRecord(r, patch);
+    rest("PATCH", "registrations?id=eq." + encodeURIComponent(id), { record: rec }).then(function (res) {
+      busy = false;
+      if (res.ok) {
+        r.record = rec;
+        flash = what === "approved"
+          ? "اتقبل: " + (r.name || "") + " بقى ظاهر للمنشآت."
+          : what === "pending"
+            ? "اتساب في الانتظار: " + (r.name || "")
+            : "اترفض: " + (r.name || "") + "، والسبب وصل له.";
+        openId = "";
+        draw();
+        var tb = document.querySelector('[data-tab="rev"]');
+        if (tb) tb.click();
+      } else {
+        flash = "مش قادر أحفظ. جرّب تاني.";
+        draw();
+      }
+    });
+  }
+
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var open = t.closest("[data-rv-open]");
+    if (open) { e.preventDefault(); openId = open.getAttribute("data-rv-open"); flash = ""; draw(); show(); window.scrollTo(0, 0); return; }
+    var back = t.closest("[data-rv-back]");
+    if (back) { e.preventDefault(); openId = ""; draw(); show(); return; }
+    var cancel = t.closest("[data-rv-cancel]");
+    if (cancel) { e.preventDefault(); var box = document.getElementById("rv-reject"); if (box) box.hidden = true; return; }
+    var a = t.closest("[data-rv-act]");
+    if (!a) return;
+    var what = a.getAttribute("data-rv-act");
+    var id = a.getAttribute("data-rv-id");
+    if (what === "reject") {
+      e.preventDefault();
+      var b = document.getElementById("rv-reject");
+      if (b) { b.hidden = false; b.scrollIntoView({ block: "center" }); }
+      return;
+    }
+    if (what === "reject-confirm") {
+      e.preventDefault();
+      var sel = document.getElementById("rv-reason");
+      var note = document.getElementById("rv-note");
+      var reasonId = sel ? sel.value : "other";
+      var label = (REJECT_REASONS.filter(function (x) { return x[0] === reasonId; })[0] || REJECT_REASONS[5])[1];
+      act(id, "rejected", { rejectReason: label, reviewNote: note && note.value ? note.value : "" });
+      return;
+    }
+    e.preventDefault();
+    act(id, what);
+  }, true);
+
+  function boot() {
+    load();
+    var nav = document.getElementById("ops-tabs");
+    if (nav && window.MutationObserver) {
+      new MutationObserver(function () { ensureTab(); }).observe(nav, { childList: true });
+    }
+    document.addEventListener("click", function (e) {
+      var b = e.target && e.target.closest ? e.target.closest("#ops-tabs [data-tab]") : null;
+      if (!b) return;
+      if (b.getAttribute("data-tab") !== "rev") hideMine();
+    }, true);
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+
+  window.FAReview = { reload: load, pendingCount: function () { return pending().length; } };
+})();

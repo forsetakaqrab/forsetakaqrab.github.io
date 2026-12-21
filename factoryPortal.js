@@ -106,7 +106,14 @@ window.FA.renderFactoryPortal = function () {
       '</div>' +
     '</div>';
 
+  var reviewBanner = (state.factoryProfile && state.factoryProfile.status === "pending")
+    ? '<div class="alert alert-warn" style="margin-bottom:12px;"><div><strong>' +
+      (isEn ? "Your account is under review." : "حسابك تحت المراجعة.") + '</strong><br />' +
+      (isEn ? "We check the commercial register and the phone. You can look around, but you cannot contact workers until the account is accepted."
+            : "بنتأكد من السجل التجاري ورقم المسؤول. تقدر تتفرج، بس مش هتقدر تتواصل مع عمال غير لما الحساب يتقبل.") + '</div></div>'
+    : "";
   var tabsHtml =
+    reviewBanner +
     '<div class="portal-tabs" role="tablist">' +
       '<button type="button" class="portal-tab-btn ' + (state.factoryTab === "profile" ? "active" : "") + '" data-portal-tab="profile">' + (isEn ? "1. Factory details" : "1. بيانات المنشأة") + '</button>' +
       '<button type="button" class="portal-tab-btn ' + (state.factoryTab === "post" ? "active" : "") + '" data-portal-tab="post">' + (isEn ? "2. Post a request" : "2. انشر طلب عمالة") + '</button>' +

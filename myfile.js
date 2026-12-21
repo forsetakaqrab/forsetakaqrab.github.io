@@ -67,9 +67,25 @@
       try { role = window.FA.store.getRoleLabel(w.roleId) || (w.roleId || "—"); } catch (e) { role = w.roleId || "—"; }
       return '<div class="card myf-card">' +
         '<div class="myf-card-head">' +
-          '<div><strong>' + (w.nameAr || "—") + '</strong><span class="muted-sm">' + (w.phone || "") + '</span></div>' +
+          '<div><strong>' + (w.nameAr || "—") + '</strong><span class="muted-sm">' + (w.phone || "") + '</span>' +
+            (w.status === "pending"
+              ? '<span class="badge badge-amber" style="margin-inline-start:8px;">' + (isEn ? "Under review" : "قيد المراجعة") + '</span>'
+              : w.status === "rejected"
+                ? '<span class="badge badge-rose" style="margin-inline-start:8px;">' + (isEn ? "Rejected" : "مرفوض") + '</span>'
+                : '') +
+          '</div>' +
           (w.reviewed ? '<span class="badge">' + (isEn ? "reviewed" : "اتُراجع") + (w.reviewedAt ? " · " + w.reviewedAt : "") + '</span>' : '') +
         '</div>' +
+        (w.status === "pending"
+          ? '<p class="muted-sm myf-note" style="background:#fffbeb;border:1px solid #fcd34d;border-radius:10px;padding:8px 10px;">' +
+            (isEn ? "Your file is under review. Facilities do not see it yet, and we will tell you as soon as it is accepted."
+                  : "ملفك تحت المراجعة. المنشآت مش شايفاه لسه، وهنبلغك أول ما يتقبل.") + '</p>'
+          : w.status === "rejected"
+            ? '<p class="muted-sm myf-note" style="background:#fff7f6;border:1px solid #fca5a5;border-radius:10px;padding:8px 10px;">' +
+              (isEn ? "Your file was not accepted." : "ملفك مترفضش.") +
+              (w.rejectReason ? " " + (isEn ? "Reason: " : "السبب: ") + w.rejectReason : "") +
+              (isEn ? " You can correct your details and send it again." : " تقدر تصلّح بياناتك وتبعته تاني.") + '</p>'
+            : "") +
         row(isEn ? "Trade" : "الصنعة", role) +
         row(isEn ? "Experience" : "الخبرة", (function () {
           var yrs = (typeof window.FA.totalExperienceYears === "function") ? window.FA.totalExperienceYears(w) : (Number(w.experienceYears) || 0);

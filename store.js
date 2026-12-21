@@ -679,6 +679,8 @@ window.FA.facilityTypeLabel = function (id, isEn) {
         skillsAr: parsedSkills,
         skillsEn: parsedSkills,
         experienceYears: totalExperienceYears(d),
+        status: "pending",
+        reviewed: false,
         prevWorkPlaces: experiencesOf(d).map(function (x) { return String(x.place || "").trim(); }).filter(Boolean).join(" / ") || String(d.prevWorkPlaces || "").trim(),
         experiences: experiencesOf(d).map(function (x) {
           return { place: String(x.place || "").trim(), roleId: x.roleId || "", years: Number(x.years) || 0, months: Number(x.months) || 0 };
@@ -927,6 +929,8 @@ window.FA.facilityTypeLabel = function (id, isEn) {
         notesAr: payload.notesAr || "",
         notesEn: payload.notesAr || ""
       };
+      /* أول طلب من منشأة = حسابها بقى تحت المراجعة لحد ما الإدارة تقبله */
+      state.factoryProfile.status = state.factoryProfile.status || "pending";
       state.requests.unshift(newReq);
       state.selectedRequestId = newId;
       state.factoryTab = "matching";

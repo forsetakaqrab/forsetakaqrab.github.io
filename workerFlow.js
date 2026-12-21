@@ -264,9 +264,12 @@ window.FA.renderWorkerFlow = function () {
     return '<section class="section-sm"><div class="container">' +
       '<div class="success-head">' +
         '<span class="icon-circle good" style="width:38px;height:38px;">' + window.FA.icons.check + '</span>' +
-        '<div><h2 class="step-title" style="margin:0;">' + (isTrial ? (isEn ? "These are your matches — trial only" : "دي المنشآت المناسبة ليك — تجربة بس") : (isEn ? "Your profile is registered" : "ملفك اتسجل")) + '</h2>' +
+        '<div><h2 class="step-title" style="margin:0;">' + (isTrial ? (isEn ? "These are your matches — trial only" : "دي المنشآت المناسبة ليك — تجربة بس") : (isEn ? "Your request arrived. It is under review." : "طلبك وصل، وهو تحت المراجعة")) + '</h2>' +
         '<p style="margin:0;color:var(--text-secondary);font-size:0.9rem;">' +
-          (isEn ? "That is everything. We match you with the work nearest to you." : "خلصنا. هنرشحلك أقرب شغل ليك.") + '</p></div>' +
+          (isTrial
+            ? (isEn ? "That is everything. We match you with the work nearest to you." : "خلصنا. هنرشحلك أقرب شغل ليك.")
+            : (isEn ? "We check your details and your ID number, usually in under a day. You will not appear to facilities until we accept the file, and we will tell you as soon as we do."
+                    : "بنتأكد من بياناتك ورقمك القومي، وغالبًا في أقل من يوم. مش هتظهر للمنشآت غير لما نقبل الملف، وهنبلغك أول ما نخلص.")) + '</p></div>' +
       '</div>' +
       '<div class="verify-summary">' +
         rows.map(function (r) {
