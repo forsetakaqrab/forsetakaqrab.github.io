@@ -36,6 +36,10 @@ window.FA.renderLandingView = function () {
         '</h1>' +
         (isEn ? "" : '<p class="hero-sub">المنشأة تنشر احتياجها، والموظف يسجّل ملفه مرة واحدة، والمنصة ترشّح الأنسب بالصنعة والخبرة والمسافة.</p>' +
           '<div class="hero-chips"><span>✓ مجاني للموظفين</span><span>✓ بدون سماسرة</span><span>✓ الأقرب ليك الأول</span></div>') +
+        '<div class="hero-jury">' +
+          '<button type="button" class="btn btn-amber btn-lg" data-nav="jury">' + (isEn ? "Show the jury" : "اعرض على اللجنة") + '</button>' +
+          '<small>' + (isEn ? "The whole story in 4 steps" : "قصة كاملة في ٤ خطوات") + '</small>' +
+        '</div>' +
         '<div class="role-grid role-grid-3" data-stagger>' +
           '<article class="role-card role-card-factory" data-spot data-action="start-factory">' +
             '<div class="role-head">' +

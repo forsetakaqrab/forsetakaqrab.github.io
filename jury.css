@@ -1,0 +1,93 @@
+/* --------------------------------------------------------------------------
+   «اعرض على اللجنة» — قصة في ٤ خطوات. نفس ألوان الموقع وشكله.
+   -------------------------------------------------------------------------- */
+.jury { padding-block: 18px 36px; }
+.jury-inner { max-width: 640px; }
+.jury-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.jury-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: .78rem; font-weight: 800; letter-spacing: .01em;
+  color: #7a2016; background: #fdeeea; border: 1px solid #f2cfc6;
+  border-radius: 999px; padding: 5px 11px;
+}
+.jury-count { font-size: .82rem; font-weight: 800; color: var(--slate-500, #64748b); }
+.jury-exit {
+  margin-inline-start: auto; background: none; border: 0; padding: 6px 4px;
+  font: inherit; font-size: .85rem; font-weight: 700; color: var(--slate-500, #64748b);
+  text-decoration: underline; cursor: pointer;
+}
+.jury-progress { height: 5px; border-radius: 999px; background: #e6ecef; overflow: hidden; margin-bottom: 18px; }
+.jury-progress span { display: block; height: 100%; background: var(--teal-600, #0d9488); border-radius: 999px; transition: width .28s ease; }
+.jury-title { font-size: clamp(1.25rem, 4vw, 1.6rem); font-weight: 900; line-height: 1.35; margin: 0 0 14px; color: var(--navy-900, #0f172a); }
+.jury-card {
+  background: #fff; border: 1px solid var(--border-color, #e2e8f0); border-radius: 18px;
+  padding: 18px; box-shadow: 0 14px 34px -26px rgba(15, 23, 42, .5);
+  animation: juryIn .26s ease both;
+}
+@keyframes juryIn { from { opacity: .001; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.jury-nav { display: flex; gap: 10px; margin-top: 16px; }
+.jury-nav .btn { flex: 1; }
+.jury-hint { margin: 12px 0 0; font-size: .8rem; color: var(--slate-400, #94a3b8); text-align: center; }
+
+/* 1 — ملف العامل */
+.jury-file-head { display: flex; align-items: center; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid #eef2f5; }
+.jury-file-head > div { display: flex; flex-direction: column; }
+.jury-file-head strong { font-size: 1.02rem; font-weight: 900; color: var(--navy-900, #0f172a); }
+.jury-file-head span { font-size: .84rem; color: var(--slate-500, #64748b); }
+.jury-avatar {
+  width: 42px; height: 42px; flex: none; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #e6f6f2; color: #0f766e; font-weight: 900; font-size: 1.05rem;
+}
+.jury-done { margin-inline-start: auto; font-size: .78rem; font-weight: 800; color: #0f766e; background: #e6f6f2; border-radius: 999px; padding: 4px 10px; }
+.jury-rows { display: grid; gap: 2px; margin-top: 6px; }
+.jury-row { display: flex; align-items: center; gap: 8px; padding: 9px 2px; border-bottom: 1px dashed #eef2f5; font-size: .9rem; }
+.jury-row:last-child { border-bottom: 0; }
+.jury-row span { color: var(--slate-500, #64748b); }
+.jury-row b { margin-inline-start: auto; color: var(--navy-900, #0f172a); font-weight: 800; }
+.jury-tick { font-style: normal; color: #0f766e; font-weight: 900; }
+
+/* 2 — المطابقة */
+.jury-match { display: flex; gap: 14px; align-items: flex-start; }
+.jury-score-ring {
+  width: 84px; height: 84px; flex: none; border-radius: 50%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: conic-gradient(var(--teal-600, #0d9488) 95%, #e6ecef 0);
+  position: relative;
+}
+.jury-score-ring::after { content: ""; position: absolute; inset: 6px; background: #fff; border-radius: 50%; }
+.jury-score-ring b, .jury-score-ring span { position: relative; z-index: 1; }
+.jury-score-ring b { font-size: 1.15rem; font-weight: 900; color: var(--navy-900, #0f172a); }
+.jury-score-ring span { font-size: .72rem; color: var(--slate-500, #64748b); }
+.jury-match-body { display: flex; flex-direction: column; gap: 6px; }
+.jury-match-body > strong { font-size: 1.02rem; font-weight: 900; color: var(--navy-900, #0f172a); }
+.jury-pill { align-self: flex-start; font-size: .76rem; font-weight: 800; color: #0f766e; background: #e6f6f2; border-radius: 999px; padding: 3px 9px; }
+.jury-list { margin: 4px 0 0; padding-inline-start: 16px; font-size: .88rem; color: #334155; line-height: 1.6; }
+.jury-why { font-size: .84rem; color: var(--slate-500, #64748b); background: #f6f8fa; border-radius: 10px; padding: 8px 10px; }
+
+/* 3 — التوظيف */
+.jury-candidate { display: flex; align-items: center; gap: 10px; }
+.jury-candidate > div { display: flex; flex-direction: column; }
+.jury-candidate strong { font-weight: 900; color: var(--navy-900, #0f172a); }
+.jury-candidate span { font-size: .84rem; color: var(--slate-500, #64748b); }
+.jury-score-small { margin-inline-start: auto; font-weight: 900; color: #0f766e; }
+.jury-hire-actions { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+.jury-hired { font-size: .84rem; font-weight: 800; color: #0f766e; }
+.jury-note { margin-top: 12px; font-size: .85rem; color: var(--slate-500, #64748b); }
+
+/* 4 — المتابعة */
+.jury-days { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.jury-day { background: #f6f8fa; border-radius: 12px; padding: 12px 8px; text-align: center; }
+.jury-day b { display: block; font-size: 1.25rem; font-weight: 900; color: var(--navy-900, #0f172a); }
+.jury-day span { font-size: .76rem; color: var(--slate-500, #64748b); }
+.jury-guarantee { margin-top: 14px; border-top: 1px solid #eef2f5; padding-top: 12px; }
+.jury-guarantee > strong { font-size: .95rem; font-weight: 900; color: var(--navy-900, #0f172a); }
+.jury-steps-mini { margin: 8px 0 0; padding-inline-start: 18px; font-size: .87rem; color: #334155; line-height: 1.7; }
+
+/* زرار الدخول في الرئيسية */
+.hero-jury { margin: 16px 0 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.hero-jury small { font-size: .82rem; color: rgba(255, 255, 255, .78); }
+@media (max-width: 420px) {
+  .jury-match { flex-direction: column; }
+  .jury-score-ring { width: 72px; height: 72px; }
+}
