@@ -96,6 +96,36 @@
     '</form>';
   }
 
+  function appStatus(a, isEn) {
+    var st = a && a.status;
+    if (st === "accepted") return { label: L(isEn, "اتقبل", "Accepted"), cls: "badge-emerald" };
+    if (st === "rejected") return { label: L(isEn, "اترفض", "Declined"), cls: "badge-rose" };
+    return { label: L(isEn, "مستني ردك", "Waiting for you"), cls: "badge-amber" };
+  }
+
+  /* اللي قدّم على الوظيفة: اسمه ورقمه ويومه، وقرار المنشأة قدامه */
+  function applicantsHtml(j, apps, isEn) {
+    if (!apps.length) {
+      return '<div class="rv-meta" style="margin-top:6px;">' + L(isEn, "لسه محدش قدّم على الوظيفة دي.", "No one has applied yet.") + '</div>';
+    }
+    return '<div class="apps-box" style="margin-top:10px;">' +
+      '<div class="apps-head" style="font-weight:800;margin-bottom:6px;">' + L(isEn, "اللي قدّموا", "Applicants") + ' (' + apps.length + ')</div>' +
+      '<div class="apps-list">' + apps.map(function (a) {
+        var st = appStatus(a, isEn);
+        return '<div class="app-row" style="flex-wrap:wrap;gap:8px;">' +
+          '<div><strong>' + esc(a.worker_name || "—") + '</strong>' +
+            '<span class="muted-sm">' + esc(a.worker_phone || "") + ' · ' + esc(fmt(a.created_at)) + '</span></div>' +
+          '<span class="badge ' + st.cls + '">' + st.label + '</span>' +
+          (a.status === "pending"
+            ? '<div style="display:flex;gap:6px;">' +
+                '<button type="button" class="btn btn-sm btn-primary" data-app-decide="' + esc(a.id) + '" data-app-status="accepted">' + L(isEn, "قبول", "Accept") + '</button>' +
+                '<button type="button" class="btn btn-sm btn-outline" data-app-decide="' + esc(a.id) + '" data-app-status="rejected">' + L(isEn, "رفض", "Decline") + '</button>' +
+              '</div>'
+            : "") +
+        '</div>';
+      }).join("") + '</div></div>';
+  }
+
   function listHtml(state, isEn) {
     var ref = facilityRef(state);
     var rows = window.FA.jobsReal ? window.FA.jobsReal.mineCached(ref) : null;
@@ -120,7 +150,9 @@
                   : st === "rejected" ? L(isEn, "مرفوضة", "Declined")
                   : L(isEn, "بانتظار النشر", "Waiting for approval");
         var act = st === "published" ? "closed" : (st === "closed" ? "published" : "");
-        return '<div class="rv-row" style="cursor:default;">' +
+        var allApps = (window.FA.apps && window.FA.apps.facilityCached(ref)) || [];
+        var mineApps = allApps.filter(function (a) { return String(a.job_id) === String(j.id); });
+        return '<div class="rv-row" style="cursor:default;flex-wrap:wrap;">' +
           '<div class="rv-row-main">' +
             '<strong>' + esc(j.role_text) + '</strong>' +
             '<span class="rv-kind" style="' + (st === "published" ? '' : 'opacity:.65;') + '">' + label + '</span>' +
@@ -135,6 +167,7 @@
                 (act === "closed" ? L(isEn, "اقفلها", "Close it") : L(isEn, "افتحها تاني", "Reopen it")) + '</button>'
               : '') +
           '</div>' +
+          (st === "published" ? applicantsHtml(j, mineApps, isEn) : "") +
         '</div>';
       }).join("") + '</div></div>';
   }
@@ -143,6 +176,9 @@
     var ref = facilityRef(state);
     if (ref && window.FA.jobsReal && !window.FA.jobsReal.mineCached(ref)) {
       window.FA.jobsReal.mine(ref, function () { if (window.FA.store.refresh) window.FA.store.refresh(); });
+    }
+    if (ref && window.FA.apps) {
+      window.FA.apps.listFacility(ref, function () { if (window.FA.store.refresh) window.FA.store.refresh(); });
     }
     return '<div class="myjobs">' + formHtml(state, isEn) + listHtml(state, isEn) + '</div>';
   };
@@ -223,6 +259,23 @@
       draft = { title: "", zone: draft.zone, wage: "", count: "", hours: "", desc: "" };
       flash = "الوظيفة وصلت للإدارة، وهتنزل على صفحة الوظائف أول ما تتوافق عليها.";
       window.FA.jobsReal.mine(ref, function () { window.FA.store.refresh(); });
+    });
+  }, true);
+
+  document.addEventListener("click", function (e) {
+    var d = e.target && e.target.closest ? e.target.closest("[data-app-decide]") : null;
+    if (!d) return;
+    e.preventDefault();
+    var appId = d.getAttribute("data-app-decide");
+    var next = d.getAttribute("data-app-status");
+    d.disabled = true;
+    window.FA.apps.decide(appId, next, function (r) {
+      var ref = facilityRef(window.FA.store.getState());
+      flash = (r && r.ok)
+        ? (next === "accepted" ? "الطلب اتقبل، والموظف اتعيّن." : "الطلب اترفض.")
+        : "مش قادر أسجّل القرار. جرّب تاني.";
+      window.FA.apps.listFacility(ref, function () { window.FA.store.refresh(); }, true);
+      window.FA.store.refresh();
     });
   }, true);
 

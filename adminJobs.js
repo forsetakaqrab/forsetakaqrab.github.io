@@ -8,7 +8,7 @@
   var URL_BASE = "https://eikqphzwirbdaxzdcnfh.supabase.co";
   var KEY = "sb_publishable_IB4C5-Z2x5xLEF-78-xMuA_ljZCEpew";
 
-  var rows = [], openId = "", flash = "", confirmDel = "", busy = false;
+  var rows = [], apps = [], openId = "", flash = "", confirmDel = "", busy = false, facFilter = "";
 
   function esc(v) {
     var s = (v === undefined || v === null) ? "" : String(v);
@@ -42,8 +42,22 @@
   function loadJobs() {
     return rest("GET", "jobs?select=*&order=created_at.desc&limit=300").then(function (r) {
       rows = r.ok ? (r.body || []) : [];
-      draw();
+      return rest("GET", "applications?select=*&order=created_at.desc&limit=500").then(function (a) {
+        apps = a.ok ? (a.body || []) : [];
+        draw();
+      });
     });
+  }
+
+  /* الطلبات اللي على وظيفة، والطلب نفسه شايل مين قدّم ووصل لفين */
+  function appsFor(jobId) {
+    return apps.filter(function (a) { return String(a.job_id) === String(jobId); });
+  }
+  function appStatus(a) {
+    var st = a && a.status;
+    if (st === "accepted") return { label: "اتقبل", cls: "rv-ok" };
+    if (st === "rejected") return { label: "اترفض", cls: "rv-no" };
+    return { label: "مستني القرار", cls: "rv-wait" };
   }
 
   function ensureTab() {
@@ -94,11 +108,14 @@
   }
 
   function queueHtml() {
-    var pend = pendingRows();
-    var live = liveRows();
+    var shown = facFilter ? rows.filter(function (j) { return String(j.facility_ref) === String(facFilter); }) : rows;
+    var pend = shown.filter(function (j) { return st(j) === "pending"; });
+    var live = shown.filter(function (j) { return st(j) !== "pending"; });
+    var facName = facFilter ? ((shown[0] && shown[0].facility_name) || facFilter) : "";
     var head = '<div class="rv-head"><h2>وظائف المنشآت</h2>' +
       '<span class="rv-count">' + pend.length + ' مستنية النشر · ' + live.length + ' عندك</span></div>' +
-      '<p class="rv-sub">أي منشأة تبعت احتياجها بيوصل هنا الأول. اضغط «نشر» فتنزل على صفحة الوظائف وتظهر لكل زائر، أو «رفض» فمتتنشرش خالص.</p>';
+      '<p class="rv-sub">أي منشأة تبعت احتياجها بيوصل هنا الأول. اضغط «نشر» فتنزل على صفحة الوظائف وتظهر لكل زائر، أو «رفض» فمتتنشرش خالص.</p>' +
+      (facFilter ? '<div class="rv-flash">وظائف: ' + esc(facName) + ' <button type="button" class="rv-act" data-jb-fac="" style="margin-inline-start:8px;">كل المنشآت</button></div>' : '');
 
     var pendHtml = pend.length
       ? '<h3 class="rv-h">مستنية النشر (' + pend.length + ')</h3>' +
@@ -125,7 +142,8 @@
             '<div class="rv-row-main">' +
               '<strong>' + esc(j.role_text || "وظيفة") + '</strong>' +
               '<span class="rv-kind" style="' + (st(j) === "published" ? "" : "opacity:.6;") + '">' + stLabel(st(j)) + '</span>' +
-              '<div class="rv-meta">' + esc(j.facility_name || "منشأة") + ' · ' + meta(j) + '</div>' +
+              '<div class="rv-meta">' + esc(j.facility_name || "منشأة") + ' · ' + meta(j) +
+                (st(j) === "published" ? ' · <b>قدّم عليها ' + appsFor(j.id).length + '</b>' : '') + '</div>' +
             '</div>' +
             '<div class="rv-row-side" style="display:flex;gap:6px;flex-wrap:wrap;">' +
               (st(j) === "published"
@@ -147,6 +165,31 @@
     return '<div class="rv-f"><span>' + k + '</span><b>' + esc(v) + '</b></div>';
   }
 
+  function appsBlock(j) {
+    var list = appsFor(j.id);
+    var head = '<h3 class="rv-h" style="margin-top:16px;">اللي قدّموا (' + list.length + ')</h3>';
+    if (!list.length) return head + '<div class="rv-empty">لسه محدش قدّم على الوظيفة دي.</div>';
+    return head + '<div class="rv-list">' + list.map(function (a) {
+      var st = appStatus(a);
+      return '<div class="rv-row" style="cursor:default;flex-wrap:wrap;gap:10px;">' +
+        '<div class="rv-row-main">' +
+          '<strong>' + esc(a.worker_name || "—") + '</strong>' +
+          '<span class="rv-kind">' + esc(a.worker_phone || "") + '</span>' +
+          '<div class="rv-meta">قدّم في ' + esc(fmt(a.created_at)) +
+            (a.worker_reg_id ? ' · تسجيل رقم ' + esc(a.worker_reg_id) : '') +
+            (a.placement_id ? ' · اتعمل تعيين' : '') + '</div>' +
+        '</div>' +
+        '<div class="rv-row-side" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' +
+          '<span class="rv-act ' + st.cls + '" style="cursor:default;">' + st.label + '</span>' +
+          (a.status === "pending"
+            ? '<button type="button" class="rv-act rv-ok" data-app-act="accepted" data-app-id="' + esc(a.id) + '">قبول</button>' +
+              '<button type="button" class="rv-act rv-no" data-app-act="rejected" data-app-id="' + esc(a.id) + '">رفض</button>'
+            : '') +
+        '</div>' +
+      '</div>';
+    }).join("") + '</div>';
+  }
+
   function fileHtml(j) {
     var s = st(j);
     return '<button type="button" class="rv-back" data-jb-back="1">← رجوع للوظائف</button>' +
@@ -155,6 +198,9 @@
       '<p class="rv-sub">اتبعتت في ' + esc(fmt(j.created_at)) + '</p>' +
       '<div class="rv-fields">' +
         field("المنشأة", j.facility_name) +
+        (j.facility_ref
+          ? '<div class="rv-f"><span>وظائف المنشأة دي</span><b><button type="button" class="rv-act" data-jb-fac="' + esc(j.facility_ref) + '">اعرض كل وظايفها</button></b></div>'
+          : '') +
         field("موبايل المنشأة", j.facility_phone) +
         field("المركز", j.zone_text) +
         field("الأجر", money(j.wage) + " ج.م شهري") +
@@ -164,6 +210,7 @@
         field("التاريخ", fmt(j.created_at)) +
         field("رقم المنشأة في التسجيلات", j.facility_ref) +
       '</div>' +
+      appsBlock(j) +
       '<div class="rv-actions">' +
         (s === "pending"
           ? '<button type="button" class="rv-act rv-ok" data-jb-act="published" data-jb-id="' + esc(j.id) + '">نشر على صفحة الوظائف</button>' +
@@ -196,6 +243,18 @@
     ensureTab();
     var tb = document.querySelector('[data-tab="jobs"]');
     if (tb) tb.click();
+  }
+
+  function decide(id, what) {
+    if (busy) return;
+    busy = true;
+    rest("POST", "rpc/decide_application", { p_id: id, p_status: what }).then(function (r) {
+      busy = false;
+      flash = (r.ok && r.body && r.body.ok)
+        ? (what === "accepted" ? "الطلب اتقبل، واتعمل تعيين للموظف." : "الطلب اترفض.")
+        : "مش قادر أسجّل القرار. جرّب تاني.";
+      loadJobs();
+    });
   }
 
   function act(id, what) {
@@ -246,6 +305,10 @@
     if (cancel) { e.preventDefault(); confirmDel = ""; draw(); show(); return; }
     var ask = t.closest("[data-jb-ask]");
     if (ask) { e.preventDefault(); confirmDel = ask.getAttribute("data-jb-ask"); draw(); show(); return; }
+    var fac = t.closest("[data-jb-fac]");
+    if (fac) { e.preventDefault(); facFilter = fac.getAttribute("data-jb-fac") || ""; openId = ""; confirmDel = ""; draw(); show(); return; }
+    var aa = t.closest("[data-app-act]");
+    if (aa) { e.preventDefault(); decide(aa.getAttribute("data-app-id"), aa.getAttribute("data-app-act")); return; }
     var a = t.closest("[data-jb-act]");
     if (!a) return;
     e.preventDefault();

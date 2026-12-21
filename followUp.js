@@ -249,12 +249,14 @@ window.FA.fu = (function () {
       : '<div class="fu-who">' +
           '<div class="avatar-badge factory">' + window.FA.icons.factory + '</div>' +
           '<div>' +
-            '<div class="fu-name-line"><strong>' + esc(isEn ? state.factoryProfile.nameEn : state.factoryProfile.nameAr) + '</strong>' +
-              (state.factoryProfile.suspended ? '<span class="badge badge-rose">' + (isEn ? "Account suspended" : "الحساب موقوف") + '</span>' : '') +
+            '<div class="fu-name-line"><strong>' + esc(p.real ? (p.factoryName || "—") : (isEn ? state.factoryProfile.nameEn : state.factoryProfile.nameAr)) + '</strong>' +
+              (!p.real && state.factoryProfile.suspended ? '<span class="badge badge-rose">' + (isEn ? "Account suspended" : "الحساب موقوف") + '</span>' : '') +
             '</div>' +
-            '<span class="muted-sm">' + esc(store.getRoleLabel(p.roleId)) + ' · ' + p.id + ' · ' +
+            '<span class="muted-sm">' + (p.real ? "" : esc(store.getRoleLabel(p.roleId)) + ' · ') + p.id + ' · ' +
               (isEn ? "started " : "بدأ ") + p.startDate + '</span>' +
-            '<span class="muted-sm">' + esc(store.getZoneLabel(p.zoneId)) + ' · ' + esc(reqTitle(state, p, isEn)) + '</span>' +
+            (p.real
+              ? '<span class="muted-sm">' + (isEn ? "Hired through an accepted application" : "تعيين من طلب اتقبل على المنصة") + '</span>'
+              : '<span class="muted-sm">' + esc(store.getZoneLabel(p.zoneId)) + ' · ' + esc(reqTitle(state, p, isEn)) + '</span>') +
           '</div>' +
         '</div>';
 

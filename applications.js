@@ -1,0 +1,200 @@
+/* ==========================================================================
+   الطلبات — العامل بيقدّم على وظيفة منشورة، والطلب بيتكتب في قاعدة المنصة
+   مربوط بالوظيفة وبالمنشأة وبالموظف (من التسجيلات). القبول بيعمل تعيين حقيقي،
+   والتعيين هو اللي بيفتح «شغلي ومتابعتي».
+
+   الشغل هنا كله على:
+     public.applications   — الطلبات
+     public.placements     — التعيينات (اللي جاية من قبول طلب)
+   والقراءة عن طريق دوال في القاعدة عشان كل واحد يشوف اللي يخصه بس.
+   ========================================================================== */
+(function () {
+  window.FA = window.FA || {};
+
+  var SUPA_URL = "https://eikqphzwirbdaxzdcnfh.supabase.co";
+  var SUPA_KEY = "sb_publishable_IB4C5-Z2x5xLEF-78-xMuA_ljZCEpew";
+
+  var TTL = 20000;
+
+  var mine = null, mineAt = 0, mineBusy = false;
+  var facCache = {}, facAt = {}, facBusy = {};
+  var plc = null, plcAt = 0, plcBusy = false;
+
+  function api(path, opts, cb) {
+    var o = opts || {};
+    var headers = { apikey: SUPA_KEY, Authorization: "Bearer " + SUPA_KEY, "Content-Type": "application/json" };
+    if (o.headers) for (var k in o.headers) headers[k] = o.headers[k];
+    fetch(SUPA_URL + "/rest/v1/" + path, {
+      method: o.method || "GET",
+      headers: headers,
+      body: o.body ? JSON.stringify(o.body) : undefined
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        var d = null;
+        try { d = t ? JSON.parse(t) : null; } catch (e) {}
+        cb({ ok: r.ok, status: r.status, data: d });
+      });
+    }).catch(function () { cb({ ok: false, status: 0, data: null }); });
+  }
+
+  function redraw() {
+    var S = window.FA.store;
+    if (S && S.refresh) S.refresh();
+  }
+
+  /* الموظف المسجّل على الجهاز ده — مش أي موظف في العينة */
+  function myWorker() {
+    var st;
+    try { st = window.FA.store.getState(); } catch (e) { return null; }
+    var mineMap = {};
+    try { mineMap = JSON.parse(localStorage.getItem("forsatak_my_worker") || "{}") || {}; } catch (e) { mineMap = {}; }
+    var ids = Object.keys(mineMap);
+    if (!ids.length) return null;
+    function pick(id) {
+      return (st.workers || []).filter(function (w) { return w && w.id === id; })[0] || null;
+    }
+    var active = st.activeWorkerId ? pick(st.activeWorkerId) : null;
+    if (active && mineMap[active.id]) return active;
+    for (var i = 0; i < ids.length; i++) {
+      var w = pick(ids[i]);
+      if (w) return w;
+    }
+    return null;
+  }
+
+  /* ---------------- التقديم ---------------- */
+  function apply(jobId, cb) {
+    var w = myWorker();
+    if (!w) { if (cb) cb({ ok: false, error: "worker" }); return; }
+    api("rpc/apply_to_job", { method: "POST", body: {
+      p_job: jobId,
+      p_worker_ref: String(w.id || ""),
+      p_worker_name: String(w.nameAr || "").slice(0, 120),
+      p_worker_phone: String(w.phone || "").slice(0, 20)
+    } }, function (r) {
+      if (r.ok && r.data && r.data.ok) { mine = null; mineAt = 0; }
+      if (cb) cb(r);
+    });
+  }
+
+  /* ---------------- طلباتي ---------------- */
+  function listMine(cb, force) {
+    var w = myWorker();
+    if (!w) { mine = null; if (cb) cb([]); return; }
+    if (!force && mine && (Date.now() - mineAt) < TTL) { if (cb) cb(mine); return; }
+    if (mineBusy) { if (cb) cb(mine || []); return; }
+    mineBusy = true;
+    api("rpc/worker_applications", { method: "POST", body: { p_ref: String(w.id || "") } }, function (r) {
+      mineBusy = false;
+      if (r.ok && r.data) { mine = r.data; mineAt = Date.now(); }
+      if (cb) cb(mine || []);
+      redraw();
+    });
+  }
+
+  function mineCached() { return mine; }
+
+  /* ---------------- طلبات وظايف المنشأة ---------------- */
+  function listFacility(ref, cb, force) {
+    if (!ref) { if (cb) cb([]); return; }
+    if (!force && facCache[ref] && (Date.now() - (facAt[ref] || 0)) < TTL) { if (cb) cb(facCache[ref]); return; }
+    if (facBusy[ref]) { if (cb) cb(facCache[ref] || []); return; }
+    facBusy[ref] = true;
+    api("rpc/facility_applications", { method: "POST", body: { p_ref: String(ref) } }, function (r) {
+      facBusy[ref] = false;
+      if (r.ok && r.data) { facCache[ref] = r.data; facAt[ref] = Date.now(); }
+      if (cb) cb(facCache[ref] || []);
+      redraw();
+    });
+  }
+
+  function facilityCached(ref) { return ref ? (facCache[ref] || null) : null; }
+
+  /* ---------------- قرار المنشأة على الطلب ---------------- */
+  function decide(id, status, cb) {
+    api("rpc/decide_application", { method: "POST", body: { p_id: id, p_status: status } }, function (r) {
+      if (r.ok) {
+        mine = null; mineAt = 0;
+        facCache = {}; facAt = {};
+        plc = null; plcAt = 0;
+      }
+      if (cb) cb(r);
+    });
+  }
+
+  /* ---------------- تعيينات الموظف الحقيقية ---------------- */
+  function placements(cb, force) {
+    var w = myWorker();
+    if (!w) { plc = null; if (cb) cb([]); return; }
+    if (!force && plc && (Date.now() - plcAt) < TTL) { if (cb) cb(plc); return; }
+    if (plcBusy) { if (cb) cb(plc || []); return; }
+    plcBusy = true;
+    api("rpc/worker_placements", { method: "POST", body: { p_ref: String(w.id || "") } }, function (r) {
+      plcBusy = false;
+      if (r.ok && r.data) {
+        plc = r.data.map(function (row) { return toPlacement(row, w.id); });
+        plcAt = Date.now();
+        if (window.FA.store && window.FA.store.setRealPlacements) window.FA.store.setRealPlacements(w.id, plc);
+      }
+      if (cb) cb(plc || []);
+      redraw();
+    });
+  }
+
+  function placementsCached() { return plc; }
+
+  /* صف التعيين من القاعدة → شكل الكارت اللي شاشة «شغلي ومتابعتي» بتفهمه */
+  function toPlacement(row, workerId) {
+    var stage = String(row.stage || "");
+    return {
+      id: "PLC-" + String(row.id || "").slice(0, 8),
+      dbId: row.id,
+      real: true,
+      workerId: workerId,
+      requestId: "",
+      factoryName: row.factory_name || "",
+      factoryRef: row.factory_ref || "",
+      roleId: "",
+      zoneId: "",
+      startDate: String(row.start_date || row.created_at || "").slice(0, 10),
+      status: stage === "problem" ? "replacing" : "active",
+      reports: [],
+      factoryRating: null,
+      workerRating: null
+    };
+  }
+
+  /* ---------------- بلاغ على تعيين حقيقي ---------------- */
+  function fileReport(payload, cb) {
+    var w = myWorker();
+    var row = {
+      ref: String(payload.ref || "").slice(0, 40),
+      side: payload.side === "facility" ? "facility" : "worker",
+      worker: String(payload.worker || "").slice(0, 120),
+      facility: String(payload.facility || "").slice(0, 120),
+      reason: String(payload.reason || "").slice(0, 40),
+      details: String(payload.detail || "").slice(0, 1000),
+      phone: String((w && w.phone) || "").slice(0, 20),
+      placement_id: payload.placementId || null
+    };
+    api("problem_reports", { method: "POST", headers: { Prefer: "return=minimal" }, body: row }, function (r) {
+      if (cb) cb(r);
+    });
+  }
+
+  window.FA.apps = {
+    myWorker: myWorker,
+    apply: apply,
+    listMine: listMine,
+    mineCached: mineCached,
+    listFacility: listFacility,
+    facilityCached: facilityCached,
+    decide: decide,
+    placements: placements,
+    placementsCached: placementsCached,
+    fileReport: fileReport,
+    api: api,
+    url: SUPA_URL,
+    key: SUPA_KEY
+  };
+})();

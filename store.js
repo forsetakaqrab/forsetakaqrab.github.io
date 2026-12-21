@@ -981,6 +981,23 @@ window.FA.facilityTypeLabel = function (id, isEn) {
     placementsForWorker: function (workerId) {
       return state.placements.filter(function (p) { return p.workerId === workerId; });
     },
+    /* التعيينات الحقيقية اللي جاية من القاعدة (قبول طلب) بتتحط هنا جنب تعيينات
+       العينة، والبلاغات اللي على الجهاز بتفضل معلّقة على نفس التعيين */
+    setRealPlacements: function (workerId, list) {
+      var before = state.placements.filter(function (p) { return p.real; }).map(function (p) { return String(p.dbId); }).join(",");
+      var keep = state.placements.filter(function (p) { return !p.real; });
+      var real = (list || []).map(function (p) {
+        var c = {};
+        for (var k in p) if (Object.prototype.hasOwnProperty.call(p, k)) c[k] = p[k];
+        c.workerId = workerId;
+        var old = state.placements.filter(function (x) { return x.real && String(x.dbId) === String(c.dbId); })[0];
+        if (old && old.reports && old.reports.length) c.reports = old.reports;
+        return c;
+      });
+      var after = real.map(function (p) { return String(p.dbId); }).join(",");
+      state.placements = keep.concat(real);
+      if (before !== after) notify();
+    },
     reportsFor: function (placementId) {
       var p = placementById(placementId);
       return p ? (p.reports || []) : [];
@@ -1061,6 +1078,18 @@ window.FA.facilityTypeLabel = function (id, isEn) {
       };
       p.reports = p.reports || [];
       p.reports.unshift(rpt);
+      if (p.real && window.FA.apps && window.FA.apps.fileReport) {
+        var w = state.workers.filter(function (x) { return x.id === p.workerId; })[0];
+        window.FA.apps.fileReport({
+          ref: p.id,
+          side: payload.by,
+          worker: (w && w.nameAr) || "",
+          facility: p.factoryName || "",
+          reason: payload.reasonId,
+          detail: payload.detail,
+          placementId: p.dbId
+        });
+      }
       notify();
       return rpt;
     },

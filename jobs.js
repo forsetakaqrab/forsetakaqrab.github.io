@@ -56,6 +56,22 @@ function faAllJobPosts(state) {
   return real.concat(local, samples);
 }
 
+/* حالة الطلب الحقيقي، بالكلام اللي العامل يفهمه */
+function faAppStatus(a, isEn) {
+  var s = a && a.status;
+  if (s === "accepted") return { label: isEn ? "Accepted" : "اتقبلت", cls: "badge-emerald" };
+  if (s === "rejected") return { label: isEn ? "Declined" : "اترفضت", cls: "badge-rose" };
+  return { label: isEn ? "Waiting for the facility" : "مستنية رد المنشأة", cls: "badge-amber" };
+}
+
+/* زرار التقديم على وظيفة حقيقية — واحد على الكارت وواحد جوّه التفاصيل */
+function faApplyBtn(j, a, isEn) {
+  var st = a ? faAppStatus(a, isEn) : null;
+  return '<button type="button" class="btn ' + (a ? "btn-outline" : "btn-primary") + ' btn-block" data-apply-real="' + j.realId + '" ' + (a ? "disabled" : "") + '>' +
+    (a ? (isEn ? "Applied — " : "تم التقديم — ") + st.label : (isEn ? "Apply — one click" : "قدّم على الوظيفة")) +
+    '</button>';
+}
+
 window.FA.renderJobsView = function () {
   var state = window.FA.store.getState();
   var spec = window.FA.spec;
@@ -80,11 +96,18 @@ window.FA.renderJobsView = function () {
     return { job: j, score: (profileReady && !j.real) ? store.scoreJob(d, j) : null };
   });
 
+  var myW = (window.FA.apps && window.FA.apps.myWorker) ? window.FA.apps.myWorker() : null;
+  var realApps = myW ? window.FA.apps.mineCached() : null;
+  if (myW && !realApps) window.FA.apps.listMine(function () { store.refresh(); });
+
   var applied = {};
   state.applications.forEach(function (a) { applied[a.jobId] = a; });
+  var appliedReal = {};
+  (realApps || []).forEach(function (a) { if (a && a.job_id) appliedReal[a.job_id] = a; });
 
-  var me = store.currentWorker();
+  var me = myW || store.currentWorker();
   var myPlacements = me ? store.placementsForWorker(me.id) : [];
+  if (myW && !window.FA.apps.placementsCached()) window.FA.apps.placements(function () { store.refresh(); });
   var myOpenFollowUp = myPlacements.reduce(function (n, p) {
     return n + (p.reports || []).filter(function (r) { return r.status === "review"; }).length;
   }, 0);
@@ -92,13 +115,28 @@ window.FA.renderJobsView = function () {
   var tabs =
     '<div class="portal-tabs">' +
       '<button type="button" class="portal-tab-btn ' + (state.jobsTab === "browse" ? "active" : "") + '" data-jobs-tab="browse">' + (isEn ? "Open jobs" : "الوظائف المتاحة") + ' · ' + allPosts.length + '</button>' +
-      '<button type="button" class="portal-tab-btn ' + (state.jobsTab === "mine" ? "active" : "") + '" data-jobs-tab="mine">' + (isEn ? "My applications" : "طلباتي") + ' · ' + state.applications.length + '</button>' +
+      '<button type="button" class="portal-tab-btn ' + (state.jobsTab === "mine" ? "active" : "") + '" data-jobs-tab="mine">' + (isEn ? "My applications" : "طلباتي") + ' · ' + (realApps ? realApps.length : state.applications.length) + '</button>' +
       '<button type="button" class="portal-tab-btn ' + (state.jobsTab === "work" ? "active" : "") + '" data-jobs-tab="work">' + (isEn ? "My job & follow-up" : "شغلي ومتابعتي") + ' · ' + myPlacements.length +
         (myOpenFollowUp ? ' <span class="tab-dot">' + myOpenFollowUp + '</span>' : '') + '</button>' +
     '</div>';
 
   if (state.jobsTab === "work") {
     return renderWorkerWorkTab(state, isEn, me, myPlacements, tabs);
+  }
+
+  if (state.jobsTab === "mine" && realApps) {
+    var realHtml = realApps.length
+      ? '<div class="apps-list">' + realApps.map(function (a) {
+          var st = faAppStatus(a, isEn);
+          return '<div class="app-row">' +
+            '<div><strong>' + faJ(a.job_title || "وظيفة") + '</strong>' +
+            '<span class="muted-sm">' + faJ(a.facility_name || "") + ' • ' + faJ(String(a.created_at || "").slice(0, 10)) + '</span></div>' +
+            '<span class="badge ' + st.cls + '">' + st.label + '</span>' +
+          '</div>';
+        }).join("") + '</div>'
+      : '<div class="empty-state"><h3>' + (isEn ? "No applications yet" : "لا توجد طلبات مقدمة بعد") + '</h3><p>' +
+        (isEn ? "Browse open jobs and apply with one click." : "تصفح الوظائف المتاحة وقدّم بضغطة واحدة.") + '</p></div>';
+    return pageShell(isEn, tabs + realHtml);
   }
 
   if (state.jobsTab === "mine") {
@@ -197,9 +235,11 @@ window.FA.renderJobsView = function () {
                           : '<span class="badge badge-amber">' + (isEn ? "Verification in progress" : "التحقق جارٍ") + '</span>')) +
           '<span class="muted-sm">' + (isEn ? "Posted " : "نُشر ") + faJ(j.postedAt) + '</span>' +
         '</div>' +
+        (j.real ? faApplyBtn(j, appliedReal[j.realId], isEn) : "") +
       '</details>' +
       (j.real
-        ? '<p class="muted-sm" style="margin:0;text-align:center;">' + (isEn ? "The facility published this job itself." : "الوظيفة دي منشورة من المنشأة نفسها على المنصة.") + '</p>'
+        ? faApplyBtn(j, appliedReal[j.realId], isEn) +
+          '<p class="muted-sm" style="margin:8px 0 0;text-align:center;">' + (isEn ? "The facility published this job itself." : "الوظيفة دي منشورة من المنشأة نفسها على المنصة.") + '</p>'
         : '<button type="button" class="btn ' + (a ? "btn-outline" : "btn-primary") + ' btn-block" data-apply-job="' + j.id + '" ' + (a ? "disabled" : "") + '>' +
           (a ? (isEn ? "Applied — " + a.id : "تم التقديم — " + a.id) : (isEn ? "Apply — one click" : "قدّم على الوظيفة")) +
           '</button>') +

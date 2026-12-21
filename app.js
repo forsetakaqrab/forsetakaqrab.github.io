@@ -577,6 +577,27 @@ window.FA = window.FA || {};
       return;
     }
 
+    var realApply = t.closest("[data-apply-real]");
+    if (realApply) {
+      var mw = window.FA.apps ? window.FA.apps.myWorker() : null;
+      if (!mw) {
+        toast(isEn() ? "Register your profile first (about 3 minutes), then apply." : "سجّل ملفك الأول (3 دقايق) وبعدها قدّم.");
+        store.setView("worker");
+        return;
+      }
+      var realJobId = realApply.getAttribute("data-apply-real");
+      realApply.disabled = true;
+      window.FA.apps.apply(realJobId, function (r) {
+        var ok = r && r.ok && r.data && r.data.ok;
+        var why = r && r.data && r.data.error;
+        if (ok) toast(isEn() ? "Your application reached the facility." : "طلبك وصل للمنشأة.");
+        else if (why === "already") toast(isEn() ? "You already applied to this job." : "انت قدّمت على الوظيفة دي قبل كده.");
+        else { realApply.disabled = false; toast(isEn() ? "Could not send it. Try again." : "مش قادر أبعت الطلب. جرّب تاني."); }
+        window.FA.apps.listMine(function () { store.refresh(); }, true);
+      });
+      return;
+    }
+
     var applyBtn = t.closest("[data-apply-job]");
     if (applyBtn) {
       var d3 = store.getState().workerOnboarding.draft;

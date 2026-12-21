@@ -1,0 +1,5 @@
+select 'placements' as t, (select string_agg(column_name || ' ' || data_type, ', ' order by ordinal_position) from information_schema.columns where table_schema = 'public' and table_name = 'placements') as v
+union all select 'registrations', (select string_agg(column_name || ' ' || data_type, ', ' order by ordinal_position) from information_schema.columns where table_schema = 'public' and table_name = 'registrations')
+union all select 'jobs', (select string_agg(column_name || ' ' || data_type, ', ' order by ordinal_position) from information_schema.columns where table_schema = 'public' and table_name = 'jobs')
+union all select 'problem_reports', (select string_agg(column_name || ' ' || data_type, ', ' order by ordinal_position) from information_schema.columns where table_schema = 'public' and table_name = 'problem_reports')
+union all select 'policies', (select string_agg(tablename || ':' || policyname || ' [' || cmd || ' ' || array_to_string(roles, ',') || '] ' || coalesce(qual, '-') || ' / ' || coalesce(with_check, '-'), ' ;; ' order by tablename, policyname) from pg_policies where schemaname = 'public');
