@@ -131,13 +131,26 @@ window.FA = window.FA || {};
       ref: String(body.ref || "").slice(0, 40),
       record: rec
     };
-    api("registrations", { method: "POST", headers: { "Prefer": "return=minimal" }, body: row }, function (r) {
+    /* التسجيل بيمشي من دالة السيرفر بس: الجدول نفسه مقفول على anon،
+       فمحدش يقدر يقرا صفوف حد تاني ولا يكتب فيها مباشرة. */
+    api("rpc/register_worker", { method: "POST", body: {
+      p_name: row.name,
+      p_phone: row.phone,
+      p_nid: row.national_id,
+      p_markaz: row.markaz,
+      p_ref: row.ref,
+      p_key: String(rec.key || ""),
+      p_record: rec
+    } }, function (r) {
       if (!r) { cb(null); return; }                              /* offline: queue it */
-      if (r.status === 201 || r.status === 200) {
+      var d = r.data || {};
+      if ((r.status === 200 || r.status === 201) && d && d.ok) {
         try { localStorage.setItem("forsatak_last_reg", String(Date.now())); } catch (e) {}
-        cb({ ok: true }); return;
+        cb({ ok: true, ref: d.ref, key: d.key }); return;
       }
-      if (r.status === 409) { cb({ ok: false, duplicate: true }); return; }
+      if (d && d.error === "phone") { cb({ ok: false, error: "phone" }); return; }
+      if (d && d.error === "nid") { cb({ ok: false, error: "nid" }); return; }
+      if (d && d.error === "name") { cb({ ok: false, error: "name" }); return; }
       cb({ ok: false });
     });
   }
@@ -248,8 +261,11 @@ window.FA = window.FA || {};
     if (!q.length) return;
     queueWrite([]);
     q.forEach(function (body) {
+      /* محاولتين وبس: قبل كده كان بيفضل يعيد المحاولة، وده اللي كان بيهنّج صفحة المنشأة */
+      var tries = Number(body.__tries || 0);
+      if (tries >= 2) return;
       register(body, function (res) {
-        if (!res || (!res.ok && !res.duplicate)) queuePush(body);
+        if (!res || (!res.ok && !res.duplicate)) { body.__tries = tries + 1; queuePush(body); }
       });
     });
   }
