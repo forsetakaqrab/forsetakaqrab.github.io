@@ -410,20 +410,31 @@
     window.scrollTo(0, 0);
   }
 
+  function reportRow(r, done) {
+    return '<button type="button" class="rv-row" data-rp-open="' + esc(r.id) + '">' +
+      '<div class="rv-row-main"><strong>' + esc(r.worker || r.facility || "بلاغ") + '</strong>' +
+        '<span class="rv-kind">' + sideLabel(r.side) + '</span>' +
+        '<div class="rv-meta">' + esc(reasonLabel(r.reason)) +
+          (r.facility ? " · " + esc(r.facility) : "") +
+          (done ? " · " + esc(statusLabel(r.status)) + (r.placement_id ? " · مربوط بتعيين" : "") : "") + '</div></div>' +
+      '<div class="rv-row-side"><span class="rv-date">' + esc(fmt(done ? (r.acted_at || r.created_at) : r.created_at)) + '</span><span class="rv-open">افتح البلاغ</span></div>' +
+    '</button>';
+  }
+
   function queueHtml() {
     var list = waiting();
+    var done = rows.filter(function (r) { return (r.status || "new") !== "new"; });
     var head = '<div class="rv-head"><h2>بلاغات مستنية التصرف</h2><span class="rv-count">' + list.length + ' في الانتظار</span></div>' +
-      '<p class="rv-sub">كل بلاغ من صفحة «مشكلة بين منشأة وموظف» بيوصل هنا. افتحه، شوف مين بلّغ عن مين والسبب والتفاصيل، وبعدين إنذار أو طلب استبدال أو إيقاف أو إقفال. الإجراء بيتسجل على البلاغ وعلى التعيين نفسه.</p>';
-    if (!list.length) return head + '<div class="rv-empty">مفيش بلاغات مستنية دلوقتي.</div>' + (flash ? '<div class="rv-flash">' + esc(flash) + '</div>' : "");
-    return head + (flash ? '<div class="rv-flash">' + esc(flash) + '</div>' : "") +
-      '<div class="rv-list">' + list.map(function (r) {
-        return '<button type="button" class="rv-row" data-rp-open="' + esc(r.id) + '">' +
-          '<div class="rv-row-main"><strong>' + esc(r.worker || r.facility || "بلاغ") + '</strong>' +
-            '<span class="rv-kind">' + sideLabel(r.side) + '</span>' +
-            '<div class="rv-meta">' + esc(reasonLabel(r.reason)) + (r.facility ? " · " + esc(r.facility) : "") + '</div></div>' +
-          '<div class="rv-row-side"><span class="rv-date">' + esc(fmt(r.created_at)) + '</span><span class="rv-open">افتح البلاغ</span></div>' +
-        '</button>';
-      }).join("") + '</div>';
+      '<p class="rv-sub">كل بلاغ من صفحة «مشكلة بين منشأة وموظف» بيوصل هنا. افتحه، شوف مين بلّغ عن مين والسبب والتفاصيل، وبعدين إنذار أو طلب استبدال أو إيقاف أو إقفال. الإجراء بيتسجل على البلاغ وعلى التعيين نفسه.</p>' +
+      (flash ? '<div class="rv-flash">' + esc(flash) + '</div>' : '');
+    var waitHtml = list.length
+      ? '<div class="rv-list">' + list.map(function (r) { return reportRow(r, false); }).join("") + '</div>'
+      : '<div class="rv-empty">مفيش بلاغات مستنية دلوقتي.</div>';
+    var doneHtml = done.length
+      ? '<h3 class="rv-h" style="margin-top:18px;">اتصرف فيها (' + done.length + ')</h3>' +
+        '<div class="rv-list">' + done.map(function (r) { return reportRow(r, true); }).join("") + '</div>'
+      : '';
+    return head + waitHtml + doneHtml;
   }
 
   function field(k, v) {
