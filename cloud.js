@@ -204,7 +204,7 @@ window.FA = window.FA || {};
       "experienceYears", "prevWorkPlaces", "skillsAr", "availability", "workType", "village", "qualification",
       "expectedSalary", "gender", "birthDate", "education", "verified", "idChecked",
       "gpsLat", "gpsLng", "daysPerWeek", "studyTime", "comfortNote", "sameAsCard",
-      "editKey", "reviewed", "reviewedAt", "status", "rejectReason", "reviewNote"],
+      "editKey", "reviewed", "reviewedAt", "status", "rejectReason", "reviewNote", "roleText", "city", "workType"],
     factory: ["factoryAr", "titleAr", "roleId", "neededCount", "zoneId", "salary",
       "salaryType", "hours", "shiftId", "startDate", "status", "skills", "facilityType"],
     startup: ["name", "owner", "zoneId", "scope", "status", "rejectReason"]

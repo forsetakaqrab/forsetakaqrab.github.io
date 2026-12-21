@@ -162,16 +162,19 @@
         if (window.FA.expYearsLabel) { var d = window.FA.expYearsLabel(x.years, x.months, false); if (d) bits.push(d); }
         return bits.filter(Boolean).join(" · ");
       }).filter(Boolean);
+      var wtLabel = ({ factory: "شغل في منشأة", daily: "شغل باليومية", student: "شغل وأنا طالب", disability: "شغل يناسب إعاقتي", any: "أي شغل متاح" })[rec.workType] || rec.workType;
+      var avLabel = (S && S.getAvailabilityLabel) ? S.getAvailabilityLabel(rec.availability) : rec.availability;
+      var roleLabel = rec.roleText || (rec.roleId && S && S.getRoleLabel ? S.getRoleLabel(rec.roleId) : rec.roleId);
       rowsHtml = field("الاسم", r.name) +
         field("الرقم القومي", rec.nationalId) +
         field("الموبايل", r.phone) +
         field("المركز", zone) +
         field("القرية أو أقرب علامة", rec.city) +
-        field("الصنعة", rec.roleText || (rec.roleId && S && S.getRoleLabel ? S.getRoleLabel(rec.roleId) : rec.roleId)) +
-        field("إجمالي الخبرة", rec.experienceYears) +
-        field("نوع الشغل المطلوب", rec.workType) +
-        field("الراتب المتوقع", rec.expectedSalary) +
-        field("الجاهزية", rec.availability) +
+        field("الصنعة", roleLabel) +
+        field("إجمالي الخبرة", rec.experienceYears ? rec.experienceYears + " سنة" : "") +
+        field("نوع الشغل المطلوب", wtLabel) +
+        field("الراتب المتوقع", Number(rec.expectedSalary) ? rec.expectedSalary + " جنيه" : "") +
+        field("الجاهزية", avLabel) +
         (exps.length ? '<div class="rv-f rv-f-block"><span>تجارب الشغل</span><b>' + exps.map(function (t) { return '<i>' + esc(t) + '</i>'; }).join("") + '</b></div>' : "");
     }
     var photos = (rec.photos && rec.photos.length) ? rec.photos : [];
