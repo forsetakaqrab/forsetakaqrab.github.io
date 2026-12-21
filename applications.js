@@ -62,33 +62,85 @@
     return null;
   }
 
+  /* الملف الحقيقي مش دايماً في القايمة المحلية: على جهاز جديد، أو بعد ما
+     حالة المتصفح تتمسح، الـ ref ومفتاحه بيكونوا في localStorage بس، والسجل
+     نفسه في القاعدة. هنا بنجيبه بمفتاحه ونحطه في القايمة مرة واحدة، عشان
+     التقديم و«طلباتي» و«شغلي ومتابعتي» يشتغلوا من أي جهاز. */
+  var ensuring = null;
+  function ensureMine(cb) {
+    var map = {};
+    try { map = JSON.parse(localStorage.getItem("forsatak_my_worker") || "{}") || {}; } catch (e) { map = {}; }
+    var ids = Object.keys(map);
+    if (!ids.length) { if (cb) cb(false); return; }
+    var st = (window.FA.store && window.FA.store.getState) ? window.FA.store.getState() : null;
+    if (!st) { if (cb) cb(false); return; }
+    var have = (st.workers || []).some(function (w) { return w && map[w.id]; });
+    if (have) { if (cb) cb(true); return; }
+    if (ensuring) { if (cb) ensuring.push(cb); return; }
+    ensuring = cb ? [cb] : [];
+    function finish(ok) {
+      var waiters = ensuring || [];
+      ensuring = null;
+      waiters.forEach(function (f) { if (f) f(ok); });
+      if (ok) redraw();
+    }
+    function next(i) {
+      if (i >= ids.length) { finish(false); return; }
+      var ref = String(ids[i]), key = String(map[ids[i]] || "");
+      api("rpc/worker_file", { method: "POST", body: { p_ref: ref, p_key: key } }, function (r) {
+        if (!r.ok || !r.data || !r.data.ok || !r.data.reg) { next(i + 1); return; }
+        var reg = r.data.reg, rec = reg.record || {};
+        var w = {
+          id: ref,
+          nameAr: rec.nameAr || reg.name || "",
+          nameEn: rec.nameEn || reg.name || "",
+          phone: rec.phone || reg.phone || "",
+          markaz: reg.markaz || rec.markaz || "",
+          roleId: rec.roleId || "",
+          zoneId: rec.zoneId || "",
+          real: true
+        };
+        var st2 = window.FA.store.getState();
+        st2.workers = (st2.workers || []).filter(function (x) { return x && x.id !== ref; });
+        st2.workers.unshift(w);
+        if (window.FA.store.setActiveWorker) window.FA.store.setActiveWorker(ref);
+        finish(true);
+      });
+    }
+    next(0);
+  }
+
   /* ---------------- التقديم ---------------- */
   function apply(jobId, cb) {
-    var w = myWorker();
-    if (!w) { if (cb) cb({ ok: false, error: "worker" }); return; }
-    api("rpc/apply_to_job", { method: "POST", body: {
-      p_job: jobId,
-      p_worker_ref: String(w.id || ""),
-      p_worker_name: String(w.nameAr || "").slice(0, 120),
-      p_worker_phone: String(w.phone || "").slice(0, 20)
-    } }, function (r) {
-      if (r.ok && r.data && r.data.ok) { mine = null; mineAt = 0; }
-      if (cb) cb(r);
+    ensureMine(function () {
+      var w = myWorker();
+      if (!w) { if (cb) cb({ ok: false, error: "worker" }); return; }
+      api("rpc/apply_to_job", { method: "POST", body: {
+        p_job: jobId,
+        p_worker_ref: String(w.id || ""),
+        p_worker_name: String(w.nameAr || "").slice(0, 120),
+        p_worker_phone: String(w.phone || "").slice(0, 20)
+      } }, function (r) {
+        if (r.ok && r.data && r.data.ok) { mine = null; mineAt = 0; }
+        if (cb) cb(r);
+      });
     });
   }
 
   /* ---------------- طلباتي ---------------- */
   function listMine(cb, force) {
-    var w = myWorker();
-    if (!w) { mine = null; if (cb) cb([]); return; }
-    if (!force && mine && (Date.now() - mineAt) < TTL) { if (cb) cb(mine); return; }
-    if (mineBusy) { if (cb) cb(mine || []); return; }
-    mineBusy = true;
-    api("rpc/worker_applications", { method: "POST", body: { p_ref: String(w.id || "") } }, function (r) {
-      mineBusy = false;
-      if (r.ok && r.data) { mine = r.data; mineAt = Date.now(); }
-      if (cb) cb(mine || []);
-      redraw();
+    ensureMine(function () {
+      var w = myWorker();
+      if (!w) { mine = null; if (cb) cb([]); return; }
+      if (!force && mine && (Date.now() - mineAt) < TTL) { if (cb) cb(mine); return; }
+      if (mineBusy) { if (cb) cb(mine || []); return; }
+      mineBusy = true;
+      api("rpc/worker_applications", { method: "POST", body: { p_ref: String(w.id || "") } }, function (r) {
+        mineBusy = false;
+        if (r.ok && r.data) { mine = r.data; mineAt = Date.now(); }
+        if (cb) cb(mine || []);
+        redraw();
+      });
     });
   }
 
@@ -124,6 +176,7 @@
 
   /* ---------------- تعيينات الموظف الحقيقية ---------------- */
   function placements(cb, force) {
+    ensureMine(function () {
     var w = myWorker();
     if (!w) { plc = null; if (cb) cb([]); return; }
     if (!force && plc && (Date.now() - plcAt) < TTL) { if (cb) cb(plc); return; }
@@ -149,6 +202,7 @@
           redraw();
         });
       });
+    });
     });
   }
 
@@ -301,8 +355,12 @@
     });
   }
 
+  /* أول ما الصفحة تفتح: لو سجل الموظف مش في القايمة المحلية، هاته من القاعدة */
+  setTimeout(function () { ensureMine(function () {}); }, 400);
+
   window.FA.apps = {
     myWorker: myWorker,
+    ensureMine: ensureMine,
     apply: apply,
     listMine: listMine,
     mineCached: mineCached,
