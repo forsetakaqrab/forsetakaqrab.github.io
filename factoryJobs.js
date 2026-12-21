@@ -6,7 +6,7 @@
 (function () {
   window.FA = window.FA || {};
 
-  var draft = { title: "", zone: "", wage: "", count: "", hours: "", desc: "" };
+  var draft = { title: "", zone: "", wage: "", shift: "", count: "", hours: "", desc: "" };
   var errs = [];
   var flash = "";
   var fail = "";
@@ -74,18 +74,31 @@
       '</label>' +
 
       '<label class="fs-field">' +
-        '<span class="fs-label">' + L(isEn, "عدد الأفراد", "People needed") + ' <i class="fs-opt">' + L(isEn, "اختياري", "optional") + '</i></span>' +
-        '<input class="fs-input ltr-input" type="number" inputmode="numeric" min="1" max="200" id="jt-count" value="' + esc(draft.count) + '" placeholder="1" />' +
+        '<span class="fs-label">' + L(isEn, "الوردية", "Shift") + ' <i class="fs-opt">' + L(isEn, "اختياري", "optional") + '</i></span>' +
+        '<select class="fs-input" id="jt-shift">' +
+          '<option value="">' + L(isEn, "اختار الوردية", "Choose the shift") + '</option>' +
+          [["morning", "صباحية"], ["evening", "مسائية"], ["night", "ليلية"], ["flexible", "مرنة"]].map(function (o) {
+            var lab = isEn ? ({ morning: "Morning", evening: "Evening", night: "Night", flexible: "Flexible" })[o[0]] : o[1];
+            return '<option value="' + o[0] + '"' + (draft.shift === o[0] ? " selected" : "") + '>' + lab + '</option>';
+          }).join("") +
+        '</select>' +
       '</label>' +
+
+      '<div style="display:flex;gap:12px;flex-wrap:wrap;">' +
+        '<label class="fs-field" style="flex:1 1 140px;">' +
+          '<span class="fs-label">' + L(isEn, "ساعات العمل", "Work hours") + ' <i class="fs-opt">' + L(isEn, "اختياري", "optional") + '</i></span>' +
+          '<input class="fs-input" type="text" id="jt-hours" maxlength="60" value="' + esc(draft.hours) + '" placeholder="' + L(isEn, "8 ساعات", "8 hours") + '" />' +
+        '</label>' +
+        '<label class="fs-field" style="flex:1 1 140px;">' +
+          '<span class="fs-label">' + L(isEn, "عدد الأفراد", "People needed") + ' <i class="fs-opt">' + L(isEn, "اختياري", "optional") + '</i></span>' +
+          '<input class="fs-input ltr-input" type="number" inputmode="numeric" min="1" max="200" id="jt-count" value="' + esc(draft.count) + '" placeholder="1" />' +
+        '</label>' +
+      '</div>' +
 
       '<details class="fs-more" style="margin:2px 0 14px;">' +
         '<summary style="cursor:pointer;font-weight:800;color:var(--emerald-700);padding:8px 0;">' +
           L(isEn, "تفاصيل أكتر (اختياري)", "More details (optional)") +
         '</summary>' +
-        '<label class="fs-field">' +
-          '<span class="fs-label">' + L(isEn, "ساعات العمل", "Work hours") + ' <i class="fs-opt">' + L(isEn, "اختياري", "optional") + '</i></span>' +
-          '<input class="fs-input" type="text" id="jt-hours" maxlength="60" value="' + esc(draft.hours) + '" placeholder="' + L(isEn, "8 ساعات", "8 hours") + '" />' +
-        '</label>' +
         '<label class="fs-field">' +
           '<span class="fs-label">' + L(isEn, "وصف قصير", "Short description") + ' <i class="fs-opt">' + L(isEn, "اختياري", "optional") + '</i></span>' +
           '<textarea class="fs-input" id="jt-desc" rows="3" maxlength="300" placeholder="' + L(isEn, "الشغل فيه إيه، والمواصلات، والمقابلة فين", "What the work is, transport, where the interview is") + '">' + esc(draft.desc) + '</textarea>' +
@@ -251,12 +264,14 @@
     var z = document.getElementById("jt-zone");
     var w = document.getElementById("jt-wage");
     var c = document.getElementById("jt-count");
+    var sh = document.getElementById("jt-shift");
     var h = document.getElementById("jt-hours");
     var d = document.getElementById("jt-desc");
     if (t) draft.title = t.value;
     if (z) draft.zone = z.value;
     if (w) draft.wage = w.value;
     if (c) draft.count = c.value;
+    if (sh) draft.shift = sh.value;
     if (h) draft.hours = h.value;
     if (d) draft.desc = d.value;
   }
@@ -300,6 +315,7 @@
       wage: Number(draft.wage) || 0,
       salary_type: "monthly",
       workers_needed: Math.max(1, Math.min(200, Number(draft.count) || 1)),
+      shift_text: (draft.shift === "morning" ? "صباحية" : draft.shift === "evening" ? "مسائية" : draft.shift === "night" ? "ليلية" : draft.shift === "flexible" ? "مرنة" : ""),
       hours: String(draft.hours || "").slice(0, 60),
       description: String(draft.desc || "").slice(0, 300),
       status: "pending"
@@ -312,7 +328,7 @@
         window.FA.store.refresh();
         return;
       }
-      draft = { title: "", zone: draft.zone, wage: "", count: "", hours: "", desc: "" };
+      draft = { title: "", zone: draft.zone, wage: "", shift: "", count: "", hours: "", desc: "" };
       flash = "الوظيفة وصلت للإدارة، وهتنزل على صفحة الوظائف أول ما تتوافق عليها.";
       window.FA.jobsReal.mine(ref, function () { window.FA.store.refresh(); });
     });
