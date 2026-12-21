@@ -40,14 +40,42 @@
       '<div class="dm-panel"><div class="dm-controls">' +
       '<label>الصنعة المطلوبة<select data-dm="trade">' + opts(TRADES, "لحام") + '</select></label>' +
       '<label>مركز المنشأة<select data-dm="place">' + opts(Object.keys(PLACES), "سوهاج") + '</select></label>' +
-      '<label>أقل خبرة<select data-dm="years"><option value="0">مش فارقة</option><option value="3">٣ سنين+</option><option value="5">٥ سنين+</option></select></label></div>' +
-      '<div id="dm-results" class="dm-results">' + results("لحام", "سوهاج", 0) + '</div>' +
+      '<div class="dm-years-wrap"><span class="dm-years-label">أقل خبرة</span>' +
+        '<div class="dm-years">' +
+          [1, 3, 5, 6].map(function (v) {
+            var label = (window.FA.expYearsLabel ? window.FA.expYearsLabel(v, 0, false) : String(v));
+            return '<button type="button" class="dm-yr' + (v === 1 ? " is-on" : "") + '" data-dm-years="' + v + '" aria-pressed="' + (v === 1 ? "true" : "false") + '">' + label + '</button>';
+          }).join("") +
+        '</div></div></div>' +
+      '<div id="dm-results" class="dm-results">' + results("لحام", "سوهاج", 1) + '</div>' +
       '<p class="dm-note">⚠️ عرض تجريبي ببيانات وهمية (أسماء ومراكز تقريبية) — مش أشخاص حقيقيين. الدرجة = الصنعة + الخبرة + القرب + التوفّر.</p>' +
       '<div class="dm-cta"><button type="button" class="btn btn-primary btn-lg" data-action="start-factory">سجّل منشأتك وشوف المرشحين الحقيقيين</button></div></div></div></section>';
   };
+  function currentYears() {
+    var on = document.querySelector(".dm-yr.is-on");
+    return on ? Number(on.getAttribute("data-dm-years")) || 1 : 1;
+  }
+  function redraw() {
+    var trade = document.querySelector('[data-dm="trade"]');
+    var place = document.querySelector('[data-dm="place"]');
+    var box = document.getElementById("dm-results");
+    if (!trade || !place || !box) return;
+    box.innerHTML = results(trade.value, place.value, currentYears());
+  }
   document.addEventListener("change", function (e) {
     var t = e.target; if (!t || !t.getAttribute || !t.getAttribute("data-dm")) return;
-    var q = function (k) { return document.querySelector('[data-dm="' + k + '"]').value; };
-    document.getElementById("dm-results").innerHTML = results(q("trade"), q("place"), +q("years"));
+    redraw();
   });
+  document.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest ? e.target.closest("[data-dm-years]") : null;
+    if (!b) return;
+    e.preventDefault();
+    var all = document.querySelectorAll("[data-dm-years]");
+    for (var i = 0; i < all.length; i++) {
+      var on = all[i] === b;
+      all[i].classList.toggle("is-on", on);
+      all[i].setAttribute("aria-pressed", on ? "true" : "false");
+    }
+    redraw();
+  }, true);
 })();

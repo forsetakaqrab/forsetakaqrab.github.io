@@ -711,7 +711,11 @@ function regDetailHtml(row, isEn) {
   return '<div style="padding:4px 14px 14px;">' +
     rows +
     (photos ? '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">' + photos + '</div>' : '') +
-    '<div style="margin-top:14px;">' +
+    '<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">' +
+      ((String(row.key).indexOf("worker:") === 0 || String(row.key).indexOf("facility:") === 0)
+        ? '<button type="button" class="btn btn-sm btn-primary" data-admin-record="' + adminEsc(row.key) + '">' +
+            (isEn ? "Full status" : "الحالة الكاملة") + '</button>'
+        : '') +
       '<button type="button" class="btn btn-sm btn-outline" data-action="reg-delete" data-reg-key="' + adminEsc(row.key) + '" style="color:#b91c1c;border-color:#fca5a5;">' +
         (isEn ? "Delete this registration" : "امسح التسجيل ده") +
       '</button>' +
@@ -740,16 +744,21 @@ function regRowHtml(row, isEn) {
 
 /* the panel itself: first on the page are the real registrations, then the samples */
 function adminPanelBody(state, isEn, isDemo) {
+  /* a worker's or a facility's file, opened from one of the rows below */
+  if (window.FA.adminRecordKey && window.FA.adminRecordKey() && window.FA.adminRecordHtml) {
+    return window.FA.adminRecordHtml(state, isEn);
+  }
   var real = window.FA.realRegistrations(state, isEn);
   var sets = sampleIdSets();
   var workers = (state.workers || []).slice(0, 20);
-  var factories = [];
-  var seen = {};
-  (state.requests || []).forEach(function (r) {
-    var key = r.factoryAr || r.id;
-    if (seen[key]) return;
-    seen[key] = 1;
-    factories.push({ name: key, zone: window.FA.store.getZoneLabel(r.zoneId), id: r.id, real: !sets.requests[r.id] });
+  var factories = (window.FA.adminFacilities ? window.FA.adminFacilities(state) : []).map(function (f) {
+    return {
+      name: f.name,
+      key: f.key,
+      zone: window.FA.store.getZoneLabel(f.zoneId),
+      id: f.requests.map(function (r) { return r.id; }).join(" · "),
+      real: f.requests.some(function (r) { return !sets.requests[r.id]; })
+    };
   });
   var samplePlacements = (state.placements || []).filter(function (pl) { return sets.placements[pl.id]; }).length;
 
@@ -825,16 +834,19 @@ function adminPanelBody(state, isEn, isDemo) {
           var badge = isReal
             ? '<span class="badge badge-emerald">' + (isEn ? "Real" : "حقيقي") + (w.verified ? (isEn ? " · verified" : " · موثّق") : "") + '</span>'
             : '<span class="badge badge-navy">' + (isEn ? "Example" : "مثال") + '</span>';
-          return '<tr><td>' + adminEsc(w.nameAr) + badge + '</td><td>' + adminEsc(window.FA.store.getRoleLabel(w.roleId)) + '</td><td>' + adminEsc(window.FA.store.getZoneLabel(w.zoneId)) + '</td></tr>';
+          return '<tr data-admin-record="worker:' + adminEsc(w.id) + '"><td>' + adminEsc(w.nameAr) + badge +
+            '<span class="badge badge-teal">' + (isEn ? "Status" : "الحالة") + '</span></td><td>' +
+            adminEsc(window.FA.store.getRoleLabel(w.roleId)) + '</td><td>' +
+            adminEsc(window.FA.store.getZoneLabel(w.zoneId)) + '</td></tr>';
         }).join("") +
       '</tbody></table></div>' +
       '<h2 class="card-title" style="margin-top:24px;">' + (isEn ? "Factories" : "المنشآت") + '</h2>' +
       '<div class="table-wrap"><table class="compare-table admin-table">' +
         '<thead><tr><th>' + (isEn ? "Factory" : "المنشأة") + '</th><th>' + (isEn ? "Area" : "المنطقة") + '</th><th>' + (isEn ? "Request" : "الطلب") + '</th></tr></thead><tbody>' +
         factories.map(function (f) {
-          return '<tr><td>' + adminEsc(f.name) +
+          return '<tr data-admin-record="' + adminEsc(f.key) + '"><td>' + adminEsc(f.name) +
             (f.real ? '<span class="badge badge-emerald">' + (isEn ? "Real" : "حقيقي") + '</span>' : '<span class="badge badge-navy">' + (isEn ? "Example" : "مثال") + '</span>') +
-            '</td><td>' + adminEsc(f.zone) + '</td><td class="ltr-input">' + adminEsc(f.id) + '</td></tr>';
+            '<span class="badge badge-teal">' + (isEn ? "Status" : "الحالة") + '</span></td><td>' + adminEsc(f.zone) + '</td><td class="ltr-input">' + adminEsc(f.id) + '</td></tr>';
         }).join("") +
       '</tbody></table></div>' +
     '</div>' +
