@@ -3,6 +3,29 @@
    ========================================================================== */
 window.FA = window.FA || {};
 
+/* نوع المنشأة: قايمة ثابتة، والآخر «أخرى» بيكتبها بنفسه */
+window.FA.facilityTypes = [
+  { id: "restaurant", ar: "مطعم", en: "Restaurant" },
+  { id: "cafe", ar: "مقهى", en: "Cafe" },
+  { id: "factory", ar: "مصنع", en: "Factory" },
+  { id: "pharmacy", ar: "صيدلية", en: "Pharmacy" },
+  { id: "shop", ar: "محل تجاري", en: "Shop" },
+  { id: "workshop", ar: "ورشة", en: "Workshop" },
+  { id: "supermarket", ar: "سوبر ماركت", en: "Supermarket" },
+  { id: "bakery", ar: "مخبز", en: "Bakery" },
+  { id: "clinic", ar: "عيادة", en: "Clinic" },
+  { id: "office", ar: "مكتب/شركة", en: "Office / company" },
+  { id: "laundry", ar: "مغسلة", en: "Laundry" },
+  { id: "other", ar: "أخرى", en: "Other" }
+];
+window.FA.facilityTypeLabel = function (id, isEn) {
+  var list = window.FA.facilityTypes || [];
+  for (var i = 0; i < list.length; i++) {
+    if (list[i].id === id) return isEn ? list[i].en : list[i].ar;
+  }
+  return "";
+};
+
 (function () {
   /* v4: the site no longer ships sample rows, so a browser that still holds
      the old demo state starts clean once. Real registrations live in the
@@ -58,7 +81,7 @@ window.FA = window.FA || {};
       /* spec B */
       logo: null,
       registryNo: "", registryFile: null, taxFile: null, registryChecked: false,
-      activityAr: "", currentWorkers: 40,
+      activityAr: "", facilityType: "", facilityTypeOther: "", currentWorkers: 40,
       address: "", gpsLat: null, gpsLng: null, gpsCaptured: false,
       officerName: "", officerTitle: "", officerPhone: "", officerEmail: "",
       officerOtpSent: false, officerOtp: "", officerVerified: false, officerVerifiedAt: "",
@@ -850,6 +873,8 @@ window.FA = window.FA || {};
         status: sanity.status === "review" ? "held" : "matching",
         sanity: sanity,
         needReason: payload.needReason,
+        facilityType: state.factoryProfile.facilityType || "",
+        facilityTypeOther: state.factoryProfile.facilityTypeOther || "",
         skills: payload.skills || "",
         salary: payload.salary || "",
         salaryType: payload.salaryType || "monthly",

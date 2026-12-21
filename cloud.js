@@ -202,7 +202,7 @@ window.FA = window.FA || {};
       "gpsLat", "gpsLng", "daysPerWeek", "studyTime", "comfortNote", "sameAsCard",
       "editKey", "reviewed", "reviewedAt"],
     factory: ["factoryAr", "titleAr", "roleId", "neededCount", "zoneId", "salary",
-      "salaryType", "hours", "shiftId", "startDate", "status", "skills"],
+      "salaryType", "hours", "shiftId", "startDate", "status", "skills", "facilityType"],
     startup: ["name", "owner", "zoneId", "scope", "status"]
   };
 

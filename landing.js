@@ -35,7 +35,7 @@ window.FA.renderLandingView = function () {
                 : 'منشأتك محتاجة موظفين؟ ولا بتدوّر على شغل <span class="hl">قريب منك</span>؟') +
         '</h1>' +
         '<div class="role-grid role-grid-3" data-stagger>' +
-          '<article class="role-card role-card-factory" data-spot>' +
+          '<article class="role-card role-card-factory" data-spot data-action="start-factory">' +
             '<div class="role-head">' +
               '<span class="role-icon">' + icons.factory + '</span>' +
               '<div>' +
@@ -47,7 +47,7 @@ window.FA.renderLandingView = function () {
               (isEn ? "Register my establishment" : "سجّل منشأتك") +
             '</button>' +
           '</article>' +
-          '<article class="role-card role-card-worker" data-spot>' +
+          '<article class="role-card role-card-worker" data-spot data-nav="worker">' +
             '<div class="role-head">' +
               '<span class="role-icon">' + icons.userCheck + '</span>' +
               '<div>' +
@@ -59,7 +59,7 @@ window.FA.renderLandingView = function () {
               (isEn ? "Register my file" : "سجّل ملفك") +
             '</button>' +
           '</article>' +
-          '<article class="role-card role-card-problem" data-spot>' +
+          '<article class="role-card role-card-problem" data-spot data-nav="problem">' +
             '<div class="role-head">' +
               '<span class="role-icon">' + icons.alert + '</span>' +
               '<div>' +

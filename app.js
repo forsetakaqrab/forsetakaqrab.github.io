@@ -96,6 +96,7 @@ window.FA = window.FA || {};
 
     switch (state.view) {
       case "landing": main.innerHTML = window.FA.renderLandingView(); break;
+      case "register": main.innerHTML = window.FA.renderRegisterChoice(); break;
       case "about": main.innerHTML = window.FA.renderAboutView(); break;
       case "trust": main.innerHTML = window.FA.renderTrustView(); break;
       case "numbers": main.innerHTML = window.FA.renderNumbersView(); break;
@@ -1000,7 +1001,7 @@ window.FA = window.FA || {};
     } catch (e) {}
   };
 
-  var HASH_VIEWS = ["landing", "about", "trust", "bmc", "factory", "worker", "jobs", "myfile", "numbers", "admin", "demo", "pricing", "problem", "facility",
+  var HASH_VIEWS = ["landing", "about", "trust", "bmc", "factory", "worker", "register", "jobs", "myfile", "numbers", "admin", "demo", "pricing", "problem", "facility",
     "governorates", "idverify", "training", "support", "accessibility", "exchange", "startups"];
   var hashView = (location.hash || "").replace(/^#/, "");
   /* A cold visit starts on the home page: the last view is not carried over,

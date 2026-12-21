@@ -201,6 +201,17 @@ window.FA = window.FA || {};
               '<input type="text" class="form-control" data-factory-field="nameAr" value="' + p.nameAr + '" />', "nameAr") +
             v.upload({ isEn: isEn, id: "f-logo", name: "logo", value: p.logo, label: isEn ? "Factory logo" : "شعار المنشأة", hint: isEn ? "Optional image" : "صورة اختيارية", accept: "image/*" }) +
           '</div>' +
+          f(isEn ? "Facility type" : "نوع المنشأة", false,
+            '<select class="form-control" data-factory-field="facilityType">' +
+              '<option value="">' + (isEn ? "Choose the type" : "اختار نوع المنشأة") + '</option>' +
+              (window.FA.facilityTypes || []).map(function (t) {
+                return '<option value="' + t.id + '" ' + (p.facilityType === t.id ? "selected" : "") + '>' + (isEn ? t.en : t.ar) + '</option>';
+              }).join("") +
+            '</select>', "facilityType") +
+          (p.facilityType === "other"
+            ? f(isEn ? "Write the type" : "اكتب نوع المنشأة", false,
+                '<input type="text" class="form-control" data-factory-field="facilityTypeOther" value="' + (p.facilityTypeOther || "") + '" placeholder="' + (isEn ? "e.g. car wash" : "مثال: مغسلة عربيات") + '" />', "facilityTypeOther")
+            : '') +
           '<div class="form-section-title">' + (isEn ? "2. Commercial registry & tax card" : "2. السجل التجاري والبطاقة الضريبية") + '</div>' +
           f(isEn ? "Commercial / industrial registry number" : "رقم السجل التجاري / الصناعي", true,
             '<input type="text" inputmode="numeric" class="form-control ltr-input" data-factory-field="registryNo" value="' + (p.registryNo || "") + '" placeholder="' + (isEn ? "6+ digits" : "6 أرقام أو أكثر") + '" />', "registryNo") +

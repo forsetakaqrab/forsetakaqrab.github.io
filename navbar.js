@@ -34,7 +34,7 @@ window.FA.navGroups = function (isEn) {
       var list = [
         { view: "landing", ar: "الرئيسية", en: "Home" },
         { view: "jobs", ar: "الوظائف", en: "Jobs" },
-        { view: "worker", ar: "سجّل ملفك", en: "Register your file", icon: "userCheck" },
+        { view: "register", ar: "سجّل ملفك", en: "Register your file", icon: "userCheck" },
         { view: "factory", ar: "أنا منشأة", en: "I am an establishment", icon: "briefcase" }
       ];
       /* a device that holds this worker's record gets its own page */
@@ -118,7 +118,7 @@ window.FA.renderFooter = function () {
         '<div>' +
           '<strong class="footer-title">' + (isEn ? "Start here" : "ابدأ من هنا") + '</strong>' +
           '<ul class="footer-links">' +
-            '<li><button type="button" data-nav="worker">' + (isEn ? "Register your file" : "سجّل ملفك") + '</button></li>' +
+            '<li><button type="button" data-nav="register">' + (isEn ? "Register your file" : "سجّل ملفك") + '</button></li>' +
             '<li><button type="button" data-nav="factory">' + (isEn ? "I am an establishment" : "أنا منشأة") + '</button></li>' +
             (hasMine ? '<li><button type="button" data-nav="myfile">' + (isEn ? "My file" : "ملفي") + '</button></li>' : '') +
             '<li><button type="button" data-nav="problem">' + (isEn ? "A problem report" : "مشكلة بين منشأة وموظف") + '</button></li>' +

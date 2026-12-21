@@ -447,6 +447,7 @@ window.FA.realRegistrations = function (state, isEn) {
       detail: [
         [isEn ? "Trade name" : "الاسم التجاري", p.nameAr],
         [isEn ? "Activity" : "النشاط", p.activityAr],
+        [isEn ? "Facility type" : "نوع المنشأة", (window.FA.facilityTypeLabel ? window.FA.facilityTypeLabel(p.facilityType, isEn) : "") + (p.facilityType === "other" && p.facilityTypeOther ? " — " + p.facilityTypeOther : "")],
         [isEn ? "Current workers" : "عدد الموظفين الحالي", p.currentWorkers],
         [isEn ? "Markaz" : "المركز", zone(p.zoneId)],
         [isEn ? "Full address" : "العنوان بالكامل", p.address],

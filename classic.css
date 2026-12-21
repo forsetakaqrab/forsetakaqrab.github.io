@@ -5125,3 +5125,26 @@ html[data-palette="classic"] .theme-toggle{display:none!important}
 html[data-palette="classic"]{--accent:var(--teal-600,#0d9488);--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 /* the hero highlight carries the shimmer animation, which replaces the word-reveal animation, so it would sit at opacity 0 */
 .hero-title .hl.mp-word{opacity:1!important}
+
+/* --------------------------------------------------------------------------
+   سجّل ملفك: أول حاجة تظهر اختيار من اتنين، تارجتين كبار، ضغطة واحدة
+   -------------------------------------------------------------------------- */
+.reg-choice { padding-block: 26px 40px; }
+.reg-choice-title { font-size: clamp(1.3rem, 4.2vw, 1.85rem); font-weight: 900; line-height: 1.35; margin: 0 0 18px; color: var(--navy-900, #0f172a); }
+.reg-choice-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+@media (min-width: 760px) { .reg-choice-grid { grid-template-columns: 1fr 1fr; gap: 20px; } }
+.reg-choice-card {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+  width: 100%; min-height: 172px; padding: 22px 20px; text-align: start;
+  border: 1px solid var(--border-color, #e2e8f0); border-radius: 18px;
+  background: #fff; color: var(--navy-900, #0f172a);
+  box-shadow: 0 12px 30px -22px rgba(15, 23, 42, 0.45);
+  cursor: pointer; transition: transform .09s ease, box-shadow .16s ease;
+}
+.reg-choice-card:active { transform: scale(.985); }
+.reg-choice-card:focus-visible { outline: 3px solid var(--teal-500, #14b8a6); outline-offset: 2px; }
+.reg-choice-icon { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 14px; margin-bottom: 8px; background: var(--teal-50, #f0fdfa); color: var(--teal-700, #0f766e); }
+.reg-choice-factory .reg-choice-icon { background: #fff4e6; color: #b45309; }
+.reg-choice-label { font-size: 1.18rem; font-weight: 900; }
+.reg-choice-sub { font-size: .93rem; line-height: 1.55; color: var(--slate-500, #64748b); }
+.role-card[data-nav] { cursor: pointer; }
