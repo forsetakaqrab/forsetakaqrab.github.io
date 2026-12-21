@@ -303,6 +303,9 @@
     if (nav && window.MutationObserver) {
       new MutationObserver(function () { ensureTab(); }).observe(nav, { childList: true });
     }
+    /* الشارة لازم تبان حتى لو الصفحة اترسمت تاني بعد ما البيانات وصلت */
+    setTimeout(function () { ensureTab(); }, 1200);
+    setTimeout(function () { ensureTab(); }, 3000);
     document.addEventListener("click", function (e) {
       var b = e.target && e.target.closest ? e.target.closest("#ops-tabs [data-tab]") : null;
       if (!b) return;
@@ -500,6 +503,8 @@
     loadReports();
     var nav = document.getElementById("ops-tabs");
     if (nav && window.MutationObserver) new MutationObserver(function () { ensureTab(); }).observe(nav, { childList: true });
+    setTimeout(function () { ensureTab(); }, 1200);
+    setTimeout(function () { ensureTab(); }, 3000);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
