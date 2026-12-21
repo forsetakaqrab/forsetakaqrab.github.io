@@ -466,6 +466,8 @@ window.FA = window.FA || {};
       });
       var hidden = document.getElementById("req-reason");
       if (hidden) hidden.value = reasonBtn.getAttribute("data-value");
+      reqDraft()["req-reason"] = reasonBtn.getAttribute("data-value");
+      store.save();
       return;
     }
 
@@ -652,9 +654,60 @@ window.FA = window.FA || {};
     }
   });
 
+  /* ---- نموذج نشر الطلب: الإجابات تتحفظ عشان ما تضيعش لما الشاشة تتحدث ----
+     الشاشة بتتبني من جديد بعد أي تحديث أو تبديل تاب، والخانات اللي بتتكتب
+     ما كانش ليها مكان في الحالة، فكان كل اللي اتكتب بيضيع ويرجع فاضي. */
+  var REQ_FIELDS = {
+    "req-title": "title", "req-role": "roleId", "req-count": "neededCount", "req-exp": "experienceId",
+    "req-skills": "skills", "req-reason": "needReason", "req-salary": "salary", "req-salarytype": "salaryType",
+    "req-hours": "hours", "req-shift": "shiftId", "req-start": "startDate", "req-receiver": "receiver",
+    "req-address": "interviewAddress", "req-zone": "zoneId", "req-notes": "notes"
+  };
+  var REQ_LABELS = {
+    title: "المسمى الوظيفي", roleId: "التخصص", neededCount: "العدد المطلوب", skills: "المهارات الأساسية",
+    needReason: "سبب الحاجة للموظفين", salary: "قيمة الأجر", hours: "ساعات العمل", shiftId: "نظام الورديات",
+    startDate: "تاريخ استلام العمل", receiver: "مسؤول الاستقبال في المقابلة", interviewAddress: "عنوان المقابلة",
+    govId: "المحافظة", zoneId: "المركز"
+  };
+
+  function reqDraft() {
+    var st = store.getState();
+    if (!st.requestDraft) st.requestDraft = {};
+    return st.requestDraft;
+  }
+
+  function restoreReqDraft() {
+    var st = store.getState();
+    if (st.view !== "factory" || st.factoryTab !== "post") return;
+    var form = document.getElementById("post-request-form");
+    if (!form) return;
+    var rd = st.requestDraft || {};
+    Object.keys(REQ_FIELDS).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      var v = rd[id];
+      if (v === undefined || v === null) return;
+      if (String(el.value) !== String(v)) el.value = v;
+    });
+    var tr = form.querySelector('[name="transport"]');
+    if (tr && rd.transport !== undefined) tr.checked = !!rd.transport;
+    var ins = form.querySelector('[name="insurance"]');
+    if (ins && rd.insurance !== undefined) ins.checked = !!rd.insurance;
+    Array.prototype.forEach.call(form.querySelectorAll('[data-action="set-need-reason"]'), function (b) {
+      b.classList.toggle("active", !!rd["req-reason"] && b.getAttribute("data-value") === rd["req-reason"]);
+    });
+  }
+
+  if (window.MutationObserver) {
+    new MutationObserver(function () { restoreReqDraft(); }).observe(document.body, { childList: true, subtree: true });
+  }
+
   /* ------------------------- input / change ------------------------- */
   document.addEventListener("input", function (e) {
     var t = e.target;
+
+    if (t.id && REQ_FIELDS[t.id]) { reqDraft()[t.id] = t.value; store.save(); return; }
+    if (t.name === "transport" || t.name === "insurance") { reqDraft()[t.name] = t.checked; store.save(); return; }
 
     if (t.id === "bulk-count") { store.setBulkWorkersCount(t.value); return; }
     if (t.id === "filter-search") { store.updateFilters({ search: t.value }); return; }
@@ -737,6 +790,9 @@ window.FA = window.FA || {};
 
   document.addEventListener("change", function (e) {
     var t = e.target;
+
+    if (t.id && REQ_FIELDS[t.id]) { reqDraft()[t.id] = t.value; store.save(); return; }
+    if (t.name === "transport" || t.name === "insurance") { reqDraft()[t.name] = t.checked; store.save(); return; }
 
     if (t.id === "fu-worker-switch") { store.setActiveWorker(t.value); return; }
 
@@ -861,8 +917,10 @@ window.FA = window.FA || {};
         if (!val || String(val).trim() === "") missing.push(k);
       });
       if (missing.length) {
-        state.factoryErrors = missing.map(function (k) { return { field: k, msg: en ? "Required field: " + k : "حقل إلزامي: " + k }; });
-        toast(en ? "Fill all required fields (" + missing.length + ")." : "أكمل كل الحقول الإلزامية (" + missing.length + ").");
+        state.factoryErrors = missing.map(function (k) { return { field: k, msg: (en ? "Required field: " : "حقل إلزامي: ") + (REQ_LABELS[k] || k) }; });
+        var names = missing.slice(0, 3).map(function (k) { return REQ_LABELS[k] || k; }).join(en ? ", " : "، ");
+        var rest = missing.length > 3 ? (en ? " and " + (missing.length - 3) + " more" : " و" + (missing.length - 3) + " كمان") : "";
+        toast(en ? "Still missing: " + names + rest + "." : "ناقص: " + names + rest + ".");
         store.setFactoryTab("post");
         return;
       }
@@ -899,7 +957,30 @@ window.FA = window.FA || {};
       if (req.status === "held") {
         toast(en ? "Request " + req.id + " held for review: headcount is out of proportion to plant size." : "الطلب " + req.id + " معلّق للمراجعة: العدد المطلوب غير متناسب مع حجم المنشأة.");
       } else {
-        toast(en ? "Request " + req.id + " published — matching now." : "تم نشر الطلب " + req.id + " — جاري المطابقة.");
+        /* الطلب لازم يوصل لقاعدة المنصة، مش يفضل في المتصفح بس */
+        var fp = state.factoryProfile || {};
+        var pubRef = fp.regRef || fp.ref || ((state.requests || [])[0] || {}).id || "";
+        var zoneId = String(fd.get("zoneId") || "");
+        if (window.FA.jobsReal && pubRef) {
+          window.FA.jobsReal.publish({
+            facility_ref: String(pubRef),
+            facility_name: String(fp.nameAr || "").slice(0, 80),
+            facility_phone: String(fp.officerPhone || "").slice(0, 20),
+            role_text: String(fd.get("title") || "").slice(0, 60),
+            zone_id: zoneId,
+            zone_text: store.getZoneLabel ? store.getZoneLabel(zoneId) : "",
+            wage: Number(fd.get("salary")) || 0,
+            salary_type: fd.get("salaryType") === "daily" ? "daily" : "monthly",
+            workers_needed: Math.max(1, Math.min(200, Number(fd.get("neededCount")) || 1)),
+            hours: String(fd.get("hours") || "").slice(0, 60),
+            description: String(fd.get("notes") || fd.get("skills") || "").slice(0, 300),
+            status: "pending"
+          }, function () {});
+          toast(en ? "Request " + req.id + " sent to the admin — it goes live once approved." : "الطلب " + req.id + " وصل للإدارة، وهينزل على صفحة الوظائف أول ما تتوافق عليه.");
+        } else {
+          toast(en ? "Request " + req.id + " published — matching now." : "تم نشر الطلب " + req.id + " — جاري المطابقة.");
+        }
+        state.requestDraft = {};
       }
       return;
     }

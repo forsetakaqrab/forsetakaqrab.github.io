@@ -64,7 +64,14 @@ window.FA = window.FA || {};
     var gateBanner = notReady.length
       ? '<div class="alert alert-warn"><div><strong>' + (isEn ? "Factory data is incomplete." : "بيانات المنشأة غير مكتملة.") + '</strong><br />' +
         (isEn ? "A request can only be published after the factory file and its verification are complete. "
-              : "لا يمكن نشر الطلب إلا بعد استكمال ملف المنشأة وخطوات التحقق. ") + '</div>' +
+              : "لا يمكن نشر الطلب إلا بعد استكمال ملف المنشأة وخطوات التحقق. ") +
+        '<ul class="muted-sm" style="margin:8px 0 0;padding-inline-start:18px;">' +
+          notReady.slice(0, 8).map(function (e) { return '<li>' + e.msg + '</li>'; }).join("") +
+        '</ul>' +
+        (notReady.length > 8
+          ? '<span class="muted-sm">' + (isEn ? "and " + (notReady.length - 8) + " more." : "و" + (notReady.length - 8) + " كمان.") + '</span>'
+          : '') +
+        '</div>' +
         '<button type="button" class="btn btn-sm btn-primary" data-portal-tab="profile">' +
         (isEn ? "Complete factory data" : "استكمال بيانات المنشأة") + '</button></div>'
       : '<div class="alert alert-ok"><strong>' + (isEn ? "Factory file complete." : "ملف المنشأة مكتمل.") + '</strong> ' +
@@ -134,7 +141,10 @@ window.FA = window.FA || {};
         '</div>' +
         '<div class="btn-row" style="margin-top:16px;">' +
           '<button type="submit" class="btn btn-primary btn-lg">' + (isEn ? "Publish request & match" : "نشر الطلب وتشغيل المطابقة") + '</button>' +
-          '<span class="muted-sm">' + (isEn ? "Publishing requires a complete factory file." : "النشر يتطلب ملف منشأة مكتملاً.") + '</span>' +
+          '<span class="muted-sm">' + (notReady.length
+            ? (isEn ? "Before publishing, " + notReady.length + " items of the factory file are still needed — they are listed above."
+                    : "قبل النشر فاضل " + notReady.length + " بند في ملف المنشأة — مكتوبين فوق.")
+            : (isEn ? "Publishing requires a complete factory file." : "النشر يتطلب ملف منشأة مكتملاً.")) + '</span>' +
         '</div>' +
       '</form>';
 
