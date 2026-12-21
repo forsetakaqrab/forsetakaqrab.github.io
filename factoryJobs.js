@@ -142,6 +142,24 @@
       }).join("") + '</div></div>';
   }
 
+
+  /* بيانات الإعاقة بتظهر للمنشأة اللي الموظف قدّم عندها بس، وبشكل محترم */
+  function disLine(a, isEn) {
+    var d = a && a.worker_disability;
+    if (!d || !d.type) return "";
+    var typeMap = { motor: ["حركية", "Motor"], vision: ["بصرية", "Vision"], hearing: ["سمعية", "Hearing"], intellectual: ["ذهنية", "Intellectual"], other: ["أخرى", "Other"] };
+    var degMap = { light: ["بسيطة", "Mild"], medium: ["متوسطة", "Moderate"], severe: ["شديدة", "Severe"] };
+    var needMap = { ramp: ["منحدر", "Ramp"], lift: ["مصعد", "Lift"], bath: ["حمام مهيّأ", "Accessible bathroom"], transport: ["مواصلات", "Transport"], flex: ["ساعات مرنة", "Flexible hours"], tools: ["أدوات مساعدة", "Assistive tools"] };
+    var cardMap = { disability_card: ["بطاقة إعاقة", "Disability card"], habilitation: ["شهادة تأهيل", "Habilitation"], none: ["", ""] };
+    var t = typeMap[d.type] || [d.type, d.type];
+    var parts = [isEn ? t[1] : t[0]];
+    if (d.degree && degMap[d.degree]) parts.push(isEn ? degMap[d.degree][1] : degMap[d.degree][0]);
+    var needs = (d.needs || []).map(function (n) { return needMap[n] ? (isEn ? needMap[n][1] : needMap[n][0]) : ""; }).filter(Boolean);
+    if (needs.length) parts.push((isEn ? "needs: " : "محتاج: ") + needs.join(" · "));
+    if (d.card && cardMap[d.card] && cardMap[d.card][0]) parts.push(isEn ? cardMap[d.card][1] : cardMap[d.card][0]);
+    return '<span class="muted-sm" style="display:block;margin-top:4px;opacity:.9;">♿ ' + esc(parts.join(" · ")) + '</span>';
+  }
+
   function listHtml(state, isEn) {
     var ref = facilityRef(state);
     var rows = window.FA.jobsReal ? window.FA.jobsReal.mineCached(ref) : null;
@@ -225,6 +243,7 @@
         '<div style="flex:1 1 140px;">' +
           '<strong>' + esc(a.worker_name || "—") + '</strong>' +
           '<span class="muted-sm" style="display:block;">' + esc((job && job.role_text) || a.job_title || "") + (a.worker_ref ? " · " + esc(a.worker_ref) : "") + '</span>' +
+          disLine(a, isEn) +
         '</div>' +
         '<span class="badge ' + st.cls + '">' + st.label + '</span>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;width:100%;">' +
