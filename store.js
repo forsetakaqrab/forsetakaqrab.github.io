@@ -92,6 +92,8 @@ window.FA.facilityTypeLabel = function (id, isEn) {
       declared: false,
       /* what kind of work he is after — the first question on the form */
       workType: "", studyTime: "morning", daysPerWeek: "", comfortNote: "",
+      disType: "", disDegree: "", disCard: "",
+      needRamp: false, needLift: false, needBath: false, needTransport: false, needFlex: false, needTools: false,
       /* trial: the judge walk-through — prefilled, never saved */
       trial: false,
       /* legacy fields used by matching */
@@ -738,7 +740,22 @@ window.FA.facilityTypeLabel = function (id, isEn) {
         workType: d.workType || "any",
         studyTime: String(d.studyTime || ""),
         daysPerWeek: Number(d.daysPerWeek) || 0,
-        comfortNote: String(d.comfortNote || "").trim()
+        comfortNote: String(d.comfortNote || "").trim(),
+        /* بيانات الإعاقة: بتتخزن جوه الملف وبس، وبتظهر للمنشأة اللي قدّم عليها */
+        disability: d.workType === "disability" ? {
+          type: String(d.disType || ""),
+          degree: String(d.disDegree || ""),
+          card: String(d.disCard || ""),
+          needs: [
+            d.needRamp ? "ramp" : "",
+            d.needLift ? "lift" : "",
+            d.needBath ? "bath" : "",
+            d.needTransport ? "transport" : "",
+            d.needFlex ? "flex" : "",
+            d.needTools ? "tools" : ""
+          ].filter(Boolean),
+          note: String(d.comfortNote || "").trim()
+        } : null
       };
       /* a key that proves this record is his, so he can come back and correct it */
       var editKey = state.workerOnboarding.editKey || (function () {
