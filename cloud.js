@@ -203,10 +203,10 @@ window.FA = window.FA || {};
       "experienceYears", "prevWorkPlaces", "skillsAr", "availability", "workType", "village", "qualification",
       "expectedSalary", "gender", "birthDate", "education", "verified", "idChecked",
       "gpsLat", "gpsLng", "daysPerWeek", "studyTime", "comfortNote", "sameAsCard",
-      "editKey", "reviewed", "reviewedAt"],
+      "editKey", "reviewed", "reviewedAt", "status", "rejectReason", "reviewNote"],
     factory: ["factoryAr", "titleAr", "roleId", "neededCount", "zoneId", "salary",
       "salaryType", "hours", "shiftId", "startDate", "status", "skills", "facilityType"],
-    startup: ["name", "owner", "zoneId", "scope", "status"]
+    startup: ["name", "owner", "zoneId", "scope", "status", "rejectReason"]
   };
 
   function brief(kind, rec) {
