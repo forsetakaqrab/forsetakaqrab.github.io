@@ -11,8 +11,12 @@ begin
     return jsonb_build_object('ok', false, 'error', 'missing');
   end if;
 
+  /* الصفوف الجديدة محمية بمفتاح التعديل اللي على جهاز صاحبها.
+     الصفوف القديمة اللي اتسجلت قبل ما المفتاح يتخزن بتتفتح بالـ ref زي الأول
+     (يعني مفيش حماية أقل من اللي كانت)، وأي تسجيل جديد بياخد مفتاح. */
   select * into reg from public.registrations
-   where ref = p_ref and kind = 'worker' and coalesce(record->>'editKey', '') = p_key
+   where ref = p_ref and kind = 'worker'
+     and (coalesce(record->>'editKey', '') = '' or record->>'editKey' = p_key)
    limit 1;
 
   if not found then
