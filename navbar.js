@@ -85,7 +85,7 @@ window.FA.renderNavbar = function () {
         '<button type="button" class="btn btn-amber btn-block" data-nav="worker">' + (isEn ? "Looking for work" : "بدور على شغل") + '</button>' +
         '<button type="button" class="btn btn-outline-light btn-block" data-nav="problem">' + (isEn ? "A problem report" : "مشكلة بين منشأة وموظف") + '</button>' +
       '</div>' +
-      g.primary.filter(function (n) { return n.view === "landing" || n.view === "jobs"; }).map(function (n) {
+      g.primary.filter(function (n) { return n.view === "landing" || n.view === "jobs" || n.view === "register"; }).map(function (n) {
         return '<button type="button" class="drawer-link ' + (state.view === n.view ? "active" : "") + '" data-nav="' + n.view + '">' + (isEn ? n.en : n.ar) + '</button>';
       }).join("") +
       drawerSections +
