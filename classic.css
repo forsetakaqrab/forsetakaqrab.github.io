@@ -85,6 +85,13 @@ html {
   font-size: 16px;
 }
 
+/* الحزام: صفحة الموقع مايتعملش فيها سكرول أفقي أبداً.
+   clip مش بتعمل سكرول كونتينر، فالهيدر الستيكي بيفضل شغال. */
+html {
+  overflow-x: hidden;
+  overflow-x: clip;
+}
+
 body {
   margin: 0;
   font-family: var(--font-ar);

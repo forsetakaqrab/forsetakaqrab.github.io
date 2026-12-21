@@ -314,7 +314,7 @@ window.FA.renderWorkerFlow = function () {
 
   /* 1 — the card and his face: three photos, then the two things he types */
   var hpField =
-    '<div class="hp-wrap" aria-hidden="true" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden">' +
+    '<div class="hp-wrap" aria-hidden="true" style="position:absolute;inset-inline-start:0;top:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0;pointer-events:none">' +
       '<label>Website</label>' +
       '<input type="text" id="w-hp" data-worker-field="hp" name="website" tabindex="-1" autocomplete="off" value="' + (d.hp || "") + '" />' +
     '</div>';
