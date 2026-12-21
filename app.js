@@ -248,8 +248,38 @@ window.FA = window.FA || {};
     var bmcBlockBtn = t.closest("[data-bmc-id]");
     if (bmcBlockBtn) { store.selectBmcBlock(bmcBlockBtn.getAttribute("data-bmc-id")); return; }
 
+
+  /* بعد ما تدوس على تبويب في «المزيد»: افتح المزيد وروح للقسم اللي التبويب بيقوله */
+  function faGotoPortalTab(tabKey) {
+    var map = { profile: "بياناتك", post: "انشر طلبك", matching: "المرشحين" };
+    var want = map[tabKey];
+    if (want) {
+      var hs = document.querySelectorAll("#main-content .simple-step h2");
+      for (var i = 0; i < hs.length; i++) {
+        if (hs[i].textContent.trim() === want) {
+          var step = hs[i].closest(".simple-step") || hs[i];
+          step.style.scrollMarginTop = "70px";
+          step.scrollIntoView({ behavior: "smooth", block: "start" });
+          return;
+        }
+      }
+    }
+    var det = document.querySelector("#main-content details.portal-more");
+    if (det && !det.open) det.open = true;
+    var body = document.getElementById("portal-tab-body");
+    if (body) {
+      body.style.scrollMarginTop = "70px";
+      body.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
     var portalTab = t.closest("[data-portal-tab]");
-    if (portalTab) { store.setFactoryTab(portalTab.getAttribute("data-portal-tab")); return; }
+    if (portalTab) {
+      var tabKey = portalTab.getAttribute("data-portal-tab");
+      store.setFactoryTab(tabKey);
+      setTimeout(function () { faGotoPortalTab(tabKey); }, 140);
+      return;
+    }
 
     var jobsTab = t.closest("[data-jobs-tab]");
     if (jobsTab) { store.setJobsTab(jobsTab.getAttribute("data-jobs-tab")); return; }

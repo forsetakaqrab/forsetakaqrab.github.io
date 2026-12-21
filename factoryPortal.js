@@ -243,7 +243,8 @@ window.FA.renderFactoryPortal = function () {
   var moreHtml =
     '<details class="portal-more" style="margin:18px 0 8px;">' +
       '<summary style="cursor:pointer;font-weight:800;padding:12px 0;">' + (isEn ? "More" : "المزيد") + '</summary>' +
-      startHtml + kpiHtml + tabsHtml + tabBodyHtml +
+      startHtml + kpiHtml + tabsHtml +
+      '<div class="portal-tab-body" id="portal-tab-body">' + tabBodyHtml + '</div>' +
     '</details>';
 
   return (
