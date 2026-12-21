@@ -40,7 +40,7 @@
       '<div class="dm-panel"><div class="dm-controls">' +
       '<label>الصنعة المطلوبة<select data-dm="trade">' + opts(TRADES, "لحام") + '</select></label>' +
       '<label>مركز المنشأة<select data-dm="place">' + opts(Object.keys(PLACES), "سوهاج") + '</select></label>' +
-      '<label>أقل خبرة<select data-dm="years"><option value="0">أي خبرة</option><option value="3">٣ سنين+</option><option value="5">٥ سنين+</option></select></label></div>' +
+      '<label>أقل خبرة<select data-dm="years"><option value="0">مش فارقة</option><option value="3">٣ سنين+</option><option value="5">٥ سنين+</option></select></label></div>' +
       '<div id="dm-results" class="dm-results">' + results("لحام", "سوهاج", 0) + '</div>' +
       '<p class="dm-note">⚠️ عرض تجريبي ببيانات وهمية (أسماء ومراكز تقريبية) — مش أشخاص حقيقيين. الدرجة = الصنعة + الخبرة + القرب + التوفّر.</p>' +
       '<div class="dm-cta"><button type="button" class="btn btn-primary btn-lg" data-action="start-factory">سجّل منشأتك وشوف المرشحين الحقيقيين</button></div></div></div></section>';

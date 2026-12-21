@@ -1,0 +1,18 @@
+/* خانة الخبرة: تجربة أو أكتر، كل واحدة بمكانها وحرفتها ومدتها */
+.exp-wrap { border: 1px solid var(--border-color, #e2e8f0); border-radius: 14px; padding: 14px; background: #fbfcfd; }
+.exp-wrap.has-error { border-color: #f0b4ab; background: #fff8f7; }
+.exp-title { font-size: .9rem; font-weight: 800; color: var(--navy-900, #0f172a); margin-bottom: 10px; }
+.exp-hint { font-weight: 600; color: var(--slate-400, #94a3b8); font-size: .8rem; }
+.exp-entry { background: #fff; border: 1px solid #eef2f5; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+.exp-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.exp-num { font-size: .8rem; font-weight: 800; color: var(--slate-500, #64748b); }
+.exp-del {
+  margin-inline-start: auto; background: none; border: 0; padding: 2px 4px;
+  font: inherit; font-size: .78rem; font-weight: 700; color: #b42318; text-decoration: underline; cursor: pointer;
+}
+.exp-dur { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.exp-unit { display: flex; flex-direction: column; gap: 4px; }
+.exp-unit > span { font-size: .76rem; font-weight: 700; color: var(--slate-500, #64748b); }
+.exp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 4px; }
+.exp-total { margin-top: 10px; font-size: .86rem; font-weight: 800; color: #0f766e; }
+.exp-first-note { font-size: .88rem; color: var(--slate-500, #64748b); }

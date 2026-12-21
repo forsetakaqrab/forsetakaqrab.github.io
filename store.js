@@ -33,6 +33,22 @@ window.FA.facilityTypeLabel = function (id, isEn) {
   var STORAGE_KEY = "forsatak_aqrab_state_v4";
   var TRIAL_CARD = "data:image/png;base64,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";  var listeners = [];
 
+  /* تجارب الشغل: قايمة واحدة، ومجموع مددها هو عدد سنين الخبرة */
+  function experiencesOf(d) {
+    var list = (d && Array.isArray(d.experiences)) ? d.experiences : [];
+    return list.filter(function (x) { return x && (x.place || x.roleId || Number(x.years) || Number(x.months)); });
+  }
+  function totalExperienceYears(d) {
+    if (d && d.firstJob) return 0;
+    var months = 0;
+    experiencesOf(d).forEach(function (x) { months += (Number(x.years) || 0) * 12 + (Number(x.months) || 0); });
+    if (!months) return Number(d && d.experienceYears) || 0;
+    return Math.round((months / 12) * 10) / 10;
+  }
+  window.FA = window.FA || {};
+  window.FA.totalExperienceYears = totalExperienceYears;
+  window.FA.experiencesOf = experiencesOf;
+
   function emptyWorkerDraft() {
     return {
       /* 1 identity */
@@ -50,9 +66,11 @@ window.FA.facilityTypeLabel = function (id, isEn) {
       gpsLat: null, gpsLng: null, gpsCaptured: false,
       availability: "immediate", availabilityUpdatedAt: "",
       /* 3 trade */
-      roleId: "prod_operator", experienceYears: 3, lastFactory: "",
+      roleId: "prod_operator", experienceYears: "", lastFactory: "",
       /* 4 previous work (optional) */
       prevWorkPlaces: "", prevFields: [{ roleId: "", duration: "" }],
+      /* تجارب الشغل: مكان + حرفة + مدة، ومجموعها هو عدد سنين الخبرة */
+      experiences: [], firstJob: false,
       leaveReason: "", skillsInput: "", referenceName: "", referencePhone: "",
       certificate: null, skillVideo: null, skillTestPassed: false,
       /* 4 expectations */
@@ -284,7 +302,10 @@ window.FA.facilityTypeLabel = function (id, isEn) {
       errs.push({ field: "city", msg: isEn ? "Write your village or nearest landmark, since you do not live at the card address." : "اكتب قريتك أو أقرب علامة، بما إنك مش ساكن في عنوان البطاقة." });
     }
     if (!d.roleId) errs.push({ field: "roleId", msg: isEn ? "Write your trade in your own words." : "اكتب صنعتك بكلامك." });
-    if (d.experienceYears === "" || d.experienceYears === null || d.experienceYears === undefined || isNaN(Number(d.experienceYears))) errs.push({ field: "experienceYears", msg: isEn ? "Write how many years you have worked — 0 if this is your first job." : "اكتب شغلت كام سنة بالأرقام — 0 لو ده أول شغل ليك." });
+    /* الخبرة: يا إما «ده أول شغل ليا»، يا إما تجربة واحدة على الأقل بمكانها ومدتها */
+    var expList = experiencesOf(d);
+    var expOk = !!d.firstJob || expList.some(function (x) { return !!String(x.place || "").trim() && (Number(x.years) || Number(x.months)); });
+    if (!expOk) errs.push({ field: "experiences", msg: isEn ? "Add where you worked before and for how long, or tick «this is my first job»." : "اكتب اشتغلت فين وقعدت قد إيه، أو اختار «ده أول شغل ليا»." });
     if (!/^01[0125][0-9]{8}$/.test(String(d.phone || "").replace(/\s/g, ""))) errs.push({ field: "phone", msg: isEn ? "Enter a valid Egyptian mobile number (11 digits)." : "أدخل رقم موبايل مصري صحيح (11 رقماً يبدأ بـ 010/011/012/015)." });
     if (!d.declared) errs.push({ field: "declared", msg: isEn ? "Tick that everything you wrote is true." : "علّم إن كل اللي كتبته صح." });
     return errs;
@@ -642,8 +663,11 @@ window.FA.facilityTypeLabel = function (id, isEn) {
         roleId: d.roleId,
         skillsAr: parsedSkills,
         skillsEn: parsedSkills,
-        experienceYears: Number(d.experienceYears) || 0,
-        prevWorkPlaces: String(d.prevWorkPlaces || "").trim(),
+        experienceYears: totalExperienceYears(d),
+        prevWorkPlaces: experiencesOf(d).map(function (x) { return String(x.place || "").trim(); }).filter(Boolean).join(" / ") || String(d.prevWorkPlaces || "").trim(),
+        experiences: experiencesOf(d).map(function (x) {
+          return { place: String(x.place || "").trim(), roleId: x.roleId || "", years: Number(x.years) || 0, months: Number(x.months) || 0 };
+        }),
         prevFields: (Array.isArray(d.prevFields) ? d.prevFields : [])
           .filter(function (r) { return !!(r && r.roleId); })
           .map(function (r) {

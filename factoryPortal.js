@@ -368,9 +368,19 @@ function renderMatchingTab(state, activeReq, isEn) {
               '<div class="meta-chips">' +
                 '<span class="meta-chip">📍 ' + (wDist === null ? store.getZoneLabel(w.zoneId) : store.formatDistance(w, isEn) + ' — ' + store.getZoneLabel(w.zoneId)) + '</span>' +
                 '<span class="meta-chip">🛠 ' + w.experienceYears + ' ' + (isEn ? "yrs exp" : "سنوات خبرة") + '</span>' +
-                (w.prevWorkPlaces
-                  ? '<span class="meta-chip">🏭 ' + (isEn ? "Worked before: " : "اشتغل قبل كدا: ") + String(w.prevWorkPlaces).replace(/[<>&"]/g, "") + '</span>'
-                  : '') +
+                (Array.isArray(w.experiences) && w.experiences.length
+                  ? w.experiences.map(function (x) {
+                      var bits = [];
+                      if (x.place) bits.push(String(x.place).replace(/[<>&"]/g, ""));
+                      if (x.roleId && store.getRoleLabel) bits.push(store.getRoleLabel(x.roleId));
+                      var dur = (Number(x.years) || 0) ? (Number(x.years) + (isEn ? "y" : "س")) : "";
+                      if (Number(x.months)) dur += (dur ? " " : "") + Number(x.months) + (isEn ? "m" : "ش");
+                      if (dur) bits.push(dur);
+                      return '<span class="meta-chip">🏭 ' + bits.join(" · ") + '</span>';
+                    }).join("")
+                  : (w.prevWorkPlaces
+                    ? '<span class="meta-chip">🏭 ' + (isEn ? "Worked before: " : "اشتغل قبل كدا: ") + String(w.prevWorkPlaces).replace(/[<>&"]/g, "") + '</span>'
+                    : '')) +
                 '<span class="meta-chip">🕒 ' + store.getShiftLabel(w.shiftId) + '</span>' +
                 (w.availableNow && store.availabilityFresh(w)
                   ? '<span class="badge badge-teal">' + (isEn ? "Available Now" : "متاح فوراً") + '</span>'

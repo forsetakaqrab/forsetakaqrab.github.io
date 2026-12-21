@@ -416,6 +416,61 @@ window.FA.renderWorkerFlow = function () {
     '</div>'
   );
 
+  /* الخبرة: مكان الشغل والحرفة والمدة — مش رقم واحد ولا ليستة جاهزة */
+  function expEntry(x, i, en) {
+    var roles = (data.roles || []).concat(spec.extraRoles || []);
+    var opts = '<option value="">' + (en ? "Choose the trade" : "اختار الحرفة") + '</option>' +
+      roles.map(function (r) {
+        return '<option value="' + r.id + '"' + (x.roleId === r.id ? " selected" : "") + '>' + (en ? r.en : r.ar) + '</option>';
+      }).join("");
+    var months = ['<option value="">' + (en ? "months" : "شهور") + '</option>'];
+    for (var m = 1; m <= 11; m++) months.push('<option value="' + m + '"' + (Number(x.months) === m ? " selected" : "") + '>' + m + '</option>');
+
+    return '<div class="exp-entry" data-exp-row="' + i + '">' +
+      '<div class="exp-head">' +
+        '<span class="exp-num">' + (en ? "Experience " : "تجربة ") + (i + 1) + '</span>' +
+        (i > 0 ? '<button type="button" class="exp-del" data-exp-del="' + i + '">' + (en ? "Remove" : "امسحها") + '</button>' : '') +
+      '</div>' +
+      '<input type="text" class="form-control" data-exp="place" data-exp-idx="' + i + '" value="' + esc(x.place || "") + '" placeholder="' + (en ? "Where did you work? e.g. a packaging factory in Tahta" : "اشتغلت فين؟ مثال: مصنع تعبئة في طهطا") + '" />' +
+      '<select class="form-control" data-exp="roleId" data-exp-idx="' + i + '" style="margin-top:8px;">' + opts + '</select>' +
+      '<div class="exp-dur">' +
+        '<label class="exp-unit"><span>' + (en ? "Years" : "سنين") + '</span>' +
+          '<input type="number" inputmode="numeric" min="0" max="50" class="form-control ltr-input" data-exp="years" data-exp-idx="' + i + '" value="' + (x.years === 0 || x.years ? x.years : "") + '" placeholder="0" /></label>' +
+        '<label class="exp-unit"><span>' + (en ? "Months" : "شهور") + '</span>' +
+          '<select class="form-control" data-exp="months" data-exp-idx="' + i + '">' + months.join("") + '</select></label>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function experienceBlock() {
+    var list = (Array.isArray(d.experiences) ? d.experiences : []);
+    if (d.firstJob) {
+      return '<div class="exp-wrap" style="margin-top:12px;">' +
+        '<div class="exp-first-note">' + (isEn ? "First job — no experience yet." : "ده أول شغل ليا — مفيش خبرة سابقة.") +
+          ' <button type="button" class="link-btn" data-exp-first="0">' + (isEn ? "I do have experience" : "لأ، عندي خبرة") + '</button></div>' +
+        '</div>';
+    }
+    if (!list.length) list = [{ place: "", roleId: "", years: "", months: "" }];
+    var total = window.FA.totalExperienceYears ? window.FA.totalExperienceYears(d) : 0;
+    var totalTxt = "";
+    if (total > 0) {
+      var yrs = Math.floor(total), mos = Math.round((total - yrs) * 12);
+      totalTxt = isEn
+        ? "Total: " + (yrs ? yrs + (yrs === 1 ? " year" : " years") : "") + (mos ? (yrs ? " and " : "") + mos + " months" : "")
+        : "إجمالي الخبرة: " + (yrs ? yrs + " سنين" : "") + (mos ? (yrs ? " و" : "") + mos + " شهور" : "");
+    }
+    return '<div class="exp-wrap' + (v.hasError(errs, "experiences") ? " has-error" : "") + '" style="margin-top:12px;">' +
+      '<div class="exp-title">' + (isEn ? "Your experience" : "خبرتك") + ' <span class="exp-hint">' + (isEn ? "(optional)" : "(اختياري)") + '</span></div>' +
+      list.map(function (x, i) { return expEntry(x, i, isEn); }).join("") +
+      '<div class="exp-actions">' +
+        '<button type="button" class="btn btn-outline btn-sm" data-exp-add="1">' + (isEn ? "+ Add another experience" : "+ ضيف تجربة تانية") + '</button>' +
+        '<button type="button" class="link-btn" data-exp-first="1">' + (isEn ? "This is my first job" : "ده أول شغل ليا") + '</button>' +
+      '</div>' +
+      (totalTxt ? '<div class="exp-total">' + totalTxt + '</div>' : "") +
+      v.fieldError(errs, "experiences", isEn) +
+    '</div>';
+  }
+
   /* 3 — his trade: everything typed, no lists to open */
   var sec3 = sec("٣", isEn ? "Your trade" : "صنعتك",
     isEn ? "Pick the closest answer from each list. Everything after the trade is optional." : "اختار أقرب حاجة من كل قائمة. وكل اللي بعد الصنعة اختياري.",
@@ -425,21 +480,14 @@ window.FA.renderWorkerFlow = function () {
         '<input id="w-role" type="text" class="form-control" data-worker-field="roleText" data-worker-pick="role" value="' + esc(d.roleText || roleLabel(d.roleId)) + '" placeholder="' + (isEn ? "e.g. packaging worker" : "مثال: موظف تعبئة وتغليف") + '" />',
         "roleId", isEn ? "Factory, shop, restaurant, clinic — pick the closest to your work." : "منشأة، محل، مطعم، عيادة — اختار أقرب حاجة لشغلك.") +
     '</div>' +
-    '<div class="' + (d.workType === "daily" ? "grid-2" : "") + '" style="gap:14px;margin-top:12px;">' +
-      fg(isEn ? "Experience" : "الخبرة", true,
-        '<input id="w-exp" type="number" inputmode="numeric" min="0" max="60" class="form-control ltr-input" data-worker-field="experienceYears" value="' + (d.experienceYears === "" || d.experienceYears === null || d.experienceYears === undefined ? "" : d.experienceYears) + '" placeholder="' + (isEn ? "0" : "0") + '" />',
-        "experienceYears", isEn ? "Pick the number of years — 0 if this is your first job." : "اختار عدد السنين — 0 لو ده أول شغل ليك.") +
-      (d.workType === "daily"
-        ? fg(isEn ? "How many days a week?" : "كام يوم في الأسبوع؟", true,
+    experienceBlock() +
+    (d.workType === "daily"
+      ? '<div style="margin-top:12px;">' +
+          fg(isEn ? "How many days a week?" : "كام يوم في الأسبوع؟", true,
             '<input id="w-days" type="number" inputmode="numeric" min="1" max="7" class="form-control ltr-input" data-worker-field="daysPerWeek" value="' + (d.daysPerWeek === "" || d.daysPerWeek === null || d.daysPerWeek === undefined || Number(d.daysPerWeek) === 0 ? "" : d.daysPerWeek) + '" placeholder="' + (isEn ? "1 – 7" : "من 1 لـ 7") + '" />',
             "daysPerWeek", isEn ? "You picked daily work, so say how many days you want." : "انت اخترت شغل باليومية، فقول عايز كام يوم.")
-        : "") +
-    '</div>' +
-    '<div style="margin-top:12px;">' +
-      fg(isEn ? "Where did you work before?" : "اشتغلت فين قبل كدا", false,
-        '<input id="w-prev" type="text" class="form-control" data-worker-field="prevWorkPlaces" value="' + esc(d.prevWorkPlaces || "") + '" placeholder="' + (isEn ? "e.g. a packaging factory in Tahta" : "مثال: مصنع تعبئة في طهطا") + '" />',
-        "prevWorkPlaces", isEn ? "Optional — the last place, and what you did there." : "اختياري — آخر مكان اشتغلت فيه، وكنت بتعمل إيه.") +
-    '</div>' +
+        + '</div>'
+      : "") +
     '<div style="margin-top:12px;">' +
       fg(isEn ? "Qualification" : "المؤهل", false,
         '<select id="w-edu" class="form-control" data-worker-field="education">' +

@@ -407,6 +407,16 @@ window.FA.realRegistrations = function (state, isEn) {
         [isEn ? "Experience" : "الخبرة", (Number(w.experienceYears) || 0) + (isEn ? " years" : " سنة")],
         [isEn ? "Skills" : "المهارات", (w.skillsAr || []).join("، ")],
         [isEn ? "Last workplace" : "آخر مكان عمل", w.prevWorkPlaces],
+        [isEn ? "Experience entries" : "تجارب الشغل", (Array.isArray(w.experiences) ? w.experiences : []).map(function (x) {
+          var bits = [];
+          if (x.place) bits.push(x.place);
+          if (x.roleId && S.getRoleLabel) bits.push(S.getRoleLabel(x.roleId));
+          var dur = [];
+          if (Number(x.years)) dur.push(Number(x.years) + (isEn ? "y" : "س"));
+          if (Number(x.months)) dur.push(Number(x.months) + (isEn ? "m" : "ش"));
+          if (dur.length) bits.push(dur.join(" "));
+          return bits.join(" — ");
+        }).filter(Boolean).join(" / ")],
         [isEn ? "Expected monthly pay" : "الراتب المتوقع", w.expectedSalary ? w.expectedSalary + (isEn ? " EGP" : " جنيه") : ""],
         [isEn ? "Availability" : "الجاهزية", S.getAvailabilityLabel(w.availability)],
         [isEn ? "Kind of work wanted" : "نوع الشغل المطلوب", regWorkType(w.workType, isEn)],
