@@ -3,6 +3,25 @@
    ========================================================================== */
 window.FA = window.FA || {};
 
+/* never let a missing field reach the screen as "undefined" */
+function faSafeLabel(fn, id) {
+  if (typeof fn !== "function") return "";
+  var v;
+  try { v = fn(id); } catch (e) { v = ""; }
+  if (v === undefined || v === null) return "";
+  v = String(v);
+  if (v === "undefined" || v === "null" || v === "NaN") return "";
+  return v;
+}
+function faSafeText(v) {
+  if (v === undefined || v === null) return "";
+  var s = String(v);
+  if (s === "undefined" || s === "null" || s === "NaN") return "";
+  return s;
+}
+window.FA.faSafeLabel = faSafeLabel;
+window.FA.faSafeText = faSafeText;
+
 window.FA.renderFactoryPortal = function () {
   var state = window.FA.store.getState();
   var t = window.FA.t;
@@ -341,8 +360,17 @@ function renderMatchingTab(state, activeReq, isEn) {
           var score = item.match.score;
           var stageMeta = getStageMeta(item.stage, isEn);
           var wDist = store.distanceKmFor(w);
-          var initials = (isEn ? w.nameEn : w.nameAr).split(" ").slice(0, 2).map(function (p) { return p[0]; }).join("");
-          var skills = isEn ? w.skillsEn : w.skillsAr;
+          var wName = faSafeText(isEn ? (w.nameEn || w.nameAr) : (w.nameAr || w.nameEn));
+          var initials = wName ? wName.trim().split(/\s+/).slice(0, 2).map(function (p) { return p.charAt(0); }).join("") : "؟";
+          var skills = isEn ? (w.skillsEn || w.skillsAr) : (w.skillsAr || w.skillsEn);
+          if (!Array.isArray(skills)) skills = [];
+          var wRole = faSafeLabel(store.getRoleLabel, w.roleId);
+          var wZone = faSafeLabel(store.getZoneLabel, w.zoneId);
+          var wShift = faSafeLabel(store.getShiftLabel, w.shiftId);
+          var wYears = (typeof window.FA.totalExperienceYears === "function")
+            ? window.FA.totalExperienceYears(w)
+            : (Number(w.experienceYears) || 0);
+          var wContact = [faSafeText(w.phone), faSafeText(w.id)].filter(Boolean).join(" • ");
           return (
             '<div class="candidate-card">' +
               '<div class="candidate-top">' +
@@ -350,13 +378,13 @@ function renderMatchingTab(state, activeReq, isEn) {
                   '<div class="avatar-badge">' + initials + '</div>' +
                   '<div>' +
                     '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
-                      '<strong style="font-size:1.03rem;">' + (isEn ? w.nameEn : w.nameAr) + '</strong>' +
+                      '<strong style="font-size:1.03rem;">' + (wName || "—") + '</strong>' +
                       (w.verified
                         ? '<span class="badge badge-emerald">' + window.FA.icons.check + ' ' + (isEn ? "Verified ID · sample" : "موثّق الهوية · مثال") + '</span>'
                         : '<button type="button" class="badge badge-amber" data-action="verify-worker" data-worker-id="' + w.id + '" style="cursor:pointer;">' + (isEn ? "Verify Data" : "تأكيد التحقق الآن") + '</button>') +
                     '</div>' +
-                    '<div style="font-size:0.88rem;color:var(--teal-700);font-weight:700;margin-top:2px;">' + store.getRoleLabel(w.roleId) + '</div>' +
-                    '<div style="font-size:0.8rem;color:var(--text-muted);margin-top:2px;">' + w.phone + ' • ' + w.id + '</div>' +
+                    (wRole ? '<div style="font-size:0.88rem;color:var(--teal-700);font-weight:700;margin-top:2px;">' + wRole + '</div>' : '') +
+                    (wContact ? '<div style="font-size:0.8rem;color:var(--text-muted);margin-top:2px;">' + wContact + '</div>' : '') +
                   '</div>' +
                 '</div>' +
                 '<div class="match-ring ' + (score < 75 ? "medium" : "") + '">' +
@@ -366,8 +394,8 @@ function renderMatchingTab(state, activeReq, isEn) {
               '</div>' +
 
               '<div class="meta-chips">' +
-                '<span class="meta-chip">📍 ' + (wDist === null ? store.getZoneLabel(w.zoneId) : store.formatDistance(w, isEn) + ' — ' + store.getZoneLabel(w.zoneId)) + '</span>' +
-                '<span class="meta-chip">🛠 ' + w.experienceYears + ' ' + (isEn ? "yrs exp" : "سنوات خبرة") + '</span>' +
+                '<span class="meta-chip">📍 ' + (wDist === null ? (wZone || "—") : store.formatDistance(w, isEn) + (wZone ? ' — ' + wZone : '')) + '</span>' +
+                '<span class="meta-chip">🛠 ' + (wYears > 0 ? wYears + ' ' + (isEn ? "yrs exp" : "سنوات خبرة") : (isEn ? "No experience yet" : "لسه مفيش خبرة")) + '</span>' +
                 (Array.isArray(w.experiences) && w.experiences.length
                   ? w.experiences.map(function (x) {
                       var bits = [];
@@ -376,12 +404,12 @@ function renderMatchingTab(state, activeReq, isEn) {
                       var dur = (Number(x.years) || 0) ? (Number(x.years) + (isEn ? "y" : "س")) : "";
                       if (Number(x.months)) dur += (dur ? " " : "") + Number(x.months) + (isEn ? "m" : "ش");
                       if (dur) bits.push(dur);
-                      return '<span class="meta-chip">🏭 ' + bits.join(" · ") + '</span>';
+                      return bits.length ? '<span class="meta-chip">🏭 ' + bits.join(" · ") + '</span>' : '';
                     }).join("")
                   : (w.prevWorkPlaces
                     ? '<span class="meta-chip">🏭 ' + (isEn ? "Worked before: " : "اشتغل قبل كدا: ") + String(w.prevWorkPlaces).replace(/[<>&"]/g, "") + '</span>'
                     : '')) +
-                '<span class="meta-chip">🕒 ' + store.getShiftLabel(w.shiftId) + '</span>' +
+                (wShift ? '<span class="meta-chip">🕒 ' + wShift + '</span>' : '') +
                 (w.availableNow && store.availabilityFresh(w)
                   ? '<span class="badge badge-teal">' + (isEn ? "Available Now" : "متاح فوراً") + '</span>'
                   : '') +
@@ -390,7 +418,7 @@ function renderMatchingTab(state, activeReq, isEn) {
                     ' — ' + store.availabilityAge(w) + (isEn ? " days" : " يوم") + '</span>'
                   : '') +
                 (w.military && w.military !== "not_applicable" && w.military !== ""
-                  ? '<span class="meta-chip">🎖 ' + (isEn ? "Military: " : "التجنيد: ") + store.getMilitaryLabel(w.military) + '</span>'
+                  ? '<span class="meta-chip">🎖 ' + (isEn ? "Military: " : "التجنيد: ") + faSafeLabel(store.getMilitaryLabel, w.military) + '</span>'
                   : '') +
                 (w.idBack && w.liveness
                   ? '<span class="meta-chip">🪪 ' + (isEn ? "Card 2 sides + photo" : "بطاقة وجهين + صورة") + '</span>'
@@ -399,7 +427,7 @@ function renderMatchingTab(state, activeReq, isEn) {
                   ? '<span class="meta-chip">✅ ' + (isEn ? "Trade tasks confirmed" : "مهام الصنعة مقرة") + '</span>'
                   : '') +
                 (w.leaveReason
-                  ? '<span class="meta-chip">↩ ' + (isEn ? "Left last job: " : "سبب ترك آخر شغل: ") + store.getLeaveReasonLabel(w.leaveReason) + '</span>'
+                  ? '<span class="meta-chip">↩ ' + (isEn ? "Left last job: " : "سبب ترك آخر شغل: ") + faSafeLabel(store.getLeaveReasonLabel, w.leaveReason) + '</span>'
                   : '') +
                 (w.healthNotes
                   ? '<span class="meta-chip">🩺 ' + (isEn ? "Health note: " : "ملاحظة صحية: ") + String(w.healthNotes).replace(/[<>&"]/g, "") + '</span>'
@@ -607,10 +635,13 @@ function renderPipelineTab(state, activeReq, isEn) {
                 : list.map(function (w) {
                     var nextStage = st.key === "new" ? "contacted" : st.key === "contacted" ? "attended" : st.key === "attended" ? "hired" : null;
                     var nextLabel = st.key === "new" ? (isEn ? "Mark contacted" : "تم التواصل") : st.key === "contacted" ? (isEn ? "Attended interview" : "حضر المقابلة") : (isEn ? "Mark hired" : "تأكيد التعيين");
+                    var pName = faSafeText(isEn ? (w.nameEn || w.nameAr) : (w.nameAr || w.nameEn)) || "—";
+                    var pRole = faSafeLabel(store.getRoleLabel, w.roleId);
+                    var pDist = store.formatDistance(w, isEn);
                     return (
                       '<div class="pipeline-mini-card">' +
-                        '<div style="font-weight:800;font-size:0.9rem;">' + (isEn ? w.nameEn : w.nameAr) + '</div>' +
-                        '<div style="font-size:0.78rem;color:var(--text-secondary);margin:3px 0 8px;">' + store.getRoleLabel(w.roleId) + ' • ' + store.formatDistance(w, isEn) + '</div>' +
+                        '<div style="font-weight:800;font-size:0.9rem;">' + pName + '</div>' +
+                        '<div style="font-size:0.78rem;color:var(--text-secondary);margin:3px 0 8px;">' + [pRole, faSafeText(pDist)].filter(Boolean).join(' • ') + '</div>' +
                         (nextStage
                           ? '<button type="button" class="btn btn-sm btn-outline" style="width:100%;" data-pipeline-action="' + nextStage + '" data-worker-id="' + w.id + '">' + nextLabel + '</button>'
                           : followUpBtn(w.id, activeReq && activeReq.id, isEn, true)) +

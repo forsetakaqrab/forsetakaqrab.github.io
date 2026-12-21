@@ -404,7 +404,10 @@ window.FA.realRegistrations = function (state, isEn) {
         [isEn ? "Address on the card" : "عنوان البطاقة", w.cardAddress],
         [isEn ? "Lives at the card address" : "ساكن في عنوان البطاقة", regYes(w.sameAsCard !== false, isEn)],
         [isEn ? "Trade" : "الصنعة", S.getRoleLabel(w.roleId)],
-        [isEn ? "Experience" : "الخبرة", (Number(w.experienceYears) || 0) + (isEn ? " years" : " سنة")],
+        [isEn ? "Experience" : "الخبرة", (function () {
+          var yrs = (window.FA && typeof window.FA.totalExperienceYears === "function") ? window.FA.totalExperienceYears(w) : (Number(w.experienceYears) || 0);
+          return yrs ? yrs + (isEn ? " years" : " سنة") : (isEn ? "First job" : "أول شغل");
+        })()],
         [isEn ? "Skills" : "المهارات", (w.skillsAr || []).join("، ")],
         [isEn ? "Last workplace" : "آخر مكان عمل", w.prevWorkPlaces],
         [isEn ? "Experience entries" : "تجارب الشغل", (Array.isArray(w.experiences) ? w.experiences : []).map(function (x) {

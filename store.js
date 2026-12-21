@@ -181,8 +181,9 @@ window.FA.facilityTypeLabel = function (id, isEn) {
 
   /* ---------------- label helpers ---------------- */
   function pick(list, id, lang) {
+    if (id === undefined || id === null || id === "") return "";
     var item = (list || []).find(function (x) { return x.id === id; });
-    if (!item) return id;
+    if (!item) return String(id);
     return lang === "en" ? item.en : item.ar;
   }
   function getZoneLabel(zoneId) { return pick(window.FA.data.markaz, zoneId, state.lang); }

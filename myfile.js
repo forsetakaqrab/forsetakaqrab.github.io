@@ -71,7 +71,11 @@
           (w.reviewed ? '<span class="badge">' + (isEn ? "reviewed" : "اتُراجع") + (w.reviewedAt ? " · " + w.reviewedAt : "") + '</span>' : '') +
         '</div>' +
         row(isEn ? "Trade" : "الصنعة", role) +
-        row(isEn ? "Experience" : "الخبرة", (w.experienceYears || 0) + (isEn ? " yrs" : " سنة")) +
+        row(isEn ? "Experience" : "الخبرة", (function () {
+          var yrs = (typeof window.FA.totalExperienceYears === "function") ? window.FA.totalExperienceYears(w) : (Number(w.experienceYears) || 0);
+          if (!yrs) return isEn ? "First job" : "أول شغل";
+          return yrs + (isEn ? " yrs" : " سنة");
+        })()) +
         (Array.isArray(w.experiences) && w.experiences.length
           ? '<div class="exp-saved">' + w.experiences.map(function (x) {
               var dur = (x.years ? x.years + (isEn ? "y" : "س") : "") + (x.months ? " " + x.months + (isEn ? "m" : "ش") : "");
