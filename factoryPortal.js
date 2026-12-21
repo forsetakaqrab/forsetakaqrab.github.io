@@ -150,8 +150,8 @@ window.FA.renderFactoryPortal = function () {
   /* Count only the core factory details, not the publishing checklist, so the
      sample profile reads as "ready" instead of "13 items missing". */
   var fp0 = state.factoryProfile;
-  var missing = [fp0.nameAr, fp0.registryNo, fp0.address, fp0.activityAr, fp0.currentWorkers, fp0.officerName]
-    .filter(function (v) { return !v || String(v).trim() === ""; }).length;
+  /* نفس شرط النشر بالظبط، عشان الرقم هنا يطابق اللي فاضل فعلاً */
+  var missing = window.FA.store.validateFactory(fp0).length;
   var openRequests = state.requests.filter(function (r) { return r.status !== "completed"; }).length;
   var startSteps = [
     {
