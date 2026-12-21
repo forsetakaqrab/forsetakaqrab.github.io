@@ -193,7 +193,7 @@
       '<p class="rv-sub">وصل في ' + esc(fmt(r.created_at)) + '</p>' +
       '<div class="rv-fields">' + rowsHtml + '</div>' +
       photoNote +
-      (r.kind === "worker" && rec.nationalId
+      ((r.kind === "worker" && rec.nationalId && !field("الرقم القومي", rec.nationalId))
         ? '<p class="rv-hint">الرقم القومي اللي كتبه: ' + esc(rec.nationalId) + '</p>'
         : "") +
       '<div class="rv-actions">' +
