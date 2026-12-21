@@ -1,0 +1,37 @@
+/* تسجيل المنشأة: تلات خطوات، عمود واحد، خانات كبيرة */
+.fs-head { margin-bottom: 14px; }
+.fs-progress { display: flex; align-items: center; gap: 6px; margin: 0 0 14px; }
+.fs-step { display: flex; align-items: center; gap: 6px; opacity: .55; }
+.fs-step.on, .fs-step.done { opacity: 1; }
+.fs-dot {
+  width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+  background: #f1f5f9; color: #475569; font-size: .8rem; font-weight: 800; border: 1px solid #dbe3e9;
+}
+.fs-step.on .fs-dot { background: #0f766e; color: #fff; border-color: #0f766e; }
+.fs-step.done .fs-dot { background: #eef7f5; color: #0f766e; border-color: #b9e0d9; }
+.fs-name { font-size: .8rem; font-weight: 800; color: #1e293b; }
+.fs-line { flex: 1; height: 1px; background: #e2e8f0; min-width: 12px; }
+.fs-card { background: #fff; border: 1px solid #e6ebef; border-radius: 16px; padding: 16px; }
+.fs-title { font-size: 1.05rem; font-weight: 800; margin: 0 0 12px; color: #0f172a; }
+.fs-field { display: block; margin-bottom: 14px; }
+.fs-label { display: block; font-size: .84rem; font-weight: 800; color: #334155; margin-bottom: 6px; }
+.fs-req { font-style: normal; font-size: .7rem; font-weight: 800; color: #b42318; background: #fff7f6; border: 1px solid #fca5a5; border-radius: 999px; padding: 1px 7px; }
+.fs-opt { font-style: normal; font-size: .7rem; font-weight: 700; color: #64748b; }
+.fs-input {
+  width: 100%; box-sizing: border-box; min-height: 46px; padding: 10px 12px;
+  border: 1px solid #dbe3e9; border-radius: 11px; font: inherit; font-size: .95rem; background: #fff;
+}
+.fs-input:focus { outline: 2px solid #b9e0d9; border-color: #0f766e; }
+.fs-bad .fs-input { border-color: #fca5a5; background: #fff8f7; }
+.fs-err { margin: 0 0 12px; padding: 9px 12px; border-radius: 10px; background: #fff7f6; border: 1px solid #fca5a5; color: #b42318; font-size: .84rem; font-weight: 700; }
+.fs-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
+.fs-actions .btn { min-height: 48px; }
+.fs-more { margin: 4px 0 10px; border: 1px dashed #cbd5e1; border-radius: 12px; padding: 10px 12px; }
+.fs-more summary { cursor: pointer; font-size: .84rem; font-weight: 800; color: #475569; }
+.fs-more[open] summary { margin-bottom: 10px; }
+.fs-note { margin: 12px 0 0; font-size: .8rem; color: #64748b; }
+.fs-done { background: #fff; border: 1px solid #b9e0d9; border-radius: 16px; padding: 20px; text-align: center; }
+.fs-tick { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #eef7f5; color: #0f766e; font-size: 1.3rem; font-weight: 800; }
+.fs-done h2 { font-size: 1.1rem; font-weight: 800; margin: 10px 0 6px; color: #0f172a; }
+.fs-done p { margin: 0 0 14px; color: #475569; font-size: .9rem; line-height: 1.8; }
+.fs-done-actions { display: flex; justify-content: center; }

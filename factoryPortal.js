@@ -24,6 +24,11 @@ window.FA.faSafeText = faSafeText;
 
 window.FA.renderFactoryPortal = function () {
   var state = window.FA.store.getState();
+  /* منشأة جديدة لسه مش مقبولة: تلات خطوات بس، وبعد القبول بتفتح الشاشة الكاملة */
+  if (state.view === "factory" && window.FA.renderFactorySignup &&
+      (state.factoryProfile || {}).status !== "approved") {
+    return window.FA.renderFactorySignup(state, state.lang === "en");
+  }
   var t = window.FA.t;
   var data = window.FA.data;
   var isEn = state.lang === "en";
