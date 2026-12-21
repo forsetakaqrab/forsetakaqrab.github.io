@@ -85,14 +85,23 @@ window.FA.renderTrainingView = function () {
       (isEn ? "When a program opens it appears here with its weeks, seats and certificate."
             : "أول ما يفتح برنامج، هيظهر هنا بعدد أسابيعه ومقاعده والشهادة اللي بتطلع منه.") + '</p></div>';
   }
+  var R = window.FA.requests;
+  var myTraining = R ? R.trainingCached() : [];
   var programCards = (spec.trainingPrograms || []).map(function (p) {
-    var en = state.enrollments.find(function (e) { return e.programId === p.id; });
-    var btn = !en
+    var row = null;
+    for (var i = 0; i < myTraining.length; i++) {
+      if (myTraining[i] && String(myTraining[i].program_id) === String(p.id)) row = myTraining[i];
+    }
+    var st = row ? String(row.status || "pending") : "";
+    var btn = !row
       ? '<button type="button" class="btn btn-primary btn-block" data-enroll="' + p.id + '">' + (isEn ? "Join program" : "التحق بالبرنامج") + '</button>'
-      : en.status === "enrolled"
-        ? '<button type="button" class="btn btn-outline btn-block" data-complete-training="' + p.id + '">' + (isEn ? "Mark as completed" : "سجّل الإتمام") + '</button>'
-        : '<div class="cert-stub"><span class="badge badge-emerald">' + (isEn ? "Certificate issued" : "تم إصدار الشهادة") + '</span>' +
-          '<span class="cert-code">' + en.certificateCode + '</span></div>';
+      : st === "pending"
+        ? '<div class="badge badge-amber">' + (isEn ? "Request pending review" : "الطلب في الانتظار") + '</div>'
+        : st === "accepted"
+          ? '<div class="badge badge-teal">' + (isEn ? "Accepted — we will call you" : "مقبول — هيتم التواصل معاك") + '</div>'
+          : st === "done"
+            ? '<div class="cert-stub"><span class="badge badge-emerald">' + (isEn ? "Program completed" : "خلصت البرنامج") + '</span></div>'
+            : '<div class="badge badge-amber">' + (isEn ? "Request declined" : "الطلب مرفوض") + '</div>';
     return '<article class="card train-card">' +
       '<div class="train-head"><span class="badge badge-teal">' + (isEn ? p.levelEn : p.levelAr) + '</span>' +
         '<span class="muted-sm">' + p.weeks + (isEn ? " weeks" : " أسابيع") + ' • ' + p.seats + (isEn ? " seats" : " مقعداً") + '</span></div>' +
@@ -103,12 +112,16 @@ window.FA.renderTrainingView = function () {
     '</article>';
   }).join("");
 
-  var mine = state.enrollments.length
-    ? '<div class="card"><h2 class="card-title">' + (isEn ? "My programs" : "برامجي التدريبية") + '</h2><div class="apps-list">' +
-      state.enrollments.map(function (e) {
-        return '<div class="app-row"><div><strong>' + (isEn ? e.titleEn : e.titleAr) + '</strong>' +
-          '<span class="muted-sm">' + (e.status === "certified" ? (isEn ? "Certificate: " : "الشهادة: ") + e.certificateCode : (isEn ? "In progress" : "جارٍ التدريب")) + '</span></div>' +
-          '<span class="badge ' + (e.status === "certified" ? "badge-emerald" : "badge-amber") + '">' + (e.status === "certified" ? (isEn ? "Certified" : "موثق") : (isEn ? "Enrolled" : "ملتحق")) + '</span></div>';
+  var statusAr = { pending: "في انتظار المراجعة", accepted: "مقبول", declined: "مرفوض", done: "خلصت" };
+  var statusEn = { pending: "Pending review", accepted: "Accepted", declined: "Declined", done: "Completed" };
+  var mine = myTraining.length
+    ? '<div class="card"><h2 class="card-title">' + (isEn ? "My requests" : "طلباتي في التدريب") + '</h2><div class="apps-list">' +
+      myTraining.map(function (e) {
+        var st = String(e.status || "pending");
+        return '<div class="app-row"><div><strong>' + (e.program_title || e.program_id) + '</strong>' +
+          '<span class="muted-sm">' + String(e.created_at || "").slice(0, 10) + '</span></div>' +
+          '<span class="badge ' + (st === "pending" ? "badge-amber" : st === "declined" ? "badge-amber" : "badge-emerald") + '">' +
+          (isEn ? (statusEn[st] || st) : (statusAr[st] || st)) + '</span></div>';
       }).join("") + '</div></div>'
     : "";
 
@@ -146,18 +159,20 @@ window.FA.renderSupportView = function () {
       '<div class="form-group" style="margin-top:12px;"><label class="form-label" for="sp-body">' + (isEn ? "Details" : "التفاصيل") + ' <span class="req-mark">*</span></label>' +
         '<textarea id="sp-body" name="body" rows="4" class="form-control" required></textarea></div>' +
       '<div class="btn-row" style="margin-top:14px;"><button type="submit" class="btn btn-primary">' + (isEn ? "Send ticket" : "إرسال التذكرة") + '</button>' +
-        '<span class="muted-sm">' + (isEn ? "Saved locally in this demo." : "تُحفظ محلياً في هذا العرض التجريبي.") + '</span></div>' +
+        '<span class="muted-sm">' + (isEn ? "Goes to the platform team and you can follow it here." : "تتسجل في قاعدة المنصة وتتابعها من هنا.") + '</span></div>' +
     '</form>';
 
-  var list = state.tickets.length
+  var myTickets = window.FA.requests ? window.FA.requests.ticketsCached() : [];
+  var list = myTickets.length
     ? '<div class="card"><h2 class="card-title">' + (isEn ? "My tickets" : "تذاكري") + '</h2><div class="apps-list">' +
-      state.tickets.map(function (t) {
+      myTickets.map(function (t) {
         var cat = spec.supportCategories.find(function (c) { return c.id === t.category; });
-        return '<div class="app-row"><div><strong>' + t.subject + '</strong>' +
-          '<span class="muted-sm">' + t.id + ' • ' + (cat ? (isEn ? cat.en : cat.ar) : t.category) + ' • ' + t.createdAt + '</span></div>' +
-          '<div class="row-actions"><span class="badge ' + (t.status === "open" ? "badge-amber" : "badge-emerald") + '">' +
-            (t.status === "open" ? (isEn ? "Open" : "مفتوحة") : (isEn ? "Answered" : "تم الرد")) + '</span>' +
-          (t.status === "open" ? '<button type="button" class="btn btn-sm btn-outline" data-resolve-ticket="' + t.id + '">' + (isEn ? "Mark answered" : "تم الرد") + '</button>' : '') +
+        var st = String(t.status || "open");
+        return '<div class="app-row"><div><strong>' + (t.subject || "") + '</strong>' +
+          '<span class="muted-sm">' + String(t.created_at || "").slice(0, 10) + ' • ' + (cat ? (isEn ? cat.en : cat.ar) : (t.category || "")) + '</span>' +
+          (t.reply ? '<span class="muted-sm">' + (isEn ? "Reply: " : "الرد: ") + t.reply + '</span>' : '') + '</div>' +
+          '<div class="row-actions"><span class="badge ' + (st === "open" ? "badge-amber" : st === "closed" ? "badge-emerald" : "badge-teal") + '">' +
+            (st === "open" ? (isEn ? "Open" : "مفتوحة") : st === "closed" ? (isEn ? "Closed" : "مقفولة") : (isEn ? "Answered" : "تم الرد")) + '</span>' +
           '</div></div>';
       }).join("") + '</div></div>'
     : '<div class="empty-state"><h3>' + (isEn ? "No tickets yet" : "لا توجد تذاكر بعد") + '</h3></div>';
@@ -215,7 +230,18 @@ window.FA.renderExchangeView = function () {
   var isEn = state.lang === "en";
   var data = window.FA.data;
 
-  var cards = state.exchangeListings.map(function (l) {
+  var realOffers = window.FA.requests ? window.FA.requests.publicCached() : [];
+  var cards = realOffers.map(function (o) {
+    return '<article class="card ex-card">' +
+      '<div class="train-head"><span class="badge badge-teal">' + (o.role_text || store.getRoleLabel(o.role_id)) + '</span>' +
+        '<span class="badge badge-emerald">' + (isEn ? "Approved by the platform" : "موافق عليه من المنصة") + '</span></div>' +
+      '<h3 class="card-title">' + (o.facility_name || (isEn ? "Factory offer" : "عرض منشأة")) + '</h3>' +
+      '<div class="ex-meta"><strong>' + (o.surplus || 0) + '</strong> ' + (isEn ? "available workers" : "موظف متاح") + ' • ' + store.getZoneLabel(o.zone_id) + '</div>' +
+      (o.period ? '<p class="muted-sm">' + o.period + '</p>' : '') +
+      (o.note ? '<p class="muted-sm">' + o.note + '</p>' : '') +
+      '<button type="button" class="btn btn-outline btn-sm" data-exchange-request="' + o.id + '">' + (isEn ? "Request these workers" : "طلب هذه العمالة") + '</button>' +
+    '</article>';
+  }).join("") + state.exchangeListings.map(function (l) {
     return '<article class="card ex-card">' +
       '<div class="train-head"><span class="badge badge-teal">' + store.getRoleLabel(l.roleId) + '</span>' +
         (l.verified ? '<span class="badge badge-emerald">' + (isEn ? "Verified factory" : "منشأة موثق") + '</span>' : '<span class="badge badge-amber">' + (isEn ? "Pending check" : "قيد التحقق") + '</span>') + '</div>' +
@@ -250,12 +276,17 @@ window.FA.renderExchangeView = function () {
       '<div class="btn-row" style="margin-top:14px;"><button type="submit" class="btn btn-primary">' + (isEn ? "Publish listing" : "نشر العرض") + '</button></div>' +
     '</form>';
 
-  var reqs = state.exchangeRequests.length
-    ? '<div class="card" style="margin-top:18px;"><h2 class="card-title">' + (isEn ? "My requests" : "طلباتي على العمالة") + '</h2><div class="apps-list">' +
-      state.exchangeRequests.map(function (r) {
-        return '<div class="app-row"><div><strong>' + r.factoryName + '</strong>' +
-          '<span class="muted-sm">' + r.id + ' • ' + r.needed + (isEn ? " workers" : " موظف") + '</span></div>' +
-          '<span class="badge badge-amber">' + (isEn ? "Pending approval" : "بانتظار الموافقة") + '</span></div>';
+  var myOffers = window.FA.requests ? window.FA.requests.offersCached() : [];
+  var offerStatusAr = { pending: "في انتظار موافقة المنصة", approved: "منشور في التبادل", rejected: "مرفوض" };
+  var offerStatusEn = { pending: "Waiting for platform approval", approved: "Published in the exchange", rejected: "Rejected" };
+  var reqs = myOffers.length
+    ? '<div class="card" style="margin-top:18px;"><h2 class="card-title">' + (isEn ? "My offers" : "عروضي") + '</h2><div class="apps-list">' +
+      myOffers.map(function (r) {
+        var st = String(r.status || "pending");
+        return '<div class="app-row"><div><strong>' + (r.role_text || store.getRoleLabel(r.role_id)) + ' — ' + store.getZoneLabel(r.zone_id) + '</strong>' +
+          '<span class="muted-sm">' + String(r.created_at || "").slice(0, 10) + ' • ' + (r.surplus || 0) + (isEn ? " workers" : " موظف") + '</span></div>' +
+          '<span class="badge ' + (st === "approved" ? "badge-emerald" : st === "rejected" ? "badge-amber" : "badge-teal") + '">' +
+          (isEn ? (offerStatusEn[st] || st) : (offerStatusAr[st] || st)) + '</span></div>';
       }).join("") + '</div></div>'
     : "";
 

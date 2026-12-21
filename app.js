@@ -612,7 +612,20 @@ window.FA = window.FA || {};
     }
 
     var enrollBtn = t.closest("[data-enroll]");
-    if (enrollBtn) { store.enrollTraining(enrollBtn.getAttribute("data-enroll")); toast(isEn() ? "Enrolled in the program." : "تم الالتحاق بالبرنامج."); return; }
+    if (enrollBtn) {
+      var pid = enrollBtn.getAttribute("data-enroll");
+      var prog = (window.FA.spec.trainingPrograms || []).filter(function (p) { return String(p.id) === String(pid); })[0];
+      var rq = window.FA.requests;
+      if (!rq) { toast(isEn() ? "Try again in a moment." : "جرب تاني بعد لحظة."); return; }
+      if (!rq.who().ref) { toast(isEn() ? "Register as a worker first, then join the program." : "سجّل كموظف الأول وبعدين التحق بالبرنامج."); return; }
+      enrollBtn.disabled = true;
+      rq.submitTraining(pid, prog ? (isEn() ? prog.enTitle : prog.arTitle) : pid, function (r) {
+        var ok = r && r.ok && r.data && r.data.ok;
+        toast(ok ? (isEn() ? "Request sent to the platform." : "تم إرسال الطلب للمنصة.") : (isEn() ? "Could not send the request." : "مقدرناش نرسل الطلب، جرب تاني."));
+        if (!ok) enrollBtn.disabled = false;
+      });
+      return;
+    }
 
     var compBtn = t.closest("[data-complete-training]");
     if (compBtn) {
@@ -901,11 +914,19 @@ window.FA = window.FA || {};
         toast(en ? "Enter a valid Egyptian mobile." : "أدخل رقماً مصرياً صحيحاً.");
         return;
       }
-      var tk = store.createTicket({
+      var rq2 = window.FA.requests;
+      if (!rq2) { toast(en ? "Try again in a moment." : "جرب تاني بعد لحظة."); return; }
+      var sbtn = form.querySelector('button[type="submit"]');
+      if (sbtn) sbtn.disabled = true;
+      rq2.submitTicket({
         category: sfd.get("category"), name: sfd.get("name"), phone: sfd.get("phone"),
         subject: sfd.get("subject"), body: sfd.get("body")
+      }, function (r) {
+        var ok = r && r.ok && r.data && r.data.ok;
+        toast(ok ? (en ? "Ticket sent to the support team." : "تم إرسال التذكرة لفريق الدعم.")
+                : (en ? "Could not send the ticket, try again." : "مقدرناش نرسل التذكرة، جرب تاني."));
+        if (ok) form.reset(); else if (sbtn) sbtn.disabled = false;
       });
-      toast(en ? "Ticket " + tk.id + " created." : "تم إنشاء التذكرة " + tk.id + ".");
       return;
     }
 
@@ -939,15 +960,25 @@ window.FA = window.FA || {};
     if (form.id === "exchange-form") {
       var efd = new FormData(form);
       if (!efd.get("surplus") || !efd.get("period")) { toast(en ? "Fill the required fields." : "أكمل الحقول الإلزامية."); return; }
-      store.addExchangeListing({
-        factoryAr: store.getState().factoryProfile.nameAr,
-        zoneId: efd.get("zoneId"),
-        roleId: efd.get("roleId"),
+      var rq3 = window.FA.requests;
+      if (!rq3) { toast(en ? "Try again in a moment." : "جرب تاني بعد لحظة."); return; }
+      var roleId = String(efd.get("roleId") || "");
+      var roleObj = (window.FA.data.roles || []).concat(window.FA.spec.extraRoles || []).filter(function (r) { return String(r.id) === roleId; })[0];
+      var ebtn = form.querySelector('button[type="submit"]');
+      if (ebtn) ebtn.disabled = true;
+      rq3.submitOffer({
+        roleId: roleId,
+        roleText: roleObj ? (en ? roleObj.en : roleObj.ar) : roleId,
         surplus: efd.get("surplus"),
+        zoneId: efd.get("zoneId"),
         period: efd.get("period"),
         note: efd.get("note") || ""
+      }, function (r) {
+        var ok = r && r.ok && r.data && r.data.ok;
+        toast(ok ? (en ? "Offer sent — it appears in the exchange after platform approval." : "تم إرسال العرض — هيظهر في التبادل بعد موافقة المنصة.")
+                : (en ? "Could not send the offer, try again." : "مقدرناش نرسل العرض، جرب تاني."));
+        if (ok) form.reset(); else if (ebtn) ebtn.disabled = false;
       });
-      toast(en ? "Surplus listing published." : "تم نشر عرض الفائض.");
       return;
     }
 
