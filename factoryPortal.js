@@ -77,8 +77,8 @@ window.FA.renderFactoryPortal = function () {
       '</div>' +
       '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">' +
         '<span class="badge badge-emerald">' + (isEn ? "Prototype: real signup, simulated checks" : "نموذج أولي: التسجيل حقيقي والفحوص محاكاة") + '</span>' +
-        '<button type="button" class="btn btn-primary" data-portal-tab="post">' +
-          (isEn ? "+ Post a hiring request" : "+ انشر طلب عمالة") +
+        '<button type="button" class="btn btn-primary" data-portal-tab="myjobs">' +
+          (isEn ? "+ Post a hiring need" : "+ انشر احتياج عمالة") +
         '</button>' +
         '<button type="button" class="btn btn-outline-light" data-nav="worker">' +
           (isEn ? "See the worker sign-up" : "شوف تسجيل الموظف") +
