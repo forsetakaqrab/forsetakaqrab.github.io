@@ -115,6 +115,26 @@ window.FA = window.FA || {};
   function register(body, cb) {
     if (cooled()) { cb({ ok: false, cooldown: true }); return; }
     var rec = body.record || {};
+    /* حقول الإعاقة بتيجي من مسودة الفورم (المسار: شغل يناسب إعاقتي) */
+    try {
+      var draft = (window.FA && window.FA.store && window.FA.store.getState().workerOnboarding || {}).draft || {};
+      if (draft.workType === "disability") {
+        rec.disability = {
+          type: String(draft.disType || ""),
+          degree: String(draft.disDegree || ""),
+          card: String(draft.disCard || ""),
+          needs: [
+            draft.needRamp ? "ramp" : "",
+            draft.needLift ? "lift" : "",
+            draft.needBath ? "bath" : "",
+            draft.needTransport ? "transport" : "",
+            draft.needFlex ? "flex" : "",
+            draft.needTools ? "tools" : ""
+          ].filter(Boolean),
+          note: String(draft.comfortNote || "").trim()
+        };
+      }
+    } catch (e) {}
     /* كل تسجيل جديد بيوصل «قيد المراجعة» لحد ما الإدارة تقبله */
     if (body.kind === "worker" || body.kind === "factory") rec.status = "pending";
     else if (!rec.status) rec.status = "pending";
