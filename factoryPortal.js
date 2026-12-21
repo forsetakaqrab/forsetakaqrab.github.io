@@ -58,6 +58,7 @@ window.FA.renderFactoryPortal = function () {
     ? (ratedWorkers.reduce(function (sum, w) { return sum + w.qualityRating; }, 0) / ratedWorkers.length).toFixed(1)
     : "4.8";
   var fuCounts = store.followUpCounts();
+  var myJobsOpen = window.FA.myJobsCount ? window.FA.myJobsCount(state) : 0;
   var fuUnrated = state.placements.filter(function (p) { return !p.factoryRating; }).length;
 
   var topbarHtml =
@@ -126,6 +127,8 @@ window.FA.renderFactoryPortal = function () {
       '<button type="button" class="portal-tab-btn ' + (state.factoryTab === "pipeline" ? "active" : "") + '" data-portal-tab="pipeline">' + (isEn ? "4. Hiring follow-up" : "4. متابعة التوظيف") + '</button>' +
       '<button type="button" class="portal-tab-btn ' + (state.factoryTab === "followup" ? "active" : "") + '" data-portal-tab="followup">' + (isEn ? "5. After the hire" : "5. بعد التعيين") +
         (fuCounts.open ? ' <span class="tab-dot">' + fuCounts.open + '</span>' : '') + '</button>' +
+      '<button type="button" class="portal-tab-btn ' + (state.factoryTab === "myjobs" ? "active" : "") + '" data-portal-tab="myjobs">' + (isEn ? "6. My jobs" : "6. وظائفي") +
+        (myJobsOpen ? ' <span class="tab-dot">' + myJobsOpen + '</span>' : '') + '</button>' +
     '</div>';
 
   var tabBodyHtml = "";
@@ -137,6 +140,8 @@ window.FA.renderFactoryPortal = function () {
     tabBodyHtml = window.FA.renderFactoryProfileTab(state, isEn);
   } else if (state.factoryTab === "followup") {
     tabBodyHtml = renderFollowUpTab(state, isEn);
+  } else if (state.factoryTab === "myjobs") {
+    tabBodyHtml = window.FA.renderMyJobsTab ? window.FA.renderMyJobsTab(state, isEn) : "";
   } else {
     tabBodyHtml = renderPipelineTab(state, activeReq, isEn);
   }

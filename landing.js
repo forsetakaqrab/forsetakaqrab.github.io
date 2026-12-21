@@ -19,6 +19,32 @@ function faHomeNumbers(state) {
   return { jobs: (state.jobPosts || []).length, workers: (state.workers || []).length, zones: 0 };
 }
 
+/* الوظيفة الحقيقية: اللي منشأة نشرتها على المنصة، بتظهر هنا زي ما هي */
+function faEsc(v) {
+  var t = (v === undefined || v === null) ? "" : String(v);
+  if (t === "undefined" || t === "null") t = "";
+  return t.replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
+}
+
+function faRealJobCard(j, isEn) {
+  return '<article class="job-card job-card-simple" data-spot>' +
+    '<div class="job-head">' +
+      '<div><h3 class="job-title">' + faEsc(j.role_text) + '</h3>' +
+      '<div class="job-factory">' + faEsc(j.facility_name) + '</div></div>' +
+      '<span class="badge badge-emerald">' + (isEn ? "Live" : "منشورة") + '</span>' +
+    '</div>' +
+    '<div class="job-facts">' +
+      '<div><span>' + (isEn ? "Pay" : "الأجر") + '</span><strong>' + Number(j.wage || 0).toLocaleString("en-US") +
+        (isEn ? " EGP / month" : " ج.م / شهر") + '</strong></div>' +
+      '<div><span>' + (isEn ? "Area" : "المنطقة") + '</span><strong>' + faEsc(j.zone_text || "—") + '</strong></div>' +
+      '<div><span>' + (isEn ? "Openings" : "عدد المطلوب") + '</span><strong>' + (Number(j.workers_needed) || 1) + '</strong></div>' +
+      '<div><span>' + (isEn ? "Hours" : "ساعات العمل") + '</span><strong>' + faEsc(j.hours || "—") + '</strong></div>' +
+    '</div>' +
+    (j.description ? '<p class="muted-sm" style="margin:0 0 10px;">' + faEsc(j.description) + '</p>' : "") +
+    '<button type="button" class="btn btn-primary btn-block" data-nav="jobs">' + (isEn ? "See this job" : "شوف الوظيفة") + '</button>' +
+  '</article>';
+}
+
 window.FA.renderLandingView = function () {
   var state = window.FA.store.getState();
   var store = window.FA.store;
@@ -76,8 +102,16 @@ window.FA.renderLandingView = function () {
       '</div>' +
     '</section>';
 
-  /* ---------------- the latest jobs, and nothing else ---------------- */
-  var jobs = (state.jobPosts || []).slice(0, 4);
+  /* ---------------- the latest jobs, and nothing else ----------------
+     الوظائف الحقيقية اللي منشآت نشرتها على المنصة بتيجي الأول (الأحدث فوق)،
+     ولو لسه مفيش، بنعرض الأمثلة اللي في الموقع وهي معلّمة «مثال» بوضوح. */
+  var realJobs = (window.FA.jobsReal && window.FA.jobsReal.cached()) || [];
+  var samples = (window.FA.spec && window.FA.spec.jobPosts) || [];
+  var shown = realJobs.slice(0, 4).map(function (j) { return { real: j }; });
+  if (shown.length < 4) {
+    samples.slice(0, 4 - shown.length).forEach(function (j) { shown.push({ sample: j }); });
+  }
+  var jobs = shown;
   var jobsHtml =
     '<section class="section" id="jobs-strip">' +
       '<div class="container">' +
@@ -97,12 +131,14 @@ window.FA.renderLandingView = function () {
           '<button type="button" class="btn btn-outline" data-nav="demo">' +
           (isEn ? "See a sample (demo data)" : "شوف مثال تجريبي (بيانات وهمية)") + '</button></div>') +
         '<div class="jobs-grid" data-stagger>' +
-          jobs.map(function (j) {
+          jobs.map(function (item) {
+            if (item.real) return faRealJobCard(item.real, isEn);
+            var j = item.sample;
             return '<article class="job-card job-card-simple" data-spot>' +
               '<div class="job-head">' +
                 '<div><h3 class="job-title">' + store.getRoleLabel(j.roleId) + '</h3>' +
                 '<div class="job-factory">' + (isEn ? j.factoryEn : j.factoryAr) + '</div></div>' +
-                (j.verified ? '<span class="badge badge-emerald">' + (isEn ? "Reviewed" : "اتُراجع") + '</span>' : '') +
+                '<span class="badge badge-amber">' + (isEn ? "Sample" : "مثال") + '</span>' +
               '</div>' +
               '<div class="job-facts">' +
                 '<div><span>' + (isEn ? "Pay" : "الأجر") + '</span><strong>' + Number(j.salary).toLocaleString("en-US") +

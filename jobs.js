@@ -3,6 +3,59 @@
    ========================================================================== */
 window.FA = window.FA || {};
 
+/* وظيفة حقيقية منشورة من منشأة على المنصة، متحوّلة لشكل الكارت اللي الصفحة بتفهمه */
+function faJ(v) {
+  var t = (v === undefined || v === null) ? "" : String(v);
+  if (t === "undefined" || t === "null") t = "";
+  return t.replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
+}
+
+function faRealJobToCard(j) {
+  return {
+    id: "RJOB-" + j.id,
+    real: true,
+    realId: j.id,
+    roleId: "",
+    roleText: j.role_text || "",
+    factoryAr: j.facility_name || "",
+    factoryEn: j.facility_name || "",
+    govId: "sohag",
+    zoneId: j.zone_id || "",
+    count: Number(j.workers_needed) || 1,
+    salary: Number(j.wage) || 0,
+    salaryType: j.salary_type || "monthly",
+    shiftId: "",
+    hours: j.hours || "",
+    transport: false,
+    insurance: false,
+    experienceId: "",
+    skillsAr: [],
+    skillsEn: [],
+    description: j.description || "",
+    reason: "",
+    startDate: "",
+    interviewAddress: "",
+    receiverAr: "",
+    receiverEn: "",
+    verified: false,
+    postedAt: String(j.created_at || "").slice(0, 10)
+  };
+}
+
+/* كل الوظائف اللي بتتعرض: الحقيقية الأول (الأحدث فوق)، وبعدين اللي على الجهاز،
+   وبعدين الأمثلة اللي في الموقع — والأمثلة معلّمة «مثال» عشان محدش يفتكرها حقيقية. */
+function faAllJobPosts(state) {
+  var real = ((window.FA.jobsReal && window.FA.jobsReal.cached()) || []).map(faRealJobToCard);
+  var local = (state.jobPosts || []).slice();
+  var samples = (((window.FA.spec || {}).jobPosts) || []).map(function (j) {
+    var c = {};
+    for (var k in j) if (Object.prototype.hasOwnProperty.call(j, k)) c[k] = j[k];
+    c.__sample = true;
+    return c;
+  });
+  return real.concat(local, samples);
+}
+
 window.FA.renderJobsView = function () {
   var state = window.FA.store.getState();
   var spec = window.FA.spec;
@@ -12,7 +65,8 @@ window.FA.renderJobsView = function () {
   var d = state.workerOnboarding.draft;
   var profileReady = !!(d.nameAr && /^01[0125][0-9]{8}$/.test(String(d.phone || "").replace(/\s/g, "")));
 
-  var list = state.jobPosts.filter(function (j) {
+  var allPosts = faAllJobPosts(state);
+  var list = allPosts.filter(function (j) {
     if (f.zoneId !== "all" && j.zoneId !== f.zoneId) return false;
     if (f.roleId !== "all" && j.roleId !== f.roleId) return false;
     if (f.shiftId !== "all" && j.shiftId !== f.shiftId) return false;
@@ -23,7 +77,7 @@ window.FA.renderJobsView = function () {
     }
     return true;
   }).map(function (j) {
-    return { job: j, score: profileReady ? store.scoreJob(d, j) : null };
+    return { job: j, score: (profileReady && !j.real) ? store.scoreJob(d, j) : null };
   });
 
   var applied = {};
@@ -37,7 +91,7 @@ window.FA.renderJobsView = function () {
 
   var tabs =
     '<div class="portal-tabs">' +
-      '<button type="button" class="portal-tab-btn ' + (state.jobsTab === "browse" ? "active" : "") + '" data-jobs-tab="browse">' + (isEn ? "Open jobs" : "الوظائف المتاحة") + ' · ' + state.jobPosts.length + '</button>' +
+      '<button type="button" class="portal-tab-btn ' + (state.jobsTab === "browse" ? "active" : "") + '" data-jobs-tab="browse">' + (isEn ? "Open jobs" : "الوظائف المتاحة") + ' · ' + allPosts.length + '</button>' +
       '<button type="button" class="portal-tab-btn ' + (state.jobsTab === "mine" ? "active" : "") + '" data-jobs-tab="mine">' + (isEn ? "My applications" : "طلباتي") + ' · ' + state.applications.length + '</button>' +
       '<button type="button" class="portal-tab-btn ' + (state.jobsTab === "work" ? "active" : "") + '" data-jobs-tab="work">' + (isEn ? "My job & follow-up" : "شغلي ومتابعتي") + ' · ' + myPlacements.length +
         (myOpenFollowUp ? ' <span class="tab-dot">' + myOpenFollowUp + '</span>' : '') + '</button>' +
@@ -108,13 +162,14 @@ window.FA.renderJobsView = function () {
     var a = applied[j.id];
     return '<article class="job-card">' +
       '<div class="job-head">' +
-        '<div><h3 class="job-title">' + store.getRoleLabel(j.roleId) + '</h3>' +
-          '<div class="job-factory">' + (isEn ? j.factoryEn : j.factoryAr) + '</div></div>' +
+        '<div><h3 class="job-title">' + (j.real ? faJ(j.roleText) : store.getRoleLabel(j.roleId)) + '</h3>' +
+          '<div class="job-factory">' + faJ(isEn ? j.factoryEn : j.factoryAr) + '</div></div>' +
+        (j.real ? '<span class="badge badge-emerald">' + (isEn ? "Live" : "منشورة") + '</span>' : (j.__sample ? '<span class="badge badge-amber">' + (isEn ? "Sample" : "مثال") + '</span>' : '')) +
         (it.score !== null ? '<span class="match-ring small"><strong>' + it.score + '%</strong><span>' + (isEn ? "match" : "تطابق") + '</span></span>' : '') +
       '</div>' +
       '<div class="meta-chips">' +
         '<span class="meta-chip">\u{1F4CD} ' + store.getZoneLabel(j.zoneId) + ' — ' + store.getGovLabel(j.govId) + '</span>' +
-        '<span class="meta-chip">\u{1F552} ' + store.getShiftLabel(j.shiftId) + '</span>' +
+        '<span class="meta-chip">\u{1F552} ' + (j.shiftId ? store.getShiftLabel(j.shiftId) : (isEn ? "Any shift" : "أي وردية")) + '</span>' +
         '<span class="meta-chip">\u{1F465} ' + j.count + ' ' + (isEn ? "workers" : "موظفين") + '</span>' +
       '</div>' +
       '<div class="job-facts">' +
@@ -123,24 +178,31 @@ window.FA.renderJobsView = function () {
         '<div><span>' + (isEn ? "Transport" : "المواصلات") + '</span><strong>' + (j.transport ? (isEn ? "Provided" : "متوفرة") : (isEn ? "Not provided" : "غير متوفرة")) + '</strong></div>' +
         '<div><span>' + (isEn ? "Insurance" : "التأمينات") + '</span><strong>' + (j.insurance ? (isEn ? "Registered" : "مسجل") : (isEn ? "Not registered" : "غير مسجل")) + '</strong></div>' +
       '</div>' +
-      window.FA.whyJob(isEn, j) +
+      (j.real ? "" : window.FA.whyJob(isEn, j)) +
       '<details class="job-details"><summary>' + (isEn ? "Full details & interview info" : "التفاصيل الكاملة وبيانات المقابلة") + '</summary>' +
         '<ul class="job-detail-list">' +
-          '<li><span>' + (isEn ? "Required skills" : "المهارات المطلوبة") + '</span><span>' + (isEn ? j.skillsEn.join("، ") : j.skillsAr.join("، ")) + '</span></li>' +
-          '<li><span>' + (isEn ? "Hiring reason" : "سبب الحاجة") + '</span><span>' + store.getNeedReasonLabel(j.reason) + '</span></li>' +
-          '<li><span>' + (isEn ? "Start date" : "تاريخ بدء العمل") + '</span><span>' + j.startDate + '</span></li>' +
-          '<li><span>' + (isEn ? "Interview address" : "عنوان المقابلة") + '</span><span>' + j.interviewAddress + '</span></li>' +
-          '<li><span>' + (isEn ? "Receiving person" : "مسؤول الاستقبال") + '</span><span>' + (isEn ? j.receiverEn : j.receiverAr) + '</span></li>' +
+          (j.real
+            ? (j.description ? '<li><span>' + (isEn ? "Description" : "الوصف") + '</span><span>' + faJ(j.description) + '</span></li>' : '') +
+              (j.hours ? '<li><span>' + (isEn ? "Work hours" : "ساعات العمل") + '</span><span>' + faJ(j.hours) + '</span></li>' : '')
+            : '<li><span>' + (isEn ? "Required skills" : "المهارات المطلوبة") + '</span><span>' + (isEn ? j.skillsEn.join("، ") : j.skillsAr.join("، ")) + '</span></li>' +
+              (j.reason ? '<li><span>' + (isEn ? "Hiring reason" : "سبب الحاجة") + '</span><span>' + store.getNeedReasonLabel(j.reason) + '</span></li>' : '') +
+              (j.startDate ? '<li><span>' + (isEn ? "Start date" : "تاريخ بدء العمل") + '</span><span>' + j.startDate + '</span></li>' : '') +
+              (j.interviewAddress ? '<li><span>' + (isEn ? "Interview address" : "عنوان المقابلة") + '</span><span>' + faJ(j.interviewAddress) + '</span></li>' : '') +
+              ((isEn ? j.receiverEn : j.receiverAr) ? '<li><span>' + (isEn ? "Receiving person" : "مسؤول الاستقبال") + '</span><span>' + faJ(isEn ? j.receiverEn : j.receiverAr) + '</span></li>' : '')) +
         '</ul>' +
         '<div class="job-verify-line">' +
-          (j.verified ? '<span class="badge badge-emerald">' + (isEn ? "Registry & location verified" : "السجل والموقع موثقان") + '</span>'
-                      : '<span class="badge badge-amber">' + (isEn ? "Verification in progress" : "التحقق جارٍ") + '</span>') +
-          '<span class="muted-sm">' + (isEn ? "Posted " : "نُشر ") + j.postedAt + '</span>' +
+          (j.real
+            ? '<span class="badge badge-emerald">' + (isEn ? "Posted by the facility" : "منشورة من المنشأة") + '</span>'
+            : (j.verified ? '<span class="badge badge-emerald">' + (isEn ? "Registry & location verified" : "السجل والموقع موثقان") + '</span>'
+                          : '<span class="badge badge-amber">' + (isEn ? "Verification in progress" : "التحقق جارٍ") + '</span>')) +
+          '<span class="muted-sm">' + (isEn ? "Posted " : "نُشر ") + faJ(j.postedAt) + '</span>' +
         '</div>' +
       '</details>' +
-      '<button type="button" class="btn ' + (a ? "btn-outline" : "btn-primary") + ' btn-block" data-apply-job="' + j.id + '" ' + (a ? "disabled" : "") + '>' +
-        (a ? (isEn ? "Applied — " + a.id : "تم التقديم — " + a.id) : (isEn ? "Apply — one click" : "قدّم على الوظيفة")) +
-      '</button>' +
+      (j.real
+        ? '<p class="muted-sm" style="margin:0;text-align:center;">' + (isEn ? "The facility published this job itself." : "الوظيفة دي منشورة من المنشأة نفسها على المنصة.") + '</p>'
+        : '<button type="button" class="btn ' + (a ? "btn-outline" : "btn-primary") + ' btn-block" data-apply-job="' + j.id + '" ' + (a ? "disabled" : "") + '>' +
+          (a ? (isEn ? "Applied — " + a.id : "تم التقديم — " + a.id) : (isEn ? "Apply — one click" : "قدّم على الوظيفة")) +
+          '</button>') +
     '</article>';
   }).join("") + '</div>'
     : '<div class="empty-state"><h3>' + (isEn ? "No jobs match these filters" : "لا توجد وظائف مطابقة لهذه الفلاتر") + '</h3>' +

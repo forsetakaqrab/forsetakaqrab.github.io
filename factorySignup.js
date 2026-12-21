@@ -95,8 +95,35 @@ window.FA = window.FA || {};
 
   window.FA.factorySignupReset = function () { step = 1; done = false; errs = []; };
 
+  /* ---------------- حالة الحساب من قاعدة البيانات ----------------
+     الإدارة لما تقبل المنشأة، القبول بيتكتب في القاعدة مش على الموبايل.
+     هنا بنسأل القاعدة مرة كل دقيقة بالـ ref بتاع التسجيل، وأول ما يبقى
+     «مقبول» بنفتح شاشة المنشأة على طول. */
+  var checkedRefs = {};
+  function syncApproval() {
+    var S = window.FA.store;
+    var p = P();
+    if (p.status === "approved") return;
+    var ref = p.regRef || (((S.getState().requests || [])[0] || {}).id || "");
+    if (!ref || !window.FA.cloud || !window.FA.cloud.statusOf) return;
+    var last = checkedRefs[ref] || 0;
+    if (Date.now() - last < 60000) return;
+    checkedRefs[ref] = Date.now();
+    window.FA.cloud.statusOf(ref, function (row) {
+      if (!row || !row.status) return;
+      if (row.status === "approved") {
+        S.updateFactory({ status: "approved" });
+        S.setView("factory");
+      } else if (row.status === "rejected") {
+        S.updateFactory({ status: "rejected" });
+        if (S.refresh) S.refresh();
+      }
+    });
+  }
+
   window.FA.renderFactorySignup = function (state, isEn) {
     var p = state.factoryProfile || {};
+    if (p.status !== "approved") syncApproval();
     var shell = function (inner) {
       return '<section class="section-sm"><div class="container container-narrow">' +
         '<div class="fs-head"><span class="section-eyebrow">' + (isEn ? "For facilities" : "للمنشآت") + '</span>' +
@@ -200,6 +227,7 @@ window.FA = window.FA || {};
         var r = (window.FA.data.roles || []).concat(window.FA.spec.extraRoles || []).filter(function (x) { return x.id === p.roleId; })[0];
         if (r) { req.titleAr = r.ar; req.titleEn = r.en; }
       }
+      if (req && req.id) S.updateFactory({ status: "pending", regRef: req.id });
       S.save();
       try { if (window.FA.cloud && window.FA.cloud.mirror) window.FA.cloud.mirror(); } catch (err) {}
       done = true;

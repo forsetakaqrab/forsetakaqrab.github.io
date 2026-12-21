@@ -1,0 +1,240 @@
+/* ==========================================================================
+   تاب «وظائفي» في شاشة المنشأة — نشر وظيفة حقيقية، ومتابعة اللي نشرته.
+   الوظيفة بتتكتب في جدول public.jobs وبتظهر على الرئيسية لكل زائر، وبتوصل
+   في لوحة الإدارة. من هنا كمان المنشأة تقفل وظيفتها أو تفتحها تاني.
+   ========================================================================== */
+(function () {
+  window.FA = window.FA || {};
+
+  var draft = { title: "", zone: "", wage: "", count: "", hours: "", desc: "" };
+  var errs = [];
+  var flash = "";
+  var fail = "";
+  var busy = false;
+
+  function esc(v) {
+    var s = (v === undefined || v === null) ? "" : String(v);
+    if (s === "undefined" || s === "null") s = "";
+    return s.replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
+  }
+  function L(isEn, ar, en) { return isEn ? en : ar; }
+  function fmt(d) { return d ? String(d).slice(0, 10) : ""; }
+  function money(n) {
+    var v = Number(n) || 0;
+    return v.toLocaleString("en-US");
+  }
+  function err(k) { return errs.indexOf(k) !== -1; }
+
+  function facilityRef(state) {
+    var p = state.factoryProfile || {};
+    return p.regRef || ((state.requests || [])[0] || {}).id || "";
+  }
+
+  function zones(isEn) {
+    return (window.FA.data.markaz || []).map(function (z) {
+      return { id: z.id, label: isEn ? z.en : z.ar };
+    });
+  }
+
+  function formHtml(state, isEn) {
+    var p = state.factoryProfile || {};
+    var ref = facilityRef(state);
+    if (!ref) {
+      return '<div class="rv-empty">' + L(isEn,
+        "محتاجين تسجّل المنشأة الأول عشان تقدر تنشر وظيفة.",
+        "Register the establishment first, then you can post a job.") + '</div>';
+    }
+    var z = draft.zone || p.zoneId || "sohag_city";
+    return '<form id="job-publish" class="card" novalidate style="margin-bottom:16px;">' +
+      '<h2 class="card-title" style="margin:0 0 4px;">' + L(isEn, "انشر وظيفة", "Post a job") + '</h2>' +
+      '<p class="muted-sm" style="margin:0 0 14px;">' + L(isEn,
+        "أربع خانات وبس. الوظيفة بتظهر على الموقع لكل الناس، وبتوصل في لوحة الإدارة.",
+        "Four fields only. The job shows on the site for everyone, and lands in the admin panel.") + '</p>' +
+      (flash ? '<div class="alert alert-ok" style="margin-bottom:12px;">' + esc(flash) + '</div>' : "") +
+      (fail ? '<div class="fs-err" style="margin-bottom:12px;">' + esc(fail) + '</div>' : "") +
+
+      '<label class="fs-field' + (err("title") ? " fs-bad" : "") + '">' +
+        '<span class="fs-label">' + L(isEn, "اسم الوظيفة", "Job title") + ' <i class="fs-req">' + L(isEn, "مطلوب", "required") + '</i></span>' +
+        '<input class="fs-input" type="text" id="jt-title" maxlength="60" value="' + esc(draft.title) + '" placeholder="' + L(isEn, "مثال: عامل إنتاج", "e.g. Production worker") + '" />' +
+      '</label>' +
+
+      '<label class="fs-field' + (err("zone") ? " fs-bad" : "") + '">' +
+        '<span class="fs-label">' + L(isEn, "المركز", "Markaz") + ' <i class="fs-req">' + L(isEn, "مطلوب", "required") + '</i></span>' +
+        '<select class="fs-input" id="jt-zone">' +
+          '<option value="">' + L(isEn, "اختار المركز", "Choose the markaz") + '</option>' +
+          zones(isEn).map(function (o) {
+            return '<option value="' + o.id + '"' + (z === o.id ? " selected" : "") + '>' + esc(o.label) + '</option>';
+          }).join("") +
+        '</select>' +
+      '</label>' +
+
+      '<label class="fs-field' + (err("wage") ? " fs-bad" : "") + '">' +
+        '<span class="fs-label">' + L(isEn, "الأجر الشهري (جنيه)", "Monthly pay (EGP)") + ' <i class="fs-req">' + L(isEn, "مطلوب", "required") + '</i></span>' +
+        '<input class="fs-input ltr-input" type="number" inputmode="numeric" min="1" id="jt-wage" value="' + esc(draft.wage) + '" placeholder="8500" />' +
+      '</label>' +
+
+      '<div style="display:flex;gap:12px;flex-wrap:wrap;">' +
+        '<label class="fs-field" style="flex:1 1 140px;">' +
+          '<span class="fs-label">' + L(isEn, "عدد الأفراد", "People needed") + ' <i class="fs-opt">' + L(isEn, "اختياري", "optional") + '</i></span>' +
+          '<input class="fs-input ltr-input" type="number" inputmode="numeric" min="1" max="200" id="jt-count" value="' + esc(draft.count) + '" placeholder="1" />' +
+        '</label>' +
+        '<label class="fs-field" style="flex:1 1 180px;">' +
+          '<span class="fs-label">' + L(isEn, "ساعات العمل", "Work hours") + ' <i class="fs-opt">' + L(isEn, "اختياري", "optional") + '</i></span>' +
+          '<input class="fs-input" type="text" id="jt-hours" maxlength="60" value="' + esc(draft.hours) + '" placeholder="' + L(isEn, "8 ساعات", "8 hours") + '" />' +
+        '</label>' +
+      '</div>' +
+
+      '<label class="fs-field">' +
+        '<span class="fs-label">' + L(isEn, "وصف قصير", "Short description") + ' <i class="fs-opt">' + L(isEn, "اختياري", "optional") + '</i></span>' +
+        '<textarea class="fs-input" id="jt-desc" rows="3" maxlength="300" placeholder="' + L(isEn, "الشغل فيه إيه، والمواصلات، والمقابلة فين", "What the work is, transport, where the interview is") + '">' + esc(draft.desc) + '</textarea>' +
+      '</label>' +
+
+      (errs.length ? '<div class="fs-err">' + L(isEn, "كمّل الخانات اللي بالأحمر.", "Fill the fields marked in red.") + '</div>' : "") +
+      '<button type="submit" class="btn btn-primary btn-lg btn-block" ' + (busy ? "disabled" : "") + '>' +
+        (busy ? L(isEn, "بيتنشر…", "Posting…") : L(isEn, "انشر الوظيفة", "Post the job")) +
+      '</button>' +
+    '</form>';
+  }
+
+  function listHtml(state, isEn) {
+    var ref = facilityRef(state);
+    var rows = window.FA.jobsReal ? window.FA.jobsReal.mineCached(ref) : null;
+    var head = '<div class="rv-head"><h2>' + L(isEn, "وظائفي", "My jobs") + '</h2>' +
+      (rows ? '<span class="rv-count">' + rows.length + L(isEn, " وظيفة", " job(s)") + '</span>' : "") + '</div>';
+    if (!ref) return '<div class="card">' + head + '</div>';
+    if (!rows) {
+      return '<div class="card">' + head +
+        '<p class="muted-sm" style="margin:8px 0 0;">' + L(isEn, "بنجيب وظايفك…", "Loading your jobs…") + '</p></div>';
+    }
+    if (!rows.length) {
+      return '<div class="card">' + head +
+        '<div class="rv-empty">' + L(isEn,
+          "لسه مفيش وظائف منشورة. اكتب أول واحدة من الفورم اللي فوق.",
+          "No jobs posted yet. Write the first one in the form above.") + '</div></div>';
+    }
+    return '<div class="card">' + head +
+      '<div class="rv-list">' + rows.map(function (j) {
+        var open = (j.status || "open") === "open";
+        return '<div class="rv-row" style="cursor:default;">' +
+          '<div class="rv-row-main">' +
+            '<strong>' + esc(j.role_text) + '</strong>' +
+            '<span class="rv-kind" style="' + (open ? '' : 'opacity:.6;') + '">' + (open ? L(isEn, "مفتوحة", "Open") : L(isEn, "مقفولة", "Closed")) + '</span>' +
+            '<div class="rv-meta">' + esc(money(j.wage)) + L(isEn, " ج.م", " EGP") +
+              ' · ' + esc(j.zone_text || "") +
+              ' · ' + esc(j.workers_needed || 1) + L(isEn, " فرد", " people") +
+              ' · ' + esc(fmt(j.created_at)) + '</div>' +
+          '</div>' +
+          '<div class="rv-row-side">' +
+            '<button type="button" class="rv-act ' + (open ? "rv-wait" : "rv-ok") + '" data-job-status="' + esc(open ? "closed" : "open") + '" data-job-id="' + esc(j.id) + '">' +
+              (open ? L(isEn, "اقفلها", "Close it") : L(isEn, "افتحها تاني", "Reopen it")) + '</button>' +
+          '</div>' +
+        '</div>';
+      }).join("") + '</div></div>';
+  }
+
+  window.FA.renderMyJobsTab = function (state, isEn) {
+    var ref = facilityRef(state);
+    if (ref && window.FA.jobsReal && !window.FA.jobsReal.mineCached(ref)) {
+      window.FA.jobsReal.mine(ref, function () { if (window.FA.store.refresh) window.FA.store.refresh(); });
+    }
+    return '<div class="myjobs">' + formHtml(state, isEn) + listHtml(state, isEn) + '</div>';
+  };
+
+  /* عدد وظايف المنشأة المفتوحة — بيتحط على التاب */
+  window.FA.myJobsCount = function (state) {
+    var ref = facilityRef(state);
+    var rows = (window.FA.jobsReal && window.FA.jobsReal.mineCached(ref)) || [];
+    return rows.filter(function (j) { return (j.status || "open") === "open"; }).length;
+  };
+
+  function readForm() {
+    var t = document.getElementById("jt-title");
+    var z = document.getElementById("jt-zone");
+    var w = document.getElementById("jt-wage");
+    var c = document.getElementById("jt-count");
+    var h = document.getElementById("jt-hours");
+    var d = document.getElementById("jt-desc");
+    if (t) draft.title = t.value;
+    if (z) draft.zone = z.value;
+    if (w) draft.wage = w.value;
+    if (c) draft.count = c.value;
+    if (h) draft.hours = h.value;
+    if (d) draft.desc = d.value;
+  }
+
+  /* الخانات بتتحفظ وأنت بتكتب، عشان الشاشة ما تفقدش اللي كتبته لما تتحدث */
+  document.addEventListener("input", function (e) {
+    var t = e.target;
+    if (!t || !t.id || t.id.indexOf("jt-") !== 0) return;
+    readForm();
+  }, true);
+  document.addEventListener("change", function (e) {
+    var t = e.target;
+    if (!t || t.id !== "jt-zone") return;
+    readForm();
+  }, true);
+
+  document.addEventListener("submit", function (e) {
+    var f = e.target;
+    if (!f || f.id !== "job-publish") return;
+    e.preventDefault();
+    readForm();
+    var state = window.FA.store.getState();
+    var p = state.factoryProfile || {};
+    var ref = facilityRef(state);
+    var bad = [];
+    if (!String(draft.title || "").trim()) bad.push("title");
+    if (!draft.zone) bad.push("zone");
+    if (!(Number(draft.wage) > 0)) bad.push("wage");
+    errs = bad;
+    if (bad.length) { window.FA.store.refresh(); return; }
+    if (busy || !ref) return;
+    busy = true; flash = ""; fail = "";
+    var zoneLabel = window.FA.store.getZoneLabel(draft.zone);
+    var row = {
+      facility_ref: ref,
+      facility_name: String(p.nameAr || "").slice(0, 80),
+      facility_phone: String(p.officerPhone || "").slice(0, 20),
+      role_text: String(draft.title || "").trim().slice(0, 60),
+      zone_id: draft.zone,
+      zone_text: zoneLabel,
+      wage: Number(draft.wage) || 0,
+      salary_type: "monthly",
+      workers_needed: Math.max(1, Math.min(200, Number(draft.count) || 1)),
+      hours: String(draft.hours || "").slice(0, 60),
+      description: String(draft.desc || "").slice(0, 300),
+      status: "open"
+    };
+    window.FA.jobsReal.publish(row, function (r) {
+      busy = false;
+      if (!r.ok) {
+        errs = [];
+        fail = "مش قادر أنشر الوظيفة دلوقتي. جرّب تاني بعد شوية.";
+        window.FA.store.refresh();
+        return;
+      }
+      draft = { title: "", zone: draft.zone, wage: "", count: "", hours: "", desc: "" };
+      flash = "اتنشرت الوظيفة، وبقت ظاهرة على الموقع لكل الناس، ووصلت في لوحة الإدارة.";
+      window.FA.jobsReal.mine(ref, function () { window.FA.store.refresh(); });
+    });
+  }, true);
+
+  document.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest ? e.target.closest("[data-job-status]") : null;
+    if (!b) return;
+    e.preventDefault();
+    var id = b.getAttribute("data-job-id");
+    var next = b.getAttribute("data-job-status");
+    var state = window.FA.store.getState();
+    var ref = facilityRef(state);
+    b.disabled = true;
+    window.FA.jobsReal.setStatus(id, next, function (r) {
+      if (r.ok) {
+        flash = next === "closed" ? "اتقفلت الوظيفة، وشيلناها من على الموقع." : "اتفتحت الوظيفة تاني وظهرت على الموقع.";
+        window.FA.jobsReal.mine(ref, function () { window.FA.store.refresh(); });
+      } else {
+        b.disabled = false;
+      }
+    });
+  }, true);
+})();

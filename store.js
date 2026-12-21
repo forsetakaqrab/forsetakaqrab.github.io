@@ -582,6 +582,8 @@ window.FA.facilityTypeLabel = function (id, isEn) {
   window.FA.store = {
     getState: function () { return state; },
     subscribe: subscribe,
+    /* إعادة رسم الشاشة من غير ما نغيّر حاجة — بتستعملها الوظائف لما تيجي من القاعدة */
+    refresh: function () { notify(); },
     save: function () { saveState(); },
     emptyWorkerDraft: emptyWorkerDraft,
     getZoneLabel: getZoneLabel,
