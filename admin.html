@@ -92,7 +92,7 @@
     h1{font-weight:700}
   </style>
   <link rel="stylesheet" href="admin-ops.css?v=1" />
-  <link rel="stylesheet" href="adminReview.css?v=3" />
+  <link rel="stylesheet" href="adminReview.css?v=4" />
 </head>
 <body>
 <div class="wrap">
@@ -263,15 +263,33 @@
 
   function recordRows(rec) {
     if (!rec || typeof rec !== "object") return "";
+    var L = window.FA_LABELS;
     var out = "";
     Object.keys(rec).forEach(function (k) {
       var v = rec[k];
       if (v === null || v === undefined || v === "") return;
       if (typeof v === "object") {
+        if (Array.isArray(v) && v.length && typeof v[0] === "object") {
+          var rows = v.map(function (x) {
+            var bits = [];
+            ["place", "roleId", "years", "months"].forEach(function (kk) {
+              var val = L ? L.value(kk, x[kk]) : x[kk];
+              if (val) bits.push(val);
+            });
+            return bits.join(" · ");
+          }).filter(Boolean);
+          if (!rows.length) return;
+          out += "<b>تجارب الشغل</b><span>" + esc(rows.join(" / ")) + "</span>";
+          return;
+        }
         try { v = JSON.stringify(v); } catch (e) { return; }
         if (v.length > 400) v = v.slice(0, 400) + "…";
       }
-      out += "<b>" + esc(k) + "</b><span>" + esc(v) + "</span>";
+      var label = L ? L.field(k) : k;
+      if (!label) return;
+      var val = L ? L.value(k, v) : v;
+      if (val === "" || val === null || val === undefined) return;
+      out += "<b>" + esc(label) + "</b><span>" + esc(val) + "</span>";
     });
     return out;
   }
@@ -624,7 +642,8 @@
     if (b) b.addEventListener("click", function () { if (window.FA && FA.theme) FA.theme.toggle(); });
   })();
 </script>
+<script src="adminLabels.js?v=1"></script>
 <script src="admin-ops.js?v=1"></script>
-<script src="adminReview.js?v=4"></script>
+<script src="adminReview.js?v=5"></script>
 </body>
 </html>

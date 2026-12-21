@@ -114,9 +114,10 @@
     return head + (flash ? '<div class="rv-flash">' + esc(flash) + '</div>' : "") +
       '<div class="rv-list">' + list.map(function (r) {
         var rec = r.record || {};
+        var LB = window.FA_LABELS;
         var trade = r.kind === "factory"
-          ? (rec.facilityTypeOther || rec.activityAr || rec.titleAr || "منشأة")
-          : (rec.roleText || rec.roleId || "");
+          ? (rec.activityAr || (LB && LB.facilityType(rec.facilityType)) || rec.facilityTypeOther || "منشأة")
+          : (rec.roleText || (LB && LB.role(rec.roleId)) || "");
         return '<button type="button" class="rv-row" data-rv-open="' + esc(r.id) + '">' +
           '<div class="rv-row-main">' +
             '<strong>' + esc(r.name || "بدون اسم") + '</strong>' +
@@ -146,7 +147,7 @@
     if (isFactory) {
       rowsHtml = field("المنشأة", r.name) +
         field("المركز", zone) +
-        field("نوع المنشأة", rec.facilityTypeOther || rec.facilityType) +
+        field("نوع المنشأة", rec.facilityTypeOther || (LB && LB.facilityType(rec.facilityType))) +
         field("النشاط", rec.activityAr) +
         field("المسؤول", rec.officerName) +
         field("الموبايل", r.phone || rec.officerPhone) +
@@ -158,13 +159,15 @@
       var exps = (Array.isArray(rec.experiences) ? rec.experiences : []).map(function (x) {
         var bits = [];
         if (x.place) bits.push(x.place);
-        if (x.roleId && S && S.getRoleLabel) bits.push(S.getRoleLabel(x.roleId));
-        if (window.FA.expYearsLabel) { var d = window.FA.expYearsLabel(x.years, x.months, false); if (d) bits.push(d); }
+        var rl = (window.FA_LABELS && window.FA_LABELS.role(x.roleId)) || "";
+        if (rl) bits.push(rl);
+        if (Number(x.years)) bits.push(Number(x.years) + " سنة");
         return bits.filter(Boolean).join(" · ");
       }).filter(Boolean);
-      var wtLabel = ({ factory: "شغل في منشأة", daily: "شغل باليومية", student: "شغل وأنا طالب", disability: "شغل يناسب إعاقتي", any: "أي شغل متاح" })[rec.workType] || rec.workType;
-      var avLabel = (S && S.getAvailabilityLabel) ? S.getAvailabilityLabel(rec.availability) : rec.availability;
-      var roleLabel = rec.roleText || (rec.roleId && S && S.getRoleLabel ? S.getRoleLabel(rec.roleId) : rec.roleId);
+      var LB = window.FA_LABELS;
+      var wtLabel = (LB && LB.workType(rec.workType)) || "";
+      var avLabel = (LB && LB.availability(rec.availability)) || "";
+      var roleLabel = rec.roleText || (LB && LB.role(rec.roleId)) || "";
       rowsHtml = field("الاسم", r.name) +
         field("الرقم القومي", rec.nationalId) +
         field("الموبايل", r.phone) +
