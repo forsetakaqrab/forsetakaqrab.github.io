@@ -145,16 +145,20 @@
     var zone = r.markaz || "";
     var rowsHtml = "";
     if (isFactory) {
+      var fRole = (LB && LB.role(rec.roleId)) || rec.roleId || "";
+      var fShift = (LB && LB.shift(rec.shiftId)) || "";
       rowsHtml = field("المنشأة", r.name) +
+        field("نوع المنشأة", (LB && LB.facilityType(rec.facilityType)) || rec.facilityTypeOther) +
         field("المركز", zone) +
-        field("نوع المنشأة", rec.facilityTypeOther || (LB && LB.facilityType(rec.facilityType))) +
-        field("النشاط", rec.activityAr) +
         field("المسؤول", rec.officerName) +
         field("الموبايل", r.phone || rec.officerPhone) +
+        field("محتاجة إيه", fRole || rec.titleAr) +
+        field("عدد العمال المطلوبين", rec.neededCount) +
+        field("الوردية", fShift) +
+        field("النشاط", rec.activityAr) +
         field("السجل التجاري", rec.registryNo) +
         field("البطاقة الضريبية", rec.taxNo) +
-        field("العنوان", rec.address) +
-        field("عدد العمال المطلوبين", rec.neededCount);
+        field("العنوان", rec.address);
     } else {
       var exps = (Array.isArray(rec.experiences) ? rec.experiences : []).map(function (x) {
         var bits = [];
