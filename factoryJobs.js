@@ -171,7 +171,7 @@
         return '<div class="rv-row" style="cursor:default;flex-wrap:wrap;">' +
           '<div class="rv-row-main">' +
             '<strong>' + esc(j.role_text) + '</strong>' +
-            '<span class="rv-kind" style="' + (st === "published" ? '' : 'opacity:.65;') + '">' + label + '</span>' +
+            '<span class="rv-kind" style="display:inline-block;margin-inline-start:8px;' + (st === "published" ? '' : 'opacity:.65;') + '">' + label + '</span>' +
             '<div class="rv-meta">' + esc(money(j.wage)) + L(isEn, " ج.م", " EGP") +
               ' · ' + esc(j.zone_text || "") +
               ' · ' + esc(j.workers_needed || 1) + L(isEn, " فرد", " people") +
