@@ -5122,3 +5122,4 @@ body.is-typing .section-title::after {
 .mobile-drawer{background:var(--white,#fff)!important;border-bottom:1px solid var(--border-color,#e2e8f0)!important;box-shadow:0 18px 40px -18px rgba(0,0,0,.35)!important}
 .mobile-drawer .drawer-link{color:var(--navy-900,#0f172a)!important}
 html[data-palette="classic"] .theme-toggle{display:none!important}
+html[data-palette="classic"]{--accent:var(--teal-600,#0d9488);--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
