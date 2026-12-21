@@ -79,10 +79,18 @@
     });
   }
 
-  function setStatus(id, status, cb) {
-    api("jobs?id=eq." + encodeURIComponent(id), { method: "PATCH", headers: { Prefer: "return=minimal" }, body: { status: status } }, function (r) {
-      if (r.ok) { cache = null; lastAt = 0; mineCache = {}; }
-      if (cb) cb(r);
+  /* مفتاح المنشأة اللي على جهازها — هو اللي بيسمح لها تقفل وظيفتها أو تفتحها */
+  function facKey(ref) {
+    var map = {};
+    try { map = JSON.parse(localStorage.getItem("forsatak_my_factory") || "{}") || {}; } catch (e) { map = {}; }
+    return map[String(ref)] || "";
+  }
+
+  function setStatus(id, status, cb, ref) {
+    api("rpc/set_job_status", { method: "POST", body: { p_id: id, p_status: status, p_fac_key: facKey(ref) } }, function (r) {
+      var ok = !!(r.ok && r.data && r.data.ok);
+      if (ok) { cache = null; lastAt = 0; mineCache = {}; }
+      if (cb) cb({ ok: ok, status: r.status, data: r.data });
     });
   }
 
