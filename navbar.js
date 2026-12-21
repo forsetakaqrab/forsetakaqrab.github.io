@@ -66,7 +66,7 @@ window.FA.renderNavbar = function () {
   root.innerHTML =
     '<div class="container navbar-inner">' +
       '<div class="brand-lockup" data-action="go-landing" role="button" tabindex="0" aria-label="' + t("brandName") + '">' +
-        '<img class="brand-logo" src="logo.png" alt="' + t("brandName") + ' — Forsatak Aqrab" />' +
+        '<img class="brand-logo" src="logo-optimized.png" alt="' + t("brandName") + ' — Forsatak Aqrab" />' +
         '<img class="brand-logo-mark" src="logo-mark.png" alt="' + t("brandName") + '" />' +
       '</div>' +
       '<nav class="nav-links" aria-label="Main navigation">' + primary + '</nav>' +
@@ -107,7 +107,7 @@ window.FA.renderFooter = function () {
       '<div class="footer-grid">' +
         '<div>' +
           '<div class="footer-logo-plate">' +
-            '<img src="' + (dark ? "logo-light.png" : "logo.png") + '" alt="' + (isEn ? "Forsatak Aqrab" : "فرصتك أقرب") + '" />' +
+            '<img src="' + (dark ? "logo-light.png" : "logo-optimized.png") + '" alt="' + (isEn ? "Forsatak Aqrab" : "فرصتك أقرب") + '" />' +
           '</div>' +
           '<p class="footer-note">' +
             (isEn
