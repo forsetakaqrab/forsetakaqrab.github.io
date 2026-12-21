@@ -220,15 +220,39 @@ window.FA.renderFactoryPortal = function () {
       '</div>'
     : "";
 
+  /* المسار المختصر: تلات خطوات بس، من فوق لتحت، والباقي تحت «المزيد» */
+  var simpleHtml =
+    '<div class="simple-path">' +
+      '<div class="simple-step">' +
+        '<div class="simple-head"><span class="simple-num">1</span><h2>' + (isEn ? "Your details" : "بياناتك") + '</h2></div>' +
+        '<p class="muted-sm" style="margin:0 0 10px;">' +
+          (missing === 0 ? (isEn ? "All five are in." : "الخمس حاجات مكتملة.") : (isEn ? missing + " item(s) missing." : "ناقص " + missing + " بند.")) +
+        '</p>' +
+        window.FA.renderFactoryProfileTab(state, isEn) +
+      '</div>' +
+      '<div class="simple-step">' +
+        '<div class="simple-head"><span class="simple-num">2</span><h2>' + (isEn ? "Post your request" : "انشر طلبك") + '</h2></div>' +
+        (window.FA.renderJobPublishForm ? window.FA.renderJobPublishForm(state, isEn) : '') +
+      '</div>' +
+      '<div class="simple-step">' +
+        '<div class="simple-head"><span class="simple-num">3</span><h2>' + (isEn ? "Candidates" : "المرشحين") + '</h2></div>' +
+        (window.FA.renderSimpleApplicants ? window.FA.renderSimpleApplicants(state, isEn) : '') +
+      '</div>' +
+    '</div>';
+
+  var moreHtml =
+    '<details class="portal-more" style="margin:18px 0 8px;">' +
+      '<summary style="cursor:pointer;font-weight:800;padding:12px 0;">' + (isEn ? "More" : "المزيد") + '</summary>' +
+      startHtml + kpiHtml + tabsHtml + tabBodyHtml +
+    '</details>';
+
   return (
     '<section class="portal-shell">' +
       '<div class="container">' +
         topbarHtml +
         fuAlertHtml +
-        startHtml +
-        kpiHtml +
-        tabsHtml +
-        tabBodyHtml +
+        simpleHtml +
+        moreHtml +
       '</div>' +
     '</section>'
   );
