@@ -1,0 +1,49 @@
+/* --------------------------------------------------------------------------
+   شاشة البلاغ — نفس شكل الموقع: كروت بيضاء، نفس الخط ونفس الألوان.
+   -------------------------------------------------------------------------- */
+.rep .page-head { position: relative; }
+.rep-badge {
+  display: inline-block; margin-top: 8px; font-size: .76rem; font-weight: 800;
+  color: #7a2016; background: #fdeeea; border: 1px solid #f2cfc6; border-radius: 999px; padding: 4px 10px;
+}
+.rep-form { display: grid; gap: 14px; margin-top: 16px; }
+.rep-block { display: grid; gap: 8px; }
+.rep-block-head { display: flex; align-items: center; gap: 8px; }
+.rep-label { font-size: .88rem; font-weight: 800; color: var(--navy-900, #0f172a); }
+.rep-sample {
+  margin-inline-start: auto; background: #eef4f7; border: 1px solid #dbe6ec; border-radius: 999px;
+  font: inherit; font-size: .76rem; font-weight: 800; color: #0f766e; padding: 4px 12px; cursor: pointer;
+}
+.rep-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.rep-side {
+  font: inherit; font-size: .98rem; font-weight: 800; cursor: pointer;
+  padding: 14px 10px; border-radius: 14px; border: 1.5px solid var(--border-color, #e2e8f0);
+  background: #fff; color: var(--navy-900, #0f172a); transition: border-color .15s ease, background .15s ease, transform .09s ease;
+}
+.rep-side:active { transform: scale(.985); }
+.rep-side.is-on { border-color: var(--teal-600, #0d9488); background: #eaf7f4; color: #0f766e; }
+.rep-err { font-size: .8rem; font-weight: 700; color: #b42318; }
+.rep-form .form-control { width: 100%; }
+.rep-fine { margin: 2px 0 0; font-size: .78rem; color: var(--slate-400, #94a3b8); text-align: center; }
+
+/* التأكيد */
+.rep-sent { margin-top: 16px; background: #fff; border: 1px solid var(--border-color, #e2e8f0); border-radius: 18px; padding: 18px; box-shadow: 0 14px 34px -26px rgba(15, 23, 42, .5); }
+.rep-sent-head { display: flex; align-items: center; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid #eef2f5; }
+.rep-sent-icon {
+  width: 40px; height: 40px; flex: none; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #e6f6f2; color: #0f766e; font-weight: 900; font-size: 1.1rem;
+}
+.rep-sent-head > div { display: flex; flex-direction: column; }
+.rep-sent-head strong { font-size: 1.05rem; font-weight: 900; color: var(--navy-900, #0f172a); }
+.rep-sent-head span { font-size: .82rem; color: var(--slate-500, #64748b); }
+.rep-next { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; counter-reset: rep; }
+.rep-next li { position: relative; padding-inline-start: 34px; font-size: .88rem; line-height: 1.55; color: #334155; counter-increment: rep; }
+.rep-next li::before {
+  content: counter(rep); position: absolute; inset-inline-start: 0; top: 0;
+  width: 24px; height: 24px; border-radius: 50%; background: var(--teal-50, #f0fdfa);
+  color: #0f766e; font-weight: 900; font-size: .78rem; display: flex; align-items: center; justify-content: center;
+}
+.rep-next b { display: block; color: var(--navy-900, #0f172a); font-weight: 800; }
+.rep-sent-actions { display: flex; gap: 10px; margin-top: 16px; }
+.rep-sent-actions .btn { flex: 1; }
