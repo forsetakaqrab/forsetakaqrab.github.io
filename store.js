@@ -333,27 +333,14 @@ window.FA.facilityTypeLabel = function (id, isEn) {
     var errs = [];
     var isEn = state.lang === "en";
     function need(val, field, ar, en) { if (!val || String(val).trim() === "") errs.push({ field: field, msg: isEn ? en : ar }); }
-    need(profile.nameAr, "nameAr", "أدخل الاسم التجاري للمنشأة كما هو مسجل رسمياً.", "Enter the registered trade name.");
-    if (!/^[0-9]{6,}$/.test(String(profile.registryNo || "").trim())) errs.push({ field: "registryNo", msg: isEn ? "Commercial registry number must be at least 6 digits." : "رقم السجل التجاري يجب أن يكون 6 أرقام على الأقل." });
-    if (!profile.registryFile) errs.push({ field: "registryFile", msg: isEn ? "Attach the commercial registry file (image or PDF)." : "أرفق صورة أو PDF للسجل التجاري." });
-    if (!profile.taxFile) errs.push({ field: "taxFile", msg: isEn ? "Attach the tax card file." : "أرفق صورة البطاقة الضريبية." });
-    var today = todayISO();
-    if (!profile.registryExpiry) errs.push({ field: "registryExpiry", msg: isEn ? "Write the commercial registry expiry date." : "اكتب تاريخ انتهاء السجل التجاري." });
-    else if (String(profile.registryExpiry) < today) errs.push({ field: "registryExpiry", msg: isEn ? "The commercial registry has expired — it must still be valid." : "السجل التجاري منتهي — لازم يكون ساري." });
-    if (!profile.taxExpiry) errs.push({ field: "taxExpiry", msg: isEn ? "Write the tax card expiry date." : "اكتب تاريخ انتهاء البطاقة الضريبية." });
-    else if (String(profile.taxExpiry) < today) errs.push({ field: "taxExpiry", msg: isEn ? "The tax card has expired — it must still be valid." : "البطاقة الضريبية منتهية — لازم تكون سارية." });
-    need(profile.activityAr, "activityAr", "اكتب مجال الإنتاج الصناعي.", "Describe the industrial production field.");
-    if (!profile.currentWorkers || Number(profile.currentWorkers) < 1) errs.push({ field: "currentWorkers", msg: isEn ? "Enter the current number of workers." : "أدخل عدد الموظفين الحالي بالمنشأة." });
-    need(profile.address, "address", "أدخل العنوان الفعلي للمنشأة.", "Enter the factory's actual address.");
-    if (!(profile.photos || []).length) errs.push({ field: "photos", msg: isEn ? "Add at least one photo of the plant itself." : "ضيف صورة واحدة على الأقل للمنشأة نفسه." });
-    if (!profile.gpsCaptured) errs.push({ field: "gps", msg: isEn ? "Pin the factory location on the map (simulated)." : "ثبّت دبوس موقع المنشأة على الخريطة (محاكاة)." });
-    need(profile.officerName, "officerName", "أدخل اسم مسؤول التوظيف.", "Enter the HR officer's name.");
-    need(profile.officerTitle, "officerTitle", "أدخل المسمى الوظيفي للمسؤول.", "Enter the officer's job title.");
-    if (!/^01[0125][0-9]{8}$/.test(String(profile.officerPhone || "").replace(/\s/g, ""))) errs.push({ field: "officerPhone", msg: isEn ? "Officer mobile must be a valid Egyptian number." : "رقم جوال المسؤول يجب أن يكون رقماً مصرياً صحيحاً." });
-    if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(String(profile.officerEmail || "").trim())) errs.push({ field: "officerEmail", msg: isEn ? "Enter a valid official email." : "أدخل بريداً رسمياً صحيحاً." });
-    if (!profile.officerVerified) errs.push({ field: "officerOtp", msg: isEn ? "Confirm the officer's mobile with the code we send." : "أكد جوال المسؤول بالرمز اللي وصله." });
-    if (!profile.subscribed) errs.push({ field: "subscribed", msg: isEn ? "Activate the ad package to publish requests." : "فعّل باقة الإعلان لنشر الطلبات." });
-    if (!profile.confirmedByPhone) errs.push({ field: "confirmedByPhone", msg: isEn ? "Confirm the request by phone before publishing." : "أكد الطلب هاتفياً قبل النشر." });
+    /* المطلوب خمس حاجات بس: الاسم والنشاط والعنوان مع الدبوس والمسؤول وموبايله وعدد العمال */
+    need(profile.nameAr, "nameAr", "اكتب الاسم التجاري للمنشأة.", "Enter the factory's trade name.");
+    need(profile.activityAr, "activityAr", "اكتب نشاط المنشأة.", "Describe what the factory does.");
+    need(profile.address, "address", "اكتب عنوان المنشأة.", "Enter the factory's address.");
+    if (!profile.gpsCaptured) errs.push({ field: "gps", msg: isEn ? "Pin the factory location on the map." : "حدد موقع المنشأة على الخريطة." });
+    need(profile.officerName, "officerName", "اكتب اسم المسؤول.", "Enter the contact person's name.");
+    if (!/^01[0125][0-9]{8}$/.test(String(profile.officerPhone || "").replace(/\s/g, ""))) errs.push({ field: "officerPhone", msg: isEn ? "The contact mobile must be a valid Egyptian number." : "رقم موبايل المسؤول لازم يكون رقماً مصرياً صحيحاً." });
+    if (!profile.currentWorkers || Number(profile.currentWorkers) < 1) errs.push({ field: "currentWorkers", msg: isEn ? "Enter the current number of workers." : "اكتب عدد العمال الحاليين." });
     return errs;
   }
 

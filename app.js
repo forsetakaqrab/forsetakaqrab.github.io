@@ -698,8 +698,64 @@ window.FA = window.FA || {};
     });
   }
 
+  /* ملف المنشأة يتسجل على المنصة، مش في المتصفح بس، عشان ما يضيعش لو غيّر تليفونه */
+  var facSaveTimer = null, facLoaded = false;
+  function facilityRefNow() {
+    var st = store.getState();
+    var p = st.factoryProfile || {};
+    return p.regRef || ((st.requests || [])[0] || {}).id || "";
+  }
+  function scheduleFacilitySave() {
+    if (!window.FA.cloud || !window.FA.cloud.saveFacilityProfile) return;
+    clearTimeout(facSaveTimer);
+    facSaveTimer = setTimeout(function () {
+      var p = store.getState().factoryProfile || {};
+      var ref = facilityRefNow();
+      if (!ref) return;
+      var rec = {};
+      ["nameAr", "activityAr", "address", "gpsCaptured", "gpsLat", "gpsLng", "officerName", "officerPhone", "currentWorkers", "zoneId", "facilityType"].forEach(function (k) {
+        if (p[k] !== undefined) rec[k] = p[k];
+      });
+      window.FA.cloud.saveFacilityProfile(ref, rec, function () {});
+    }, 1200);
+  }
+  /* البيانات المعروفة لمنشأة عوني: بتتحط مرة واحدة لو الملف فاضي */
+  var FACILITY_SEED = {
+    "REQ-1043": {
+      nameAr: "مصنع عوني لتجارة الأدوات المنزلية",
+      activityAr: "تجارة الأدوات المنزلية",
+      officerName: "عوني عادل",
+      officerPhone: "01141955869",
+      currentWorkers: 1
+    }
+  };
+
+  function loadFacilityOnce() {
+    if (facLoaded || !window.FA.cloud || !window.FA.cloud.loadFacilityProfile) return;
+    var ref = facilityRefNow();
+    if (!ref) return;
+    facLoaded = true;
+    window.FA.cloud.loadFacilityProfile(ref, function (rec) {
+      var patch = {};
+      if (rec && typeof rec === "object") {
+        Object.keys(rec).forEach(function (k) {
+          if (rec[k] !== undefined && rec[k] !== null && rec[k] !== "") patch[k] = rec[k];
+        });
+      }
+      var p = store.getState().factoryProfile || {};
+      if (!p.nameAr && !patch.nameAr && FACILITY_SEED[ref]) {
+        var seed = FACILITY_SEED[ref];
+        Object.keys(seed).forEach(function (k) { if (!p[k]) patch[k] = seed[k]; });
+      }
+      if (Object.keys(patch).length) { store.updateFactory(patch); scheduleFacilitySave(); }
+    });
+  }
+
   if (window.MutationObserver) {
-    new MutationObserver(function () { restoreReqDraft(); }).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(function () {
+      if (store.getState().view === "factory") loadFacilityOnce();
+      restoreReqDraft();
+    }).observe(document.body, { childList: true, subtree: true });
   }
 
   /* ------------------------- input / change ------------------------- */
@@ -775,6 +831,7 @@ window.FA = window.FA || {};
       else fpatch[fField] = t.value;
       if (t.type === "checkbox") store.updateFactory(fpatch);
       else Object.assign(store.getState().factoryProfile, fpatch);
+      scheduleFacilitySave();
       return;
     }
 
@@ -852,6 +909,7 @@ window.FA = window.FA || {};
       var fval = t.type === "checkbox" ? t.checked : (t.type === "number" ? Number(t.value) || 0 : t.value);
       if (t.type === "checkbox" || t.tagName === "SELECT") {
         var fp2 = {}; fp2[fField] = fval; store.updateFactory(fp2);
+        scheduleFacilitySave();
       } else {
         store.getState().factoryProfile[fField] = fval;
         store.save();

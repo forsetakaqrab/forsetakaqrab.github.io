@@ -170,140 +170,55 @@ window.FA = window.FA || {};
     var p = state.factoryProfile;
     var v = window.FA.vfy;
     var store = window.FA.store;
-    /* Errors appear only after a first attempt to publish, so a new visitor is
-       not greeted by a wall of red before typing anything. */
     var errs = state.factoryErrorsShown ? store.validateFactory(p) : [];
-    var today = todayStr();
 
-    function f(label, required, inner, field) {
+    function f(label, inner, field) {
       return '<div class="form-group ' + (v.hasError(errs, field) ? "has-error" : "") + '">' +
-        '<label class="form-label">' + label + ' ' + v.reqMark(required, isEn) + '</label>' + inner +
+        '<label class="form-label">' + label + ' ' + v.reqMark(true, isEn) + '</label>' + inner +
         v.fieldError(errs, field, isEn) + '</div>';
     }
-
-    var checklist = window.FA.spec.verification.factory.map(function (s) {
-      var done =
-        s.id === "f_registry" ? (p.registryChecked && !!p.registryExpiry && String(p.registryExpiry) >= today && !!p.taxExpiry && String(p.taxExpiry) >= today) :
-        s.id === "f_activity" ? !!p.activityAr :
-        s.id === "f_otp" ? p.officerVerified :
-        s.id === "f_call" ? (!!p.authorizationLetter || p.confirmedByPhone) :
-        s.id === "f_site" ? p.gpsCaptured :
-        s.id === "f_visit" ? (p.photos || []).length > 0 :
-        s.id === "f_sanity" ? true :
-        s.id === "f_pay" ? p.subscribed :
-        p.confirmedByPhone;
-      return v.stepRow({
-        isEn: isEn,
-        label: isEn ? s.en : s.ar,
-        done: done,
-        sim: s.method !== "manual",
-        note: done ? "" : (isEn ? "Pending" : "متبقٍ")
-      });
-    }).join("");
 
     var body =
       '<div class="grid-2" style="align-items:start;gap:20px;">' +
         '<div class="card">' +
           '<h2 class="card-title">' + (isEn ? "Factory file" : "ملف المنشأة") + '</h2>' +
-          '<div class="form-section-title">' + (isEn ? "1. Trade name & logo" : "1. الاسم التجاري والشعار") + '</div>' +
-          '<div class="grid-2" style="gap:14px;">' +
-            f(isEn ? "Registered trade name" : "الاسم التجاري كما هو مسجل رسمياً", true,
-              '<input type="text" class="form-control" data-factory-field="nameAr" value="' + p.nameAr + '" />', "nameAr") +
-            v.upload({ isEn: isEn, id: "f-logo", name: "logo", value: p.logo, label: isEn ? "Factory logo" : "شعار المنشأة", hint: isEn ? "Optional image" : "صورة اختيارية", accept: "image/*" }) +
-          '</div>' +
-          f(isEn ? "Facility type" : "نوع المنشأة", false,
-            '<select class="form-control" data-factory-field="facilityType">' +
-              '<option value="">' + (isEn ? "Choose the type" : "اختار نوع المنشأة") + '</option>' +
-              (window.FA.facilityTypes || []).map(function (t) {
-                return '<option value="' + t.id + '" ' + (p.facilityType === t.id ? "selected" : "") + '>' + (isEn ? t.en : t.ar) + '</option>';
-              }).join("") +
-            '</select>', "facilityType") +
-          (p.facilityType === "other"
-            ? f(isEn ? "Write the type" : "اكتب نوع المنشأة", false,
-                '<input type="text" class="form-control" data-factory-field="facilityTypeOther" value="' + (p.facilityTypeOther || "") + '" placeholder="' + (isEn ? "e.g. car wash" : "مثال: مغسلة عربيات") + '" />', "facilityTypeOther")
-            : '') +
-          '<div class="form-section-title">' + (isEn ? "2. Commercial registry & tax card" : "2. السجل التجاري والبطاقة الضريبية") + '</div>' +
-          f(isEn ? "Commercial / industrial registry number" : "رقم السجل التجاري / الصناعي", true,
-            '<input type="text" inputmode="numeric" class="form-control ltr-input" data-factory-field="registryNo" value="' + (p.registryNo || "") + '" placeholder="' + (isEn ? "6+ digits" : "6 أرقام أو أكثر") + '" />', "registryNo") +
-          '<div class="grid-2" style="gap:14px;margin-top:12px;">' +
-            v.upload({ isEn: isEn, id: "f-registry", name: "registryFile", value: p.registryFile, label: isEn ? "Registry file" : "ملف السجل التجاري", hint: isEn ? "Image or PDF" : "صورة أو PDF", accept: "image/*,application/pdf", errors: errs }) +
-            v.upload({ isEn: isEn, id: "f-tax", name: "taxFile", value: p.taxFile, label: isEn ? "Tax card file" : "ملف البطاقة الضريبية", hint: isEn ? "Image or PDF" : "صورة أو PDF", accept: "image/*,application/pdf", errors: errs }) +
-          '</div>' +
-          '<div class="grid-2" style="gap:14px;margin-top:12px;">' +
-            f(isEn ? "Registry expiry date" : "تاريخ انتهاء السجل التجاري", true,
-              '<input type="date" class="form-control" data-factory-field="registryExpiry" value="' + (p.registryExpiry || "") + '" />', "registryExpiry") +
-            f(isEn ? "Tax card expiry date" : "تاريخ انتهاء البطاقة الضريبية", true,
-              '<input type="date" class="form-control" data-factory-field="taxExpiry" value="' + (p.taxExpiry || "") + '" />', "taxExpiry") +
-          '</div>' +
-          '<div style="margin-top:6px;">' + expiryLine(p.registryExpiry, "السجل", "Registry", isEn) + expiryLine(p.taxExpiry, "البطاقة الضريبية", "Tax card", isEn) + '</div>' +
-          '<div class="btn-row" style="margin-top:12px;">' +
-            '<button type="button" class="btn btn-outline btn-sm" data-action="run-registry-check">' + (isEn ? "Check registry & activity" : "فحص السجل والنشاط") + ' ' + v.simBadge(isEn) + '</button>' +
-            (p.registryChecked ? '<span class="badge badge-emerald">' + (isEn ? "Matched (simulated)" : "مطابق (محاكاة)") + '</span>' : '') +
-          '</div>' +
-          '<div class="form-section-title">' + (isEn ? "3. Industrial activity & plant size" : "3. النشاط الصناعي وحجم المنشأة") + '</div>' +
-          '<div class="grid-2" style="gap:14px;">' +
-            f(isEn ? "Production field" : "مجال الإنتاج", true,
-              '<input type="text" class="form-control" data-factory-field="activityAr" value="' + (p.activityAr || "") + '" placeholder="' + (isEn ? "e.g. engineering & packaging" : "مثال: صناعات هندسية وتعبئة") + '" />', "activityAr") +
-            f(isEn ? "Current number of workers" : "عدد الموظفين الحالي", true,
-              '<input type="number" min="1" max="5000" class="form-control" data-factory-field="currentWorkers" value="' + (p.currentWorkers || "") + '" />', "currentWorkers") +
-          '</div>' +
-          '<div class="form-section-title">' + (isEn ? "4. Actual address & map pin" : "4. العنوان الفعلي ودبوس الخريطة") + '</div>' +
-          '<div class="grid-2" style="gap:14px;">' +
-            '<div class="form-group"><label class="form-label">' + (isEn ? "Governorate" : "المحافظة") + '</label>' +
-              '<input type="hidden" data-factory-field="govId" value="sohag" /><div class="form-control form-control-static">' + (isEn ? "Sohag — only governorate in this phase" : "سوهاج — المحافظة الوحيدة في المرحلة دي") + '</div></div>' +
-            f(isEn ? "Markaz" : "المركز", true, '<select class="form-control" data-factory-field="zoneId">' +
-              window.FA.data.markaz.map(function (z) { return '<option value="' + z.id + '" ' + (p.zoneId === z.id ? "selected" : "") + '>' + (isEn ? z.en : z.ar) + '</option>'; }).join("") + '</select>', "zoneId") +
-          '</div>' +
-          f(isEn ? "Full address (zone, street, plot)" : "العنوان بالكامل (منطقة، شارع، قطعة)", true,
+          '<p class="muted-sm">' + (isEn
+            ? "Five things and you can publish. Anything else is optional."
+            : "خمس حاجات وبس وتقدر تنشر. أي حاجة تانية اختيارية.") + '</p>' +
+          f(isEn ? "Trade name" : "الاسم التجاري للمنشأة",
+            '<input type="text" class="form-control" data-factory-field="nameAr" value="' + (p.nameAr || "") + '" />', "nameAr") +
+          f(isEn ? "What the factory does" : "نشاط المنشأة",
+            '<input type="text" class="form-control" data-factory-field="activityAr" value="' + (p.activityAr || "") + '" placeholder="' + (isEn ? "e.g. engineering & packaging" : "مثال: صناعات هندسية وتعبئة") + '" />', "activityAr") +
+          f(isEn ? "Address" : "العنوان",
             '<input type="text" class="form-control" data-factory-field="address" value="' + (p.address || "") + '" placeholder="' + (isEn ? "e.g. Sohag industrial zone — plot 14" : "مثال: المنطقة الصناعية بسوهاج — قطعة 14") + '" />', "address") +
-          '<div class="form-group ' + (v.hasError(errs, "gps") ? "has-error" : "") + '" style="margin-top:12px;">' +
-            '<label class="form-label">' + (isEn ? "Map pin" : "تثبيت الدبوس على الخريطة") + ' ' + v.reqMark(true, isEn) + '</label>' +
+          '<div class="form-group ' + (v.hasError(errs, "gps") ? "has-error" : "") + '">' +
+            '<label class="form-label">' + (isEn ? "Location on the map" : "الموقع على الخريطة") + ' ' + v.reqMark(true, isEn) + '</label>' +
             v.gpsBox({ isEn: isEn, draft: { gpsCaptured: p.gpsCaptured, gpsLat: p.gpsLat || 0, gpsLng: p.gpsLng || 0 }, scope: "factory" }) +
             v.fieldError(errs, "gps", isEn) + '</div>' +
-          photosBlock(p, isEn, errs) +
-          '<div class="form-section-title">' + (isEn ? "5. HR officer" : "5. مسؤول التوظيف") + '</div>' +
           '<div class="grid-2" style="gap:14px;">' +
-            f(isEn ? "Officer name" : "اسم المسؤول", true, '<input type="text" class="form-control" data-factory-field="officerName" value="' + (p.officerName || "") + '" />', "officerName") +
-            f(isEn ? "Job title" : "المسمى الوظيفي", true, '<input type="text" class="form-control" data-factory-field="officerTitle" value="' + (p.officerTitle || "") + '" />', "officerTitle") +
-            f(isEn ? "Private mobile (WhatsApp)" : "رقم التلفون الخاص وعليه واتساب", true, '<input type="tel" class="form-control" data-factory-field="officerPhone" value="' + (p.officerPhone || "") + '" placeholder="01xxxxxxxxx" />', "officerPhone") +
-            f(isEn ? "The company email" : "الإيميل الخاص بالشركة", true, '<input type="email" class="form-control" data-factory-field="officerEmail" value="' + (p.officerEmail || "") + '" />', "officerEmail") +
+            f(isEn ? "Contact person" : "اسم المسؤول",
+              '<input type="text" class="form-control" data-factory-field="officerName" value="' + (p.officerName || "") + '" />', "officerName") +
+            f(isEn ? "Their mobile" : "رقم موبايله",
+              '<input type="tel" class="form-control" data-factory-field="officerPhone" value="' + (p.officerPhone || "") + '" placeholder="01xxxxxxxxx" />', "officerPhone") +
           '</div>' +
-          '<div class="inline-verify">' + v.otpBox({ isEn: isEn, draft: p, scope: "factory", sentKey: "officerOtpSent", verifiedKey: "officerVerified", field: "officerOtp", code: state.factoryOtpCode || "123456" }) + '</div>' +
-          (p.officerVerified
-            ? '<div class="alert alert-ok" style="margin-top:10px;"><strong>' + (isEn ? "HR officer verified" : "مسؤول التوظيف موثق") + '</strong> ' + v.simBadge(isEn) +
-              '<br /><span class="muted-sm">' + (isEn ? "Mobile confirmed with a code" : "الجوال اتأكد بالكود") + ' — ' + (p.officerName || "—") + ' • ' + (p.officerTitle || "—") + ' • ' + (p.officerPhone || "—") + '</span></div>'
-            : '') +
-          v.upload({ isEn: isEn, id: "f-auth", name: "authorizationLetter", value: p.authorizationLetter, label: isEn ? "HR confirmation of the data review (optional)" : "تأكيد صحة مراجعة البيانات من الـHR (اختياري)", hint: isEn ? "A signed page from HR, in place of the confirmation call" : "ورقة موقّعة من الـHR بدل مكالمة التأكيد", accept: "image/*,application/pdf" }) +
-          '<div class="form-section-title">' + (isEn ? "6. Financial link & publishing" : "6. الربط المالي والنشر") + '</div>' +
-          '<div class="pay-box">' +
-            '<div><strong>' + (isEn ? "Monthly ad package" : "باقة الإعلان الشهرية") + '</strong>' +
-            '<span class="muted-sm">' + (isEn ? "Required to publish hiring requests." : "مطلوبة لنشر طلبات التوظيف.") + '</span></div>' +
-            '<div class="pay-actions">' +
-              (p.subscribed
-                ? '<span class="badge badge-emerald">' + (isEn ? "Active — paid (simulated)" : "مفعلة — مدفوعة (محاكاة)") + '</span>'
-                : '<button type="button" class="btn btn-amber btn-sm" data-action="pay-subscription">' + (isEn ? "Activate package" : "تفعيل الباقة") + ' ' + v.simBadge(isEn, isEn ? "Simulated payment" : "محاكاة دفع") + '</button>') +
-            '</div>' +
-          '</div>' +
-          '<label class="check-card ' + (v.hasError(errs, "confirmedByPhone") ? "has-error" : "") + '">' +
-            '<input type="checkbox" data-factory-field="confirmedByPhone" ' + (p.confirmedByPhone ? "checked" : "") + ' />' +
-            '<span><strong>' + (isEn ? "Request confirmed by phone before publishing" : "تأكيد الطلب هاتفياً قبل النشر") + '</strong>' +
-            '<span class="form-hint">' + (isEn ? "The platform calls the officer before a post goes live." : "تتصل المنصة بالمسؤول قبل نشر الإعلان.") + '</span></span>' +
-          '</label>' +
-          v.fieldError(errs, "confirmedByPhone", isEn) +
+          f(isEn ? "Current number of workers" : "عدد العمال الحاليين",
+            '<input type="number" min="1" max="5000" class="form-control" data-factory-field="currentWorkers" value="' + (p.currentWorkers || "") + '" />', "currentWorkers") +
           '<div class="btn-row" style="margin-top:16px;">' +
-            '<button type="button" class="btn btn-outline" data-action="reset-demo">' + (isEn ? "Reset demo data" : "إعادة ضبط البيانات") + '</button>' +
             '<button type="button" class="btn btn-primary" data-portal-tab="post">' + (isEn ? "Go to publishing" : "الانتقال لنشر الطلب") + '</button>' +
           '</div>' +
         '</div>' +
         '<div class="card">' +
-          '<h2 class="card-title">' + (isEn ? "Verification checklist" : "قائمة التحقق") + '</h2>' +
-          '<p class="muted-sm">' + (isEn
-            ? "Each item is a real platform check. Automated ones are simulated here."
-            : "كل بند فحص حقيقي على المنصة. الفحوص الآلية هنا محاكاة.") + '</p>' +
-          '<div class="verify-summary">' + checklist + '</div>' +
+          '<h2 class="card-title">' + (isEn ? "What is needed" : "المطلوب") + '</h2>' +
+          '<ul class="dark-list">' +
+            '<li>' + (isEn ? "Trade name" : "الاسم التجاري للمنشأة") + '</li>' +
+            '<li>' + (isEn ? "What the factory does" : "نشاط المنشأة") + '</li>' +
+            '<li>' + (isEn ? "Address and a pin on the map" : "العنوان وعلامة على الخريطة") + '</li>' +
+            '<li>' + (isEn ? "Contact person and their mobile" : "اسم المسؤول ورقم موبايله") + '</li>' +
+            '<li>' + (isEn ? "Current number of workers" : "عدد العمال الحاليين") + '</li>' +
+          '</ul>' +
           '<div class="side-note" style="margin-top:14px;">' + (isEn
-            ? "Requests stay blocked from publishing until the registry, the officer and the payment are done."
-            : "يبقى نشر الطلبات موقوفاً حتى استكمال السجل وبيانات المسؤول والدفع.") + '</div>' +
+            ? "Once these five are in, requests publish straight away."
+            : "أول ما الخمسة دول يكونوا موجودين، الطلبات تتنشر على طول.") + '</div>' +
         '</div>' +
       '</div>';
 

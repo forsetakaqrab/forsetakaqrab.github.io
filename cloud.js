@@ -775,6 +775,38 @@ window.FA = window.FA || {};
     });
   }
 
+  /* ---------------- ملف المنشأة على المنصة، مش في المتصفح بس ---------------- */
+  function facKey(ref) {
+    var map = {};
+    try { map = JSON.parse(localStorage.getItem("forsatak_my_factory") || "{}") || {}; } catch (e) { map = {}; }
+    if (!map[ref]) {
+      var s2 = "", hex = "0123456789abcdef";
+      for (var i = 0; i < 32; i++) s2 += hex[Math.floor(Math.random() * 16)];
+      map[ref] = s2;
+      try { localStorage.setItem("forsatak_my_factory", JSON.stringify(map)); } catch (e2) {}
+    }
+    return map[ref];
+  }
+
+  function saveFacilityProfile(ref, rec, cb) {
+    if (!ref) { if (cb) cb(null); return; }
+    var key = facKey(String(ref));
+    api("facility_profiles?on_conflict=ref", {
+      method: "POST",
+      headers: { "x-fac-key": key, "Prefer": "resolution=merge-duplicates,return=minimal" },
+      body: { ref: String(ref), edit_key: key, record: rec || {}, updated_at: new Date().toISOString() }
+    }, function (r) { if (cb) cb(r); });
+  }
+
+  function loadFacilityProfile(ref, cb) {
+    if (!ref) { if (cb) cb(null); return; }
+    var key = facKey(String(ref));
+    api("facility_profiles?ref=eq." + encodeURIComponent(String(ref)) + "&select=record", { headers: { "x-fac-key": key } }, function (r) {
+      var rec = (r && r.data && r.data.length && r.data[0]) ? r.data[0].record : null;
+      if (cb) cb(rec);
+    });
+  }
+
   window.FA.cloud = {
     statusOf: statusOf,
     on: on,
@@ -789,6 +821,8 @@ window.FA = window.FA || {};
     uploadDocs: uploadDocs,
     signDoc: signDoc,
     mountCandidates: mountCandidates,
-    cooled: cooled
+    cooled: cooled,
+    saveFacilityProfile: saveFacilityProfile,
+    loadFacilityProfile: loadFacilityProfile
   };
 })();
