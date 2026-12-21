@@ -48,8 +48,8 @@
     return '<form id="job-publish" class="card" novalidate style="margin-bottom:16px;">' +
       '<h2 class="card-title" style="margin:0 0 4px;">' + L(isEn, "انشر وظيفة", "Post a job") + '</h2>' +
       '<p class="muted-sm" style="margin:0 0 14px;">' + L(isEn,
-        "أربع خانات وبس. الوظيفة بتظهر على الموقع لكل الناس، وبتوصل في لوحة الإدارة.",
-        "Four fields only. The job shows on the site for everyone, and lands in the admin panel.") + '</p>' +
+        "أربع خانات وبس. الوظيفة بتروح للإدارة، وبعد الموافقة بتظهر على صفحة الوظائف لكل الناس.",
+        "Four fields only. The job goes to the admin, and after approval it shows on the jobs page for everyone.") + '</p>' +
       (flash ? '<div class="alert alert-ok" style="margin-bottom:12px;">' + esc(flash) + '</div>' : "") +
       (fail ? '<div class="fs-err" style="margin-bottom:12px;">' + esc(fail) + '</div>' : "") +
 
@@ -109,24 +109,31 @@
     if (!rows.length) {
       return '<div class="card">' + head +
         '<div class="rv-empty">' + L(isEn,
-          "لسه مفيش وظائف منشورة. اكتب أول واحدة من الفورم اللي فوق.",
-          "No jobs posted yet. Write the first one in the form above.") + '</div></div>';
+          "لسه مفيش وظائف مبعوتة. اكتب أول واحدة من الفورم اللي فوق.",
+          "No jobs sent yet. Write the first one in the form above.") + '</div></div>';
     }
     return '<div class="card">' + head +
       '<div class="rv-list">' + rows.map(function (j) {
-        var open = (j.status || "open") === "open";
+        var st = j.status || "pending";
+        var label = st === "published" ? L(isEn, "منشورة على الموقع", "Published")
+                  : st === "closed" ? L(isEn, "مقفولة", "Closed")
+                  : st === "rejected" ? L(isEn, "مرفوضة", "Declined")
+                  : L(isEn, "بانتظار النشر", "Waiting for approval");
+        var act = st === "published" ? "closed" : (st === "closed" ? "published" : "");
         return '<div class="rv-row" style="cursor:default;">' +
           '<div class="rv-row-main">' +
             '<strong>' + esc(j.role_text) + '</strong>' +
-            '<span class="rv-kind" style="' + (open ? '' : 'opacity:.6;') + '">' + (open ? L(isEn, "مفتوحة", "Open") : L(isEn, "مقفولة", "Closed")) + '</span>' +
+            '<span class="rv-kind" style="' + (st === "published" ? '' : 'opacity:.65;') + '">' + label + '</span>' +
             '<div class="rv-meta">' + esc(money(j.wage)) + L(isEn, " ج.م", " EGP") +
               ' · ' + esc(j.zone_text || "") +
               ' · ' + esc(j.workers_needed || 1) + L(isEn, " فرد", " people") +
               ' · ' + esc(fmt(j.created_at)) + '</div>' +
           '</div>' +
           '<div class="rv-row-side">' +
-            '<button type="button" class="rv-act ' + (open ? "rv-wait" : "rv-ok") + '" data-job-status="' + esc(open ? "closed" : "open") + '" data-job-id="' + esc(j.id) + '">' +
-              (open ? L(isEn, "اقفلها", "Close it") : L(isEn, "افتحها تاني", "Reopen it")) + '</button>' +
+            (act
+              ? '<button type="button" class="rv-act ' + (act === "closed" ? "rv-wait" : "rv-ok") + '" data-job-status="' + act + '" data-job-id="' + esc(j.id) + '">' +
+                (act === "closed" ? L(isEn, "اقفلها", "Close it") : L(isEn, "افتحها تاني", "Reopen it")) + '</button>'
+              : '') +
           '</div>' +
         '</div>';
       }).join("") + '</div></div>';
@@ -203,7 +210,7 @@
       workers_needed: Math.max(1, Math.min(200, Number(draft.count) || 1)),
       hours: String(draft.hours || "").slice(0, 60),
       description: String(draft.desc || "").slice(0, 300),
-      status: "open"
+      status: "pending"
     };
     window.FA.jobsReal.publish(row, function (r) {
       busy = false;
@@ -214,7 +221,7 @@
         return;
       }
       draft = { title: "", zone: draft.zone, wage: "", count: "", hours: "", desc: "" };
-      flash = "اتنشرت الوظيفة، وبقت ظاهرة على الموقع لكل الناس، ووصلت في لوحة الإدارة.";
+      flash = "الوظيفة وصلت للإدارة، وهتنزل على صفحة الوظائف أول ما تتوافق عليها.";
       window.FA.jobsReal.mine(ref, function () { window.FA.store.refresh(); });
     });
   }, true);
@@ -230,7 +237,7 @@
     b.disabled = true;
     window.FA.jobsReal.setStatus(id, next, function (r) {
       if (r.ok) {
-        flash = next === "closed" ? "اتقفلت الوظيفة، وشيلناها من على الموقع." : "اتفتحت الوظيفة تاني وظهرت على الموقع.";
+        flash = next === "closed" ? "اتقفلت الوظيفة، وشيلناها من على الموقع." : "اتفتحت الوظيفة تاني ورجعت على الموقع.";
         window.FA.jobsReal.mine(ref, function () { window.FA.store.refresh(); });
       } else {
         b.disabled = false;

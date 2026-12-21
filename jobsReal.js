@@ -1,6 +1,7 @@
 /* ==========================================================================
-   الوظائف الحقيقية — منشأة بتنشر وظيفة، الوظيفة بتتكتب في قاعدة بيانات
-   المنصة، وبتظهر لكل زائر على الموقع، وبتوصل في لوحة الإدارة.
+   الوظائف الحقيقية — منشأة تبعت احتياجها، الاحتياج بيتكتب في قاعدة بيانات
+   المنصة «في الانتظار»، وبيوصل في لوحة الإدارة. الإدارة هي اللي بتنشره،
+   وبعد كده بس بيظهر لكل زائر على الموقع.
 
    الشغل هنا كله على جدول public.jobs. الزائر العادي بيقرأ الوظائف المفتوحة
    وبيكتب وظيفة جديدة، والمنشأة بتقفل وظيفتها، والإدارة (بعد الدخول) بتشوف
@@ -12,7 +13,7 @@
   var SUPA_URL = "https://eikqphzwirbdaxzdcnfh.supabase.co";
   var SUPA_KEY = "sb_publishable_IB4C5-Z2x5xLEF-78-xMuA_ljZCEpew";
 
-  var cache = null;        /* الوظائف المفتوحة، الأحدث الأول */
+  var cache = null;        /* الوظائف المنشورة على الموقع، الأحدث الأول */
   var mineCache = {};      /* ref المنشأة -> وظايفها هي */
   var loading = false;
   var mineLoading = {};
@@ -48,7 +49,7 @@
     if (!force && cache && (Date.now() - lastAt) < TTL) { if (cb) cb(cache); return; }
     if (loading) { if (cb) cb(cache); return; }
     loading = true;
-    api("jobs?select=*&status=eq.open&order=created_at.desc&limit=60", null, function (r) {
+    api("jobs?select=*&status=eq.published&order=created_at.desc&limit=60", null, function (r) {
       loading = false;
       if (r.ok && r.data) { cache = r.data; lastAt = Date.now(); }
       if (cb) cb(cache || []);
@@ -60,7 +61,7 @@
     if (!ref) { if (cb) cb([]); return; }
     if (mineLoading[ref]) { if (cb) cb(mineCache[ref] || []); return; }
     mineLoading[ref] = true;
-    api("jobs?select=*&facility_ref=eq." + encodeURIComponent(ref) + "&order=created_at.desc&limit=100", null, function (r) {
+    api("rpc/facility_jobs", { method: "POST", body: { p_ref: ref } }, function (r) {
       mineLoading[ref] = false;
       if (r.ok && r.data) mineCache[ref] = r.data;
       if (cb) cb(mineCache[ref] || []);

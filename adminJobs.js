@@ -1,13 +1,14 @@
 /* ==========================================================================
-   تاب «الوظائف» في لوحة الإدارة — كل وظيفة نشرتها منشأة على الموقع.
-   الأحدث الأول، ومكتوب مين اللي نشرها، ومن هنا تقفلها أو تفتحها أو تمسحها.
+   تاب «الوظائف» في لوحة الإدارة — المنشأة تبعت احتياجها، وهو يوصل هنا
+   «في الانتظار»، والإدارة هي اللي تنشره على صفحة الوظائف أو ترفضه.
+   المنشور بيقدر يتقفل أو يتمسح من نفس المكان.
    ========================================================================== */
 (function () {
   var SESSION = "fa_admin_session_v1";
   var URL_BASE = "https://eikqphzwirbdaxzdcnfh.supabase.co";
   var KEY = "sb_publishable_IB4C5-Z2x5xLEF-78-xMuA_ljZCEpew";
 
-  var rows = [], openId = "", flash = "", confirmDel = "";
+  var rows = [], openId = "", flash = "", confirmDel = "", busy = false;
 
   function esc(v) {
     var s = (v === undefined || v === null) ? "" : String(v);
@@ -28,8 +29,15 @@
   }
   function fmt(d) { return d ? String(d).slice(0, 10) : ""; }
   function money(n) { return (Number(n) || 0).toLocaleString("en-US"); }
-  function isOpen(j) { return (j.status || "open") === "open"; }
-  function openJobs() { return rows.filter(isOpen); }
+  function st(j) { return j.status || "pending"; }
+  function pendingRows() { return rows.filter(function (j) { return st(j) === "pending"; }); }
+  function liveRows() { return rows.filter(function (j) { return st(j) !== "pending"; }); }
+  function stLabel(s) {
+    return s === "published" ? "منشورة على الموقع"
+      : s === "closed" ? "مقفولة"
+      : s === "rejected" ? "مرفوضة"
+      : "مستنية النشر";
+  }
 
   function loadJobs() {
     return rest("GET", "jobs?select=*&order=created_at.desc&limit=300").then(function (r) {
@@ -41,7 +49,7 @@
   function ensureTab() {
     var nav = document.getElementById("ops-tabs");
     if (!nav) return;
-    var n = openJobs().length;
+    var n = pendingRows().length;
     var html = "الوظائف" + (n ? "<i>" + n + "</i>" : "");
     var mine = nav.querySelector('[data-tab="jobs"]');
     if (!mine) {
@@ -81,28 +89,57 @@
     window.scrollTo(0, 0);
   }
 
+  function meta(j) {
+    return esc(money(j.wage)) + " ج.م · " + esc(j.zone_text || "") + " · " + esc(j.workers_needed || 1) + " فرد · " + esc(fmt(j.created_at));
+  }
+
   function queueHtml() {
-    var open = openJobs();
-    var closed = rows.length - open.length;
-    var head = '<div class="rv-head"><h2>وظائف منشورة على الموقع</h2>' +
-      '<span class="rv-count">' + open.length + ' مفتوحة' + (closed ? " · " + closed + " مقفولة" : "") + '</span></div>' +
-      '<p class="rv-sub">كل وظيفة نشرتها منشأة من شاشتها بتوصل هنا، وبتظهر على الرئيسية لكل زائر. من هنا تقفلها أو تفتحها أو تمسحها.</p>';
-    if (!rows.length) {
-      return head + '<div class="rv-empty">مفيش وظائف منشورة لسه. أول ما منشأة تنشر وظيفة هتظهر هنا.</div>' +
-        (flash ? '<div class="rv-flash">' + esc(flash) + '</div>' : "");
-    }
-    return head + (flash ? '<div class="rv-flash">' + esc(flash) + '</div>' : "") +
-      '<div class="rv-list">' + rows.map(function (j) {
-        return '<button type="button" class="rv-row" data-jb-open="' + esc(j.id) + '">' +
-          '<div class="rv-row-main">' +
-            '<strong>' + esc(j.role_text || "وظيفة") + '</strong>' +
-            '<span class="rv-kind"' + (isOpen(j) ? "" : ' style="opacity:.6"') + '>' + (isOpen(j) ? "مفتوحة" : "مقفولة") + '</span>' +
-            '<div class="rv-meta">' + esc(j.facility_name || "منشأة") + ' · ' + esc(j.zone_text || "") +
-              ' · ' + esc(money(j.wage)) + ' ج.م</div>' +
-          '</div>' +
-          '<div class="rv-row-side"><span class="rv-date">' + esc(fmt(j.created_at)) + '</span><span class="rv-open">افتح الوظيفة</span></div>' +
-        '</button>';
-      }).join("") + '</div>';
+    var pend = pendingRows();
+    var live = liveRows();
+    var head = '<div class="rv-head"><h2>وظائف المنشآت</h2>' +
+      '<span class="rv-count">' + pend.length + ' مستنية النشر · ' + live.length + ' عندك</span></div>' +
+      '<p class="rv-sub">أي منشأة تبعت احتياجها بيوصل هنا الأول. اضغط «نشر» فتنزل على صفحة الوظائف وتظهر لكل زائر، أو «رفض» فمتتنشرش خالص.</p>';
+
+    var pendHtml = pend.length
+      ? '<h3 class="rv-h">مستنية النشر (' + pend.length + ')</h3>' +
+        '<div class="rv-list">' + pend.map(function (j) {
+          return '<div class="rv-row" style="cursor:default;flex-wrap:wrap;gap:10px;">' +
+            '<div class="rv-row-main">' +
+              '<strong>' + esc(j.role_text || "وظيفة") + '</strong>' +
+              '<span class="rv-kind">' + esc(j.facility_name || "منشأة") + '</span>' +
+              '<div class="rv-meta">' + meta(j) + '</div>' +
+            '</div>' +
+            '<div class="rv-row-side" style="display:flex;gap:6px;flex-wrap:wrap;">' +
+              '<button type="button" class="rv-act rv-ok" data-jb-act="published" data-jb-id="' + esc(j.id) + '">نشر</button>' +
+              '<button type="button" class="rv-act rv-no" data-jb-act="rejected" data-jb-id="' + esc(j.id) + '">رفض</button>' +
+              '<button type="button" class="rv-act" data-jb-open="' + esc(j.id) + '">التفاصيل</button>' +
+            '</div>' +
+          '</div>';
+        }).join("") + '</div>'
+      : '<div class="rv-empty">مفيش وظائف مستنية النشر دلوقتي.</div>';
+
+    var liveHtml = live.length
+      ? '<h3 class="rv-h" style="margin-top:18px;">على الموقع (' + live.length + ')</h3>' +
+        '<div class="rv-list">' + live.map(function (j) {
+          return '<div class="rv-row" style="cursor:default;flex-wrap:wrap;gap:10px;">' +
+            '<div class="rv-row-main">' +
+              '<strong>' + esc(j.role_text || "وظيفة") + '</strong>' +
+              '<span class="rv-kind" style="' + (st(j) === "published" ? "" : "opacity:.6;") + '">' + stLabel(st(j)) + '</span>' +
+              '<div class="rv-meta">' + esc(j.facility_name || "منشأة") + ' · ' + meta(j) + '</div>' +
+            '</div>' +
+            '<div class="rv-row-side" style="display:flex;gap:6px;flex-wrap:wrap;">' +
+              (st(j) === "published"
+                ? '<button type="button" class="rv-act rv-wait" data-jb-act="closed" data-jb-id="' + esc(j.id) + '">اقفلها</button>'
+                : st(j) === "closed"
+                  ? '<button type="button" class="rv-act rv-ok" data-jb-act="published" data-jb-id="' + esc(j.id) + '">افتحها تاني</button>'
+                  : '') +
+              '<button type="button" class="rv-act" data-jb-open="' + esc(j.id) + '">التفاصيل</button>' +
+            '</div>' +
+          '</div>';
+        }).join("") + '</div>'
+      : "";
+
+    return head + (flash ? '<div class="rv-flash">' + esc(flash) + '</div>' : "") + pendHtml + liveHtml;
   }
 
   function field(k, v) {
@@ -111,11 +148,11 @@
   }
 
   function fileHtml(j) {
-    var open = isOpen(j);
+    var s = st(j);
     return '<button type="button" class="rv-back" data-jb-back="1">← رجوع للوظائف</button>' +
       '<div class="rv-file-head"><h2>' + esc(j.role_text || "وظيفة") + '</h2>' +
-        '<span class="rv-kind">' + (open ? "مفتوحة" : "مقفولة") + '</span></div>' +
-      '<p class="rv-sub">اتنشرت في ' + esc(fmt(j.created_at)) + '</p>' +
+        '<span class="rv-kind">' + stLabel(s) + '</span></div>' +
+      '<p class="rv-sub">اتبعتت في ' + esc(fmt(j.created_at)) + '</p>' +
       '<div class="rv-fields">' +
         field("المنشأة", j.facility_name) +
         field("موبايل المنشأة", j.facility_phone) +
@@ -128,9 +165,14 @@
         field("رقم المنشأة في التسجيلات", j.facility_ref) +
       '</div>' +
       '<div class="rv-actions">' +
-        (open
-          ? '<button type="button" class="rv-act rv-wait" data-jb-act="closed" data-jb-id="' + esc(j.id) + '">اقفلها</button>'
-          : '<button type="button" class="rv-act rv-ok" data-jb-act="open" data-jb-id="' + esc(j.id) + '">افتحها تاني</button>') +
+        (s === "pending"
+          ? '<button type="button" class="rv-act rv-ok" data-jb-act="published" data-jb-id="' + esc(j.id) + '">نشر على صفحة الوظائف</button>' +
+            '<button type="button" class="rv-act rv-no" data-jb-act="rejected" data-jb-id="' + esc(j.id) + '">رفض</button>'
+          : s === "published"
+            ? '<button type="button" class="rv-act rv-wait" data-jb-act="closed" data-jb-id="' + esc(j.id) + '">اقفلها</button>'
+            : s === "closed"
+              ? '<button type="button" class="rv-act rv-ok" data-jb-act="published" data-jb-id="' + esc(j.id) + '">افتحها تاني</button>'
+              : '') +
         (confirmDel === String(j.id)
           ? '<button type="button" class="rv-act rv-no" data-jb-act="delete" data-jb-id="' + esc(j.id) + '">تأكيد المسح</button>' +
             '<button type="button" class="rv-act" data-jb-cancel="1">إلغاء</button>'
@@ -150,18 +192,24 @@
     }
   }
 
+  function refreshTabButton() {
+    ensureTab();
+    var tb = document.querySelector('[data-tab="jobs"]');
+    if (tb) tb.click();
+  }
+
   function act(id, what) {
     var j = rows.filter(function (x) { return String(x.id) === String(id); })[0];
-    if (!j) return;
+    if (!j || busy) return;
     if (what === "delete") {
+      busy = true;
       rest("DELETE", "jobs?id=eq." + encodeURIComponent(id)).then(function (r) {
+        busy = false;
         if (r.ok) {
           rows = rows.filter(function (x) { return String(x.id) !== String(id); });
           flash = "اتمسحت الوظيفة: " + (j.role_text || "") + " — وشيلناها من على الموقع.";
           openId = ""; confirmDel = "";
-          draw(); ensureTab();
-          var tb = document.querySelector('[data-tab="jobs"]');
-          if (tb) tb.click();
+          draw(); refreshTabButton();
         } else {
           flash = "مش قادر أمسح. جرّب تاني.";
           draw();
@@ -169,14 +217,17 @@
       });
       return;
     }
+    busy = true;
     rest("PATCH", "jobs?id=eq." + encodeURIComponent(id), { status: what }).then(function (r) {
+      busy = false;
       if (r.ok) {
         j.status = what;
-        flash = (what === "closed" ? "اتقفلت: " : "اتفتحت: ") + (j.role_text || "") + (what === "closed" ? " — وشيلناها من على الموقع." : " — ورجعت على الموقع.");
+        flash = what === "published" ? "اتنشرت: " + (j.role_text || "") + " — بقت على صفحة الوظائف لكل زائر."
+              : what === "rejected" ? "اترفضت: " + (j.role_text || "") + " — ومش هتظهر على الموقع."
+              : what === "closed" ? "اتقفلت: " + (j.role_text || "") + " — وشيلناها من على الموقع."
+              : "اتفتحت تاني: " + (j.role_text || "") + ".";
         openId = "";
-        draw(); ensureTab();
-        var tb = document.querySelector('[data-tab="jobs"]');
-        if (tb) tb.click();
+        draw(); refreshTabButton();
       } else {
         flash = "مش قادر أحفظ. جرّب تاني.";
         draw();
@@ -217,5 +268,5 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 
-  window.FAAdminJobs = { reload: loadJobs, openCount: function () { return openJobs().length; } };
+  window.FAAdminJobs = { reload: loadJobs, pendingCount: function () { return pendingRows().length; } };
 })();
