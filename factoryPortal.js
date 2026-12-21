@@ -678,6 +678,13 @@ function renderFollowUpTab(state, isEn) {
   var store = window.FA.store;
   var fu = window.FA.fu;
   var counts = store.followUpCounts();
+  /* سجل المنشأة بيتحسب من تقييمات الموظفين الحقيقية اللي في القاعدة */
+  var fp = state.factoryProfile || {};
+  if (window.FA.apps && fp.regRef) {
+    window.FA.apps.facilityRatings(fp.regRef, function () {
+      if (window.FA.store.refresh) window.FA.store.refresh();
+    });
+  }
 
   function weight(p) {
     var open = (p.reports || []).filter(function (r) { return r.status === "review"; }).length;

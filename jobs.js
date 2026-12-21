@@ -322,8 +322,17 @@ window.FA.renderGovernoratesView = function () {
   var isEn = state.lang === "en";
   var markaz = window.FA.data.markaz;
 
+  /* التغطية بتعد الوظائف الحقيقية المنشورة في كل مركز */
+  if (window.FA.jobsReal) {
+    window.FA.jobsReal.list(function () {
+      if (window.FA.store.getState().view === "governorates" && window.FA.store.refresh) window.FA.store.refresh();
+    });
+  }
   var counts = {};
-  state.jobPosts.forEach(function (j) { counts[j.zoneId] = (counts[j.zoneId] || 0) + Number(j.count); });
+  ((window.FA.jobsReal && window.FA.jobsReal.cached()) || []).forEach(function (j) {
+    var z = j.zone_id || "";
+    if (z) counts[z] = (counts[z] || 0) + 1;
+  });
 
   function tile(m) {
     var n = counts[m.id] || 0;

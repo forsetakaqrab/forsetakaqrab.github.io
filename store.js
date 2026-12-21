@@ -155,6 +155,8 @@ window.FA.facilityTypeLabel = function (id, isEn) {
       demoError: "",
       /* post-placement follow-up */
       placements: [],
+      /* تقييمات الموظفين للمنشأة، من القاعدة، بتغذّي سجل المنشأة */
+      facilityRatings: [],
       activeWorkerId: "W-206",
       followUpUI: { openRate: null, openReport: null, side: "factory", rateDraft: {}, focus: null, lastAction: null }
     };
@@ -174,6 +176,7 @@ window.FA.facilityTypeLabel = function (id, isEn) {
       merged.workerOnboarding.draft = Object.assign(emptyWorkerDraft(), (parsed.workerOnboarding || {}).draft || {});
       merged.followUpUI = Object.assign({ openRate: null, openReport: null, side: "factory", rateDraft: {}, focus: null, lastAction: null }, parsed.followUpUI || {});
       merged.placements = Array.isArray(parsed.placements) ? parsed.placements : def.placements;
+      merged.facilityRatings = Array.isArray(parsed.facilityRatings) ? parsed.facilityRatings : [];
       return merged;
     } catch (e) {
       return def;
@@ -551,6 +554,11 @@ window.FA.facilityTypeLabel = function (id, isEn) {
     state.placements.forEach(function (p) {
       var a = dimAvg(p.workerRating, FU.dims.workerToFactory);
       if (a !== null) rated.push(a);
+    });
+    /* تقييمات الموظفين الحقيقية اللي جاية من القاعدة */
+    (state.facilityRatings || []).forEach(function (r) {
+      var v = Number(r && r.score);
+      if (isFinite(v) && v > 0) rated.push(v);
     });
     var all = allReports();
     var filed = all.filter(function (r) { return r.by === "factory"; });
@@ -953,6 +961,13 @@ window.FA.facilityTypeLabel = function (id, isEn) {
     },
     /* التعيينات الحقيقية اللي جاية من القاعدة (قبول طلب) بتتحط هنا جنب تعيينات
        العينة، والبلاغات اللي على الجهاز بتفضل معلّقة على نفس التعيين */
+    setFacilityRatings: function (list) {
+      var before = (state.facilityRatings || []).map(function (r) { return String(r.id); }).join(",");
+      var next = (list || []).map(function (r) { return { id: r.id, score: Number(r.score) || 0, at: String(r.created_at || "").slice(0, 10) }; });
+      var after = next.map(function (r) { return String(r.id); }).join(",");
+      state.facilityRatings = next;
+      if (before !== after) notify();
+    },
     setRealPlacements: function (workerId, list) {
       var before = state.placements.filter(function (p) { return p.real; }).map(function (p) { return String(p.dbId); }).join(",");
       var keep = state.placements.filter(function (p) { return !p.real; });
@@ -1021,6 +1036,10 @@ window.FA.facilityTypeLabel = function (id, isEn) {
       if (!complete) return null;
       if (side === "factory") p.factoryRating = rec;
       else p.workerRating = rec;
+      /* التعيين الحقيقي: التقييم بيتكتب في القاعدة على التعيين نفسه */
+      if (p.real && window.FA.apps && window.FA.apps.rate) {
+        window.FA.apps.rate(p.dbId, side, rec);
+      }
       var draft = Object.assign({}, state.followUpUI.rateDraft || {});
       delete draft[placementId];
       state.followUpUI = Object.assign({}, state.followUpUI, { rateDraft: draft, openRate: null });

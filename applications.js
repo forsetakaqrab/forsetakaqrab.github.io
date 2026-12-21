@@ -140,11 +140,14 @@
       plcAt = Date.now();
       /* بلاغات التعيينات الحقيقية، وإجراء المنصة عليها، من نفس القاعدة */
       api("rpc/worker_placement_reports", { method: "POST", body: { p_ref: String(w.id || "") } }, function (rr) {
-        plcBusy = false;
         if (rr.ok && rr.data) attachReports(rr.data);
-        if (window.FA.store && window.FA.store.setRealPlacements) window.FA.store.setRealPlacements(w.id, plc);
-        if (cb) cb(plc || []);
-        redraw();
+        api("rpc/worker_placement_ratings", { method: "POST", body: { p_ref: String(w.id || "") } }, function (rg) {
+          plcBusy = false;
+          if (rg.ok && rg.data) attachRatings(rg.data);
+          if (window.FA.store && window.FA.store.setRealPlacements) window.FA.store.setRealPlacements(w.id, plc);
+          if (cb) cb(plc || []);
+          redraw();
+        });
       });
     });
   }
@@ -172,6 +175,26 @@
       detailEn: row.details || "",
       log: []
     };
+  }
+
+  /* التقييم من القاعدة: تقييم المنشأة للموظف، وتقييم الموظف للمكان */
+  function attachRatings(rows) {
+    if (!plc) return;
+    var byPl = {};
+    (rows || []).forEach(function (row) {
+      if (!row || !row.placement_id) return;
+      byPl[row.placement_id] = byPl[row.placement_id] || {};
+      var rec = {};
+      var dims = row.dims || {};
+      for (var k in dims) if (Object.prototype.hasOwnProperty.call(dims, k) && typeof dims[k] === "number") rec[k] = dims[k];
+      rec.at = String(row.created_at || "").slice(0, 10);
+      byPl[row.placement_id][row.by_side] = rec;
+    });
+    plc.forEach(function (p) {
+      var set = byPl[p.dbId] || {};
+      if (set.facility) p.factoryRating = set.facility;
+      if (set.worker) p.workerRating = set.worker;
+    });
   }
 
   function attachReports(rows) {
@@ -242,6 +265,42 @@
     });
   }
 
+  /* تقييم بيتكتب على التعيين نفسه */
+  function rate(placementDbId, side, dims, cb) {
+    var clean = {}, sum = 0, n = 0;
+    for (var k in dims) {
+      if (!Object.prototype.hasOwnProperty.call(dims, k)) continue;
+      var v = Number(dims[k]);
+      if (!isFinite(v) || v <= 0) continue;
+      clean[k] = v; sum += v; n++;
+    }
+    var score = n ? Math.round((sum / n) * 10) / 10 : null;
+    api("rpc/rate_placement", { method: "POST", body: {
+      p_placement: placementDbId, p_side: side, p_dims: clean, p_score: score, p_note: ""
+    } }, function (r) {
+      if (r.ok) { plc = null; plcAt = 0; }
+      if (cb) cb(r);
+    });
+  }
+
+  /* تقييمات الموظفين على تعيينات المنشأة، لسجل المنشأة */
+  var facRateCache = null, facRateAt = 0, facRateBusy = false;
+  function facilityRatings(ref, cb) {
+    if (!ref) { if (cb) cb([]); return; }
+    if (facRateCache && (Date.now() - facRateAt) < TTL) { if (cb) cb(facRateCache); return; }
+    if (facRateBusy) { if (cb) cb(facRateCache || []); return; }
+    facRateBusy = true;
+    api("rpc/facility_placement_ratings", { method: "POST", body: { p_ref: String(ref) } }, function (r) {
+      facRateBusy = false;
+      if (r.ok && r.data) {
+        facRateCache = r.data; facRateAt = Date.now();
+        if (window.FA.store && window.FA.store.setFacilityRatings) window.FA.store.setFacilityRatings(r.data);
+      }
+      if (cb) cb(facRateCache || []);
+      redraw();
+    });
+  }
+
   window.FA.apps = {
     myWorker: myWorker,
     apply: apply,
@@ -253,6 +312,8 @@
     placements: placements,
     placementsCached: placementsCached,
     actOnReport: actOnReport,
+    rate: rate,
+    facilityRatings: facilityRatings,
     fileReport: fileReport,
     api: api,
     url: SUPA_URL,
