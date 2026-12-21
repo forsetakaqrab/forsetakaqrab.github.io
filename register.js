@@ -24,10 +24,6 @@
             card("worker", "userCheck",
               isEn ? "I am looking for work" : "بدور على شغل",
               isEn ? "Register your file once, and facilities near you see it." : "سجّل ملفك مرة واحدة، والمنشآت القريبة منك تشوفه.") +
-            card("factory", "factory",
-              isEn ? "I am an establishment" : "أنا منشأة",
-              isEn ? "Post what you need, and see the nearest people." : "انشر احتياجك، وشوف أقرب الناس ليه.",
-              "start-factory") +
           '</div>' +
         '</div>' +
       '</section>';

@@ -296,10 +296,8 @@ window.FA.renderWorkerFlow = function () {
       '<div class="step-actions">' +
         '<button type="button" class="btn btn-primary" data-nav="jobs">' + (isEn ? "Browse open jobs" : "تصفح الوظائف المتاحة") + '</button>' +
         '<button type="button" class="btn btn-outline" data-action="go-my-work">' + (isEn ? "My job & follow-up" : "شغلي ومتابعتي") + '</button>' +
-        '<button type="button" class="btn btn-outline" data-nav="factory">' + (isEn ? "See yourself in the factory portal" : "شاهد ملفك في بوابة المنشآت") + '</button>' +
         (isTrial
-          ? '<button type="button" class="btn btn-outline" data-nav="trial-facility">' + (isEn ? "Try it as a facility too" : "جرّبها كمنشأة كمان") + '</button>' +
-            '<button type="button" class="btn btn-ghost" data-action="exit-worker-trial">' + (isEn ? "End the trial" : "اخلص التجربة") + '</button>'
+          ? '<button type="button" class="btn btn-ghost" data-action="exit-worker-trial">' + (isEn ? "End the trial" : "اخلص التجربة") + '</button>'
           : '<button type="button" class="btn btn-outline" data-action="edit-my-profile">' + (isEn ? "Correct my details" : "عدّل بياناتي") + '</button>' +
             '<button type="button" class="btn btn-ghost" data-action="reset-worker-flow">' + (isEn ? "Register another worker" : "تسجيل موظف آخر") + '</button>') +
       '</div>' +
