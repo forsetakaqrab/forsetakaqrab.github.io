@@ -46,8 +46,12 @@
     cancelled: { ar: "ملغي", en: "Cancelled" }
   };
 
+  /* صف اسم/قيمة: الاسم على جنب والقيمة على الجنب التاني بمسافة بينهم،
+     من غير ما نعتمد على ملف ستايل مش محمّل */
   function row(label, value) {
-    return '<div class="myf-row"><span class="myf-k">' + label + '</span><span class="myf-v">' + value + '</span></div>';
+    return '<div class="myf-row" style="display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:6px 0;">' +
+      '<span class="myf-k" style="flex:0 0 auto;color:var(--text-muted);">' + label + '</span>' +
+      '<span class="myf-v" style="flex:1 1 auto;text-align:end;font-weight:600;word-break:break-word;">' + value + '</span></div>';
   }
 
   function api(path, body, cb) {
