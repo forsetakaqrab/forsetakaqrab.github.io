@@ -864,6 +864,10 @@ window.FA.facilityTypeLabel = function (id, isEn) {
     },
 
     publishRequestToJobs: function (req) {
+      /* الوظايف بقت حقيقية: الطلب بيروح للإدارة «في الانتظار»، والإدارة هي
+         اللي بتنشره. مفيش إعلان بيتحط على الجهاز لوحده خلاص. */
+      return null;
+      /* eslint-disable no-unreachable */
       if (!req || req.status === "held") return null;
       if (state.jobPosts.some(function (j) { return j.sourceRequestId === req.id; })) return null;
       var p = state.factoryProfile;

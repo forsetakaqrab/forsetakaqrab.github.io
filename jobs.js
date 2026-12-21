@@ -46,7 +46,7 @@ function faRealJobToCard(j) {
    وبعدين الأمثلة اللي في الموقع — والأمثلة معلّمة «مثال» عشان محدش يفتكرها حقيقية. */
 function faAllJobPosts(state) {
   var real = ((window.FA.jobsReal && window.FA.jobsReal.cached()) || []).map(faRealJobToCard);
-  var local = (state.jobPosts || []).slice();
+  var local = [];   /* مفيش وظايف محلية: كل حاجة من القاعدة بعد موافقة الإدارة */
   var samples = (((window.FA.spec || {}).jobPosts) || []).map(function (j) {
     var c = {};
     for (var k in j) if (Object.prototype.hasOwnProperty.call(j, k)) c[k] = j[k];
