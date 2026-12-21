@@ -385,7 +385,9 @@
         window.FA.jobsReal.mine(ref, function () { window.FA.store.refresh(); });
       } else {
         b.disabled = false;
+        flash = "مش قادر أغيّر حالة الوظيفة. جرّب تاني.";
+        window.FA.store.refresh();
       }
-    });
+    }, ref);
   }, true);
 })();
