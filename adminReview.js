@@ -65,7 +65,7 @@
       b.setAttribute("data-tab", "rev");
       b.innerHTML = html;
       nav.appendChild(b);
-      b.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); show(); }, true);
+      b.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); show(); load(); }, true);
     } else if (mine.innerHTML !== html) {
       mine.innerHTML = html;
     }

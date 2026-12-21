@@ -116,7 +116,8 @@ window.FA = window.FA || {};
     if (cooled()) { cb({ ok: false, cooldown: true }); return; }
     var rec = body.record || {};
     /* كل تسجيل جديد بيوصل «قيد المراجعة» لحد ما الإدارة تقبله */
-    if (!rec.status) rec.status = "pending";
+    if (body.kind === "worker" || body.kind === "factory") rec.status = "pending";
+    else if (!rec.status) rec.status = "pending";
     rec.reviewed = false;
     var size = 0;
     try { size = JSON.stringify(rec).length; } catch (e) { size = 0; }
