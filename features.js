@@ -13,13 +13,13 @@ window.FA = window.FA || {};
   function S() { return window.FA.store; }
   function st() { return S().getState(); }
 
-  /* The facility screens are a walk-through before anything is registered on
-     this device, so they read the sample rows that ship with the site (the
-     same pool the landing demo uses). The moment a real request exists here,
-     the screens show only what actually came in. */
+  /* The facility screens are a walk-through until this device has posted a
+     real request through the portal, so they read the sample rows that ship
+     with the site (the same pool the landing demo uses). The moment a real
+     request exists here, the screens show only what actually came in. */
   function shownState() {
     var live = st();
-    if ((live.requests || []).length || (live.workers || []).length) {
+    if ((live.requests || []).length) {
       return { state: live, sample: false };
     }
     var demo = window.FA.demoSampleState ? window.FA.demoSampleState() : live;
