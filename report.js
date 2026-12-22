@@ -44,7 +44,12 @@
   var SAMPLE = {
     worker: "أحمد محمود — W-206",
     facility: "مصنع أخميم للصلب",
-    phone: "01012345678"
+    phone: "01012345678",
+    reason: "late",
+    details: {
+      ar: "بيوصل متأخر 20-30 دقيقة في 4 ورديات من آخر 6، ولما كلّمناه قال ظروف مواصلات.",
+      en: "He arrives 20-30 minutes late on 4 of the last 6 shifts; when we called him he blamed transport."
+    }
   };
 
   function isEn() { return window.FA.store.getState().lang === "en"; }
@@ -182,6 +187,8 @@
       read();
       S.worker = SAMPLE.worker;
       S.facility = SAMPLE.facility;
+      S.reason = SAMPLE.reason;
+      S.details = isEn() ? SAMPLE.details.en : SAMPLE.details.ar;
       S.phone = S.phone || SAMPLE.phone;
       S.errors = [];
       redraw();
