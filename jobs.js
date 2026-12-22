@@ -44,6 +44,62 @@ function faRealJobToCard(j) {
 
 /* كل الوظائف اللي بتتعرض: الحقيقية الأول (الأحدث فوق)، وبعدين اللي على الجهاز،
    وبعدين الأمثلة اللي في الموقع — والأمثلة معلّمة «مثال» عشان محدش يفتكرها حقيقية. */
+/* المطابقة مع الإعاقة: لما يكون اللي بيدوّر على شغل اختار «شغل يناسب إعاقتي»،
+   بنقول له على كل وظيفة لو فيها حاجة ممكن تتعارض مع إعاقته، بدل ما يقدّم ويتهنى.
+   مش بنخفي وظائف: بنحذّره ونقول له يسأل المنشأة. */
+function faWorkerDisability(state) {
+  var w = null;
+  try { w = (window.FA.apps && window.FA.apps.myWorker) ? window.FA.apps.myWorker() : null; } catch (e) { w = null; }
+  if (w && w.disability) return { dis: w.disability, zone: w.markaz || "" };
+  var d = (state.workerOnboarding && state.workerOnboarding.draft) || {};
+  if (d.workType === "disability" && (d.disType || d.disDegree || d.needRamp || d.needLift || d.needBath || d.needTransport || d.needFlex || d.needTools)) {
+    return {
+      dis: {
+        type: String(d.disType || ""),
+        degree: String(d.disDegree || ""),
+        needs: [
+          d.needRamp ? "ramp" : "", d.needLift ? "lift" : "", d.needBath ? "bath" : "",
+          d.needTransport ? "transport" : "", d.needFlex ? "flex" : "", d.needTools ? "tools" : ""
+        ].filter(Boolean)
+      },
+      zone: String(d.markaz || "")
+    };
+  }
+  var me = null;
+  try { me = window.FA.store.currentWorker ? window.FA.store.currentWorker() : null; } catch (e) { me = null; }
+  if (me && me.disability) return { dis: me.disability, zone: me.markaz || "" };
+  return null;
+}
+
+/* بيرجّع تحذير أو تطمين للوظيفة، أو null لو مفيش بيانات إعاقة على الجهاز */
+function faDisabilityFit(job, mine, store, isEn) {
+  if (!mine || !mine.dis) return null;
+  var dis = mine.dis, needs = dis.needs || [];
+  var heavy = ["تحميل", "تنزيل", "كلارك", "مخازن", "لحام", "سائق", "بناء", "نجار", "سباك", "حداد"];
+  var title = String(job.roleText || "") + " " + (job.roleId ? String(job.roleId) : "");
+  var isHeavy = heavy.some(function (k) { return title.indexOf(k) !== -1; }) ||
+                ["loader", "forklift", "welder", "driver", "warehouse_keeper", "maintenance"].indexOf(String(job.roleId || "")) !== -1;
+
+  if (needs.indexOf("transport") !== -1 && mine.zone && job.zoneId && job.zoneId !== mine.zone) {
+    return { tone: "warn", ar: "الوظيفة في " + store.getZoneLabel(job.zoneId) + " وانت محتاج مواصلات — اتأكد إن المنشأة بتوفّرها قبل ما تقدّم.",
+             en: "This job is in " + store.getZoneLabel(job.zoneId) + " and you need transport — check the facility provides it before applying." };
+  }
+  if (dis.type === "motor" && (dis.degree === "severe" || dis.degree === "medium") && isHeavy) {
+    return { tone: "warn", ar: "الشغل ده فيه مجهود بدني أو شيل، وممكن ميتناسبش مع إعاقتك الحركية. كلّم المنشأة الأول.",
+             en: "This role involves physical or lifting work, which may not suit a motor disability. Talk to the facility first." };
+  }
+  if (needs.indexOf("ramp") !== -1 || needs.indexOf("lift") !== -1 || needs.indexOf("bath") !== -1) {
+    return { tone: "info", ar: "الوظيفة مش موضّح فيها لو المكان مهيّأ (منحدر/مصعد/حمام). اسأل المنشأة قبل ما تقدّم.",
+             en: "The job does not say whether the place is accessible (ramp/lift/bathroom). Ask the facility before applying." };
+  }
+  if (needs.indexOf("flex") !== -1 && job.hours) {
+    return { tone: "info", ar: "الوظيفة بساعات محددة (" + job.hours + ") — اتأكد إن فيها ساعات مرنة قبل ما تقدّم.",
+             en: "This job has fixed hours (" + job.hours + ") — check it allows flexible hours before applying." };
+  }
+  return { tone: "ok", ar: "مفيش حاجة في الوظيفة دي بتتعارض مع إعاقتك. التفاصيل النهائية مع المنشأة.",
+           en: "Nothing in this job conflicts with your disability. Final details are with the facility." };
+}
+
 function faAllJobPosts(state) {
   var real = ((window.FA.jobsReal && window.FA.jobsReal.cached()) || []).map(faRealJobToCard);
   var local = [];   /* مفيش وظايف محلية: كل حاجة من القاعدة بعد موافقة الإدارة */
@@ -106,6 +162,7 @@ window.FA.renderJobsView = function () {
   (realApps || []).forEach(function (a) { if (a && a.job_id) appliedReal[a.job_id] = a; });
 
   var me = myW || store.currentWorker();
+  var myDis = faWorkerDisability(state);
   var myPlacements = me ? store.placementsForWorker(me.id) : [];
   if (myW && !window.FA.apps.placementsCached()) window.FA.apps.placements(function () { store.refresh(); });
   var myOpenFollowUp = myPlacements.reduce(function (n, p) {
@@ -210,6 +267,13 @@ window.FA.renderJobsView = function () {
         '<span class="meta-chip">\u{1F552} ' + (j.shiftId ? store.getShiftLabel(j.shiftId) : (isEn ? "Any shift" : "أي وردية")) + '</span>' +
         '<span class="meta-chip">\u{1F465} ' + j.count + ' ' + (isEn ? "workers" : "موظفين") + '</span>' +
       '</div>' +
+      (function (fit) {
+        if (!fit) return "";
+        var tone = fit.tone === "warn" ? "rgba(245,158,11,.14)" : (fit.tone === "ok" ? "rgba(16,185,129,.12)" : "rgba(59,130,246,.12)");
+        var icon = fit.tone === "warn" ? "\u26A0\uFE0F " : (fit.tone === "ok" ? "\u2705 " : "\u2139\uFE0F ");
+        return '<div style="margin:8px 0 0;font-size:12.5px;line-height:1.65;padding:7px 10px;border-radius:10px;background:' + tone + ';">' +
+          icon + (isEn ? fit.en : fit.ar) + '</div>';
+      })(faDisabilityFit(j, myDis, store, isEn)) +
       '<div class="job-facts">' +
         '<div><span>' + (isEn ? "Pay" : "الأجر") + '</span><strong>' + Number(j.salary).toLocaleString("en-US") + (j.salaryType === "daily" ? (isEn ? " EGP / day" : " ج.م / يوم") : (isEn ? " EGP / month" : " ج.م / شهر")) + '</strong></div>' +
         '<div><span>' + (isEn ? "Hours" : "ساعات العمل") + '</span><strong>' + j.hours + '</strong></div>' +
