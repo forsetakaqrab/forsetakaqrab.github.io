@@ -13,6 +13,26 @@ window.FA = window.FA || {};
   function S() { return window.FA.store; }
   function st() { return S().getState(); }
 
+  /* The facility screens are a walk-through before anything is registered on
+     this device, so they read the sample rows that ship with the site (the
+     same pool the landing demo uses). The moment a real request exists here,
+     the screens show only what actually came in. */
+  function shownState() {
+    var live = st();
+    if ((live.requests || []).length || (live.workers || []).length) {
+      return { state: live, sample: false };
+    }
+    var demo = window.FA.demoSampleState ? window.FA.demoSampleState() : live;
+    return { state: demo, sample: true };
+  }
+
+  function sampleNote(isEn) {
+    return '<div class="trial-banner"><span class="badge badge-amber">' + (isEn ? "sample" : "مثال") + '</span>' +
+      '<span>' + (isEn
+        ? "These rows are the sample data that ships with the site, not real requests or real people."
+        : 'الصفوف اللي هنا بيانات نموذجية جاهزة مع الموقع — مش طلبات ولا أشخاص حقيقيين.') + '</span></div>';
+  }
+
   function esc(v) {
     return String(v == null ? "" : v)
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -413,7 +433,8 @@ window.FA = window.FA || {};
   }
 
   window.FA.renderFacilityView = function () {
-    var state = st();
+    var shown = shownState();
+    var state = shown.state;
     var isEn = state.lang === "en";
     var store = S();
     var rows = facilityRequests(state);
@@ -505,9 +526,7 @@ window.FA = window.FA || {};
       '</section>' +
       '<section class="section-sm">' +
         '<div class="container">' +
-          window.FA.demoNote(isEn, isEn
-            ? "Every row here is sample data. Nothing is a real request or a real person."
-            : 'كل الصفوف دي تجريبية — مفيش طلب ولا شخص حقيقي.') +
+          (shown.sample ? sampleNote(isEn) : '') +
           kpis +
           '<h2 class="sub-head">' + (isEn ? "My requests" : "طلباتي") + '</h2>' +
           '<div class="fac-reqs">' + reqCards + '</div>' +
@@ -531,7 +550,7 @@ window.FA = window.FA || {};
   };
 
   function trialMatches(draft) {
-    var state = st();
+    var state = shownState().state;
     var store = S();
     var req = {
       roleId: draft.roleId, zoneId: draft.zoneId, govId: "sohag",
@@ -563,7 +582,8 @@ window.FA = window.FA || {};
   };
 
   window.FA.renderFacilityTrial = function () {
-    var state = st();
+    var shown = shownState();
+    var state = shown.state;
     var isEn = state.lang === "en";
     var store = S();
     var d = trial.draft;
@@ -621,10 +641,15 @@ window.FA = window.FA || {};
       }).join("");
 
       results = '<div class="trial-results">' +
-        '<h2 class="sub-head">' + (isEn ? "The platform would shortlist these" : "المنصة هترشّح دول") + '</h2>' +
+        '<h2 class="sub-head">' + (isEn ? "The platform would shortlist these" : "المنصة هترشّح دول") +
+          (shown.sample ? ' <span class="badge badge-amber">' + (isEn ? "sample" : "مثال") + '</span>' : '') + '</h2>' +
         '<p class="muted-sm">' + (isEn
-          ? "Ordered by trade, distance, experience and availability. Nothing was saved, and no real person was contacted."
-          : "مرتبين بالصنعة والمسافة والخبرة والتوفر. مفيش حاجة اتحفظت، ومحدش حقيقي اتعمله تواصل.") + '</p>' +
+          ? (shown.sample
+            ? "Ordered by trade, distance, experience and availability. These names are sample data: nothing was saved and no real person was contacted."
+            : "Ordered by trade, distance, experience and availability. Nothing was saved, and no real person was contacted.")
+          : (shown.sample
+            ? "مرتبين بالصنعة والمسافة والخبرة والتوفر. الأسماء دي نموذجية — مفيش حاجة اتحفظت، ومحدش حقيقي اتعمله تواصل."
+            : "مرتبين بالصنعة والمسافة والخبرة والتوفر. مفيش حاجة اتحفظت، ومحدش حقيقي اتعمله تواصل.")) + '</p>' +
         '<div class="trial-cands">' + cards + '</div>' +
       '</div>';
     }
