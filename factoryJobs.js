@@ -223,11 +223,26 @@
     return d;
   }
 
+  /* التحديث من غير لفّة: قبل كده كل رسم كان بينادي listFacility، والكول باك
+     كان بينادي refresh، وده كان بيرسم تاني... لفّة ما بتخلصش وبتخلي الصفحة
+     تتحرك وتهنّج مع أي لمسة. دلوقتي بنعمل refresh بس لو البيانات اتغيرت فعلاً. */
+  function facSig(rows) {
+    return (rows || []).map(function (r) { return String(r.id || "") + ":" + String(r.status || ""); }).join("|");
+  }
+  function syncFacility(ref) {
+    if (!ref || !window.FA.apps) return;
+    var before = facSig(window.FA.apps.facilityCached(ref) || []);
+    window.FA.apps.listFacility(ref, function () {
+      var after = facSig(window.FA.apps.facilityCached(ref) || []);
+      if (after !== before && window.FA.store.refresh) window.FA.store.refresh();
+    });
+  }
+
   /* قايمة المرشحين المختصرة: سطر لكل واحد، وزرارين كبار: اتصل وواتساب */
   window.FA.renderSimpleApplicants = function (state, isEn) {
     var ref = facilityRef(state);
     if (!ref) return '<div class="card"><p class="muted-sm">' + L(isEn, "سجّل بيانات المنشأة الأول.", "Register the establishment first.") + '</p></div>';
-    if (window.FA.apps) window.FA.apps.listFacility(ref, function () { if (window.FA.store.refresh) window.FA.store.refresh(); });
+    syncFacility(ref);
     var apps = (window.FA.apps && window.FA.apps.facilityCached(ref)) || [];
     var jobs = (window.FA.jobsReal && window.FA.jobsReal.mineCached(ref)) || [];
     if (!apps.length) {
@@ -265,9 +280,7 @@
     if (ref && window.FA.jobsReal && !window.FA.jobsReal.mineCached(ref)) {
       window.FA.jobsReal.mine(ref, function () { if (window.FA.store.refresh) window.FA.store.refresh(); });
     }
-    if (ref && window.FA.apps) {
-      window.FA.apps.listFacility(ref, function () { if (window.FA.store.refresh) window.FA.store.refresh(); });
-    }
+    syncFacility(ref);
     return '<div class="myjobs">' + formHtml(state, isEn) + listHtml(state, isEn) + '</div>';
   };
 
